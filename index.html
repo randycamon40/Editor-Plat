@@ -257,11 +257,11 @@ body.modal-open{overflow:hidden}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .sheet-head h2{font-size:20px}
 .sheet-text{font-size:13.5px;color:var(--text-2);margin-bottom:16px}
-#previewContainer{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#previewContainer{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 #previewContainer .vcap{font-size:12px;font-weight:800;color:var(--text-2);margin-bottom:5px}
-#previewContainer canvas{width:100%;border-radius:14px;display:block;background:var(--stage-bg)}
+#previewContainer canvas{width:100%;border-radius:16px;display:block;background:var(--stage-bg)}
 .loading{grid-column:1/-1;text-align:center;color:var(--text-2);padding:24px;font-weight:600}
-@media(max-width:600px){#previewContainer{grid-template-columns:1fr}}
+/* preview tetap 2 kolom di semua ukuran */
 .count-line{font-size:12.5px;font-weight:700;color:var(--text-2);margin:8px 0 12px}
 #pasteArea{text-transform:uppercase}
 .paste-warnings{display:none;flex-direction:column;gap:6px;margin:0 0 12px;max-height:180px;overflow-y:auto}
@@ -291,18 +291,46 @@ body.lite .box,body.lite .dock-nav,body.lite .btn-accent{box-shadow:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(min-width:980px){
 body{padding-bottom:30px;padding-left:0;padding-top:56px}
-.workspace{display:block;max-width:none;width:100%;padding:22px 28px 0}
+.workspace{display:block;max-width:none;width:100%;padding:26px 36px 0;font-size:16px}
+.box{padding:22px}
+.box-head h2{font-size:20px}
+.box-head p{font-size:14px}
+.btn{font-size:15.5px;min-height:52px}
+.inp,.sel,.txt{font-size:16px}
+.fld>label,.fld-lbl{font-size:12px}
+.q-title{font-size:18px}
+.q-sub{font-size:13.5px}
 .col-group{display:contents}
 .panel.active{max-width:none;width:100%}
 .box{max-width:none;width:100%}
 .topbar{top:56px}
 .topbar-inner,.topbar-steps{max-width:none;width:100%;padding-left:28px;padding-right:28px}
-.dock-nav{left:0;right:0;top:0;bottom:auto;transform:none;width:100%;height:56px;flex-direction:row;padding:6px 28px;gap:6px;border-radius:0}
+.dock-nav{left:0;right:0;top:0;bottom:auto;transform:none;width:100%;height:60px;flex-direction:row;padding:6px 36px;gap:8px;border-radius:0}
+.topbar-inner,.topbar-steps{padding-left:36px;padding-right:36px}
+.logo-text h1{font-size:20px}
+.logo-text span{font-size:10.5px}
+.logo-badge{width:54px;height:36px}
+.stepper button{font-size:13px}
+.dock-nav .dock-btn{font-size:13.5px;padding:0 18px;gap:9px}
+.dock-btn .i{width:22px;height:22px}
+.status-pill{font-size:12.5px;padding:6px 13px}
 .dock-btn{flex-direction:row;padding:0 14px;font-size:12px;gap:8px}
 .dock-btn .counter-pill{position:static}
 .toast{bottom:24px}
 .sheet{align-items:center;padding:20px}.sheet-panel{border-radius:28px;max-width:900px}
-#previewContainer{grid-template-columns:repeat(3,1fr)}
+#previewContainer{grid-template-columns:1fr 1fr;gap:20px}
+#previewContainer .vcap{font-size:14px;margin-bottom:6px}
+#previewContainer canvas{border-radius:20px}
+.plate-mini{transform:scale(.72);transform-origin:top left}
+.plate-mini-wrap{width:166px;height:55px}
+.plate-mini-col{width:166px}
+.plate-mini-tipe-above{font-size:12.5px}
+.thumbs-strip{gap:12px}
+.thumbs-strip figure{width:110px}
+.thumbs-strip img{width:110px;height:74px}
+.image-wrap .preview{max-height:min(70vh,640px)}
+.stage{min-height:300px}
+.sheet-panel{max-width:1100px}
 }
 </style>
 </head>
