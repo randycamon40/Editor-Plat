@@ -248,12 +248,12 @@ body.kb-open .dock-nav{display:none!important}
 .sheet{display:none;position:fixed;inset:0;z-index:100;background:rgba(8,9,12,.6);align-items:flex-end;justify-content:center}
 .sheet.open{display:flex}
 body.modal-open{overflow:hidden}
-.sheet-panel{width:100%;max-width:640px;max-height:92vh;overflow-y:auto;overscroll-behavior:none;background:var(--surface);border-radius:28px 28px 0 0;padding:0 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+.sheet-panel{width:100%;max-width:640px;max-height:92vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;background:var(--surface);border-radius:28px 28px 0 0;padding:0 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease-out;transition:transform .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
-.sheet-panel.dragging{transition:none!important;animation:none!important}
+.sheet-panel.dragging{transition:none!important;animation:none!important;overflow:hidden!important;touch-action:none!important}
 .sheet-panel.small{max-width:440px}
-.drag-handle{width:42px;height:5px;border-radius:9px;background:var(--border-strong);margin:10px auto 14px;touch-action:none;position:relative}
-.drag-handle::before{content:"";position:absolute;inset:-12px -20px}
+.drag-handle{width:auto;height:36px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;position:sticky;top:0;z-index:10;background:var(--surface);margin:0 -18px;padding:10px 0 12px;border-radius:28px 28px 0 0}.drag-handle::after{content:"";width:46px;height:5px;border-radius:9px;background:var(--border-strong);display:block;flex-shrink:0}
+.drag-handle::before{display:none}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .sheet-head h2{font-size:20px}
 .sheet-text{font-size:13.5px;color:var(--text-2);margin-bottom:16px}
@@ -1443,32 +1443,46 @@ body{padding-bottom:30px;padding-left:0;padding-top:90px}
   document.querySelectorAll(".sheet-panel").forEach(panel => {
     const handle = document.createElement("div");
     handle.className = "drag-handle";
+    handle.setAttribute("aria-label", "Geser ke bawah untuk menutup");
     panel.prepend(handle);
-    let startY = 0, currentY = 0, isDragging = false;
+    let startY = 0, dragDelta = 0, isDragging = false;
+    handle.style.touchAction = "none";
     handle.addEventListener("pointerdown", e => {
-      startY = currentY = e.clientY;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      startY = e.clientY;
+      dragDelta = 0;
       isDragging = true;
       panel.classList.add("dragging");
-      handle.setPointerCapture(e.pointerId);
+      panel.style.animation = "none";
+      panel.style.transition = "none";
+      panel.style.overflow = "hidden";
+      try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+      if (e.cancelable) e.preventDefault();
     });
     handle.addEventListener("pointermove", e => {
       if (!isDragging) return;
-      const deltaY = Math.max(0, e.clientY - startY);
-      panel.style.transform = "translateY(" + deltaY + "px)";
-      currentY = e.clientY;
+      dragDelta = Math.max(0, e.clientY - startY);
+      panel.style.transform = "translateY(" + dragDelta + "px)";
+      if (e.cancelable) e.preventDefault();
     });
     const endDrag = (e) => {
       if (!isDragging) return;
       isDragging = false;
+      if (e && typeof e.clientY === "number") dragDelta = Math.max(dragDelta, Math.max(0, e.clientY - startY));
       panel.classList.remove("dragging");
+      panel.style.overflow = "";
       try { handle.releasePointerCapture(e.pointerId); } catch (err) {}
-      if (currentY - startY > 100) {
+      if (dragDelta > 110) {
         const sheet = panel.closest(".sheet");
-        if (sheet) closeSheet(sheet.id);
-        setTimeout(() => { panel.style.transform = ""; }, 280);
+        panel.style.transition = "transform .22s ease-out";
+        panel.style.transform = "translateY(100%)";
+        setTimeout(() => { if (sheet) closeSheet(sheet.id); }, 230);
       } else {
+        panel.style.transition = "transform .22s ease-out";
         panel.style.transform = "";
+        setTimeout(() => { panel.style.transition = ""; }, 240);
       }
+      dragDelta = 0;
     };
     handle.addEventListener("pointerup", endDrag);
     handle.addEventListener("pointercancel", endDrag);
