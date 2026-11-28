@@ -290,47 +290,104 @@ body.lite *,body.lite *::before,body.lite *::after{animation:none!important;tran
 body.lite .box,body.lite .dock-nav,body.lite .btn-accent{box-shadow:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(min-width:980px){
-body{padding-bottom:30px;padding-left:0;padding-top:56px}
+body{padding-bottom:30px;padding-left:0;padding-top:90px}
 .workspace{display:block;max-width:none;width:100%;padding:26px 36px 0;font-size:16px}
 .box{padding:22px}
 .box-head h2{font-size:20px}
 .box-head p{font-size:14px}
-.btn{font-size:15.5px;min-height:52px}
+.btn{font-size:23px;min-height:78px;padding:0 27px;border-radius:22px;gap:12px}
+.btn-xs{min-height:57px;padding:0 20px;font-size:19px;border-radius:18px}
+.icon-act{width:57px;height:57px;border-radius:18px}
+.icon-act .i{width:30px;height:30px}
 .inp,.sel,.txt{font-size:16px}
 .fld>label,.fld-lbl{font-size:12px}
-.q-title{font-size:18px}
-.q-sub{font-size:13.5px}
+.q-title{font-size:27px}
+.q-sub{font-size:20px}
 .col-group{display:contents}
 .panel.active{max-width:none;width:100%}
 .box{max-width:none;width:100%}
-.topbar{top:56px}
+.topbar{top:0}
 .topbar-inner,.topbar-steps{max-width:none;width:100%;padding-left:28px;padding-right:28px}
-.dock-nav{left:0;right:0;top:0;bottom:auto;transform:none;width:100%;height:60px;flex-direction:row;padding:6px 36px;gap:8px;border-radius:0}
-.topbar-inner,.topbar-steps{padding-left:36px;padding-right:36px}
-.logo-text h1{font-size:20px}
-.logo-text span{font-size:10.5px}
-.logo-badge{width:54px;height:36px}
-.stepper button{font-size:13px}
-.dock-nav .dock-btn{font-size:13.5px;padding:0 18px;gap:9px}
-.dock-btn .i{width:22px;height:22px}
-.status-pill{font-size:12.5px;padding:6px 13px}
-.dock-btn{flex-direction:row;padding:0 14px;font-size:12px;gap:8px}
-.dock-btn .counter-pill{position:static}
+.dock-nav{left:0;right:0;top:0;bottom:auto;transform:none;width:100%;height:90px;flex-direction:row;padding:9px 54px;gap:12px;border-radius:0}
+.topbar-inner,.topbar-steps{padding-left:54px;padding-right:54px}
+.logo-text h1{font-size:30px}
+.logo-text span{font-size:16px}
+.logo-badge{width:81px;height:54px}
+.stepper button{font-size:20px;padding:5px 0;gap:9px}
+.stepper i{width:30px;height:30px;font-size:16px}
+.stepper b{height:3px}
+.dock-nav .dock-btn{font-size:20px;padding:0 27px;gap:14px}
+.dock-btn .i{width:33px;height:33px}
+.status-pill{font-size:19px;padding:9px 20px;gap:9px}
+.status-pill .dot{width:11px;height:11px}
+.dock-btn{flex-direction:row;padding:0 21px;font-size:18px;gap:12px}
+.dock-btn .counter-pill{position:static;min-width:26px;height:26px;font-size:15px;padding:0 6px}
+.tabs-seg button{min-height:60px;font-size:19px;border-radius:18px;gap:9px}
+.tabs-seg button .i{width:30px;height:30px}
+.multi-pill{padding:11px 18px 11px 12px;font-size:19px;gap:11px}
+.multi-pill img{width:48px;height:33px;border-radius:9px}
+.multi-del{width:33px;height:33px;font-size:21px}
+.multi-pill-sub{font-size:16px}
+.tnkb-pill{padding:14px 3px 12px}
+.pc-lbl{font-size:16px}
+.pc-sub{font-size:13px}
+.sheet-head h2{font-size:30px}
+.sheet-head .btn-xs{min-height:57px;font-size:19px}
 .toast{bottom:24px}
 .sheet{align-items:center;padding:20px}.sheet-panel{border-radius:28px;max-width:900px}
 #previewContainer{grid-template-columns:1fr 1fr;gap:20px}
 #previewContainer .vcap{font-size:14px;margin-bottom:6px}
 #previewContainer canvas{border-radius:20px}
-.plate-mini{transform:scale(.72);transform-origin:top left}
-.plate-mini-wrap{width:166px;height:55px}
-.plate-mini-col{width:166px}
-.plate-mini-tipe-above{font-size:12.5px}
-.thumbs-strip{gap:12px}
-.thumbs-strip figure{width:110px}
-.thumbs-strip img{width:110px;height:74px}
+.plate-mini{transform:scale(1.15);transform-origin:top left}
+.preset-preview-card{padding:32px 18px 28px;min-height:200px}
+.preset-preview-card .plate{transform:scale(1.6)!important}
+.preset-preview-label{font-size:18px}
+.plate-mini-wrap{width:100%;height:112px;flex:1;min-width:0}
+.plate-mini-col{width:auto;flex:1;min-width:0}
+.plate-mini-tipe-above{font-size:19px}
+.q-item{padding:14px 16px;gap:16px}
+.q-item .plate-mini-wrap{max-width:none}
+.q-side{flex-shrink:0}
+.row-num-wrap{font-size:19px;width:45px}
+.row-num-input{width:51px;font-size:19px;padding:5px 0}
+.q-actions .icon-act{width:51px;height:51px}
+.thumbs-strip{gap:18px;width:100%}
+.thumbs-strip figure{flex:1 1 0;width:auto;min-width:0}
+.thumbs-strip img{width:100%;height:110px;object-fit:cover}
+.thumbs-strip figcaption{font-size:16px;margin-top:5px}
 .image-wrap .preview{max-height:min(70vh,640px)}
+.plate-stage-hero{padding:16px 12px;min-height:128px}
+.plate-stage-hero .plate{transform:scale(1.2)!important}
+.stage .plate-overlay{scale:1.15}
 .stage{min-height:300px}
-.sheet-panel{max-width:1100px}
+.sheet-panel{max-width:1400px;width:min(1400px,94vw);max-height:94vh;padding:0 28px calc(22px + env(safe-area-inset-bottom))}
+.sheet-panel.small{max-width:980px;width:min(980px,92vw)}
+.sheet-panel .sheet-head h2{font-size:34px}
+.sheet-panel .sheet-text{font-size:18px;line-height:1.6}
+.sheet-text{font-size:13.5px}
+.count-line{font-size:12.5px}
+.empty-state{font-size:13px}
+.empty-state b{font-size:17px}
+.metric-card b{font-size:26px}
+.metric-card span{font-size:11px}
+.fit-hint{font-size:12px}
+.preset-plat-title{font-size:13.5px}
+.preset-plat-sub{font-size:11.5px}
+.preset-select{font-size:15px}
+.preset-default-badge{font-size:10.5px}
+.edit-strip{font-size:12.5px}
+.car-tpl-meta b{font-size:14px}
+.car-tpl-meta span{font-size:12px}
+.footer-credit{font-size:11.5px}
+.toast{font-size:13px}
+.dropzone strong{font-size:17px}
+.dropzone span{font-size:12px}
+.toggle-tile{font-size:13.5px}
+.toggle-tile.inline{font-size:12.5px}
+.ctl label{font-size:12.5px}
+.ctl output{font-size:13px}
+.nudge-bar span{font-size:11.5px}
+.lock-banner p{font-size:12.5px}
 }
 </style>
 </head>
@@ -1368,6 +1425,10 @@ body{padding-bottom:30px;padding-left:0;padding-top:56px}
     if (id === "confirmModal" && pendingConfirm) {
       const f = pendingConfirm;
       pendingConfirm = null;
+      if (!fromHistory && history.state && history.state.modal) {
+        ignoreNextPopState = true;
+        history.back();
+      }
       f(false, fromHistory);
       return;
     }
@@ -1422,7 +1483,7 @@ document.addEventListener("touchstart", e => { if (e.touches.length) _ptrStartY 
 document.addEventListener("touchmove", e => {
   if (!e.touches.length) return;
   const dy = e.touches[0].clientY - _ptrStartY;
-  const _sp = e.target.closest ? e.target.closest(".sheet-panel") : null; if (dy > 0 && window.scrollY === 0 && !(e.target.closest && e.target.closest("textarea, .thumbs-strip, .multi-switcher")) && (!_sp || _sp.scrollTop <= 0)) e.preventDefault();
+  const _sp = e.target.closest ? e.target.closest(".sheet-panel") : null; if (dy > 0 && window.scrollY === 0 && !_sp && !(e.target.closest && e.target.closest("textarea, .thumbs-strip, .multi-switcher"))) e.preventDefault();
 }, { passive: false });
 document.addEventListener("keydown", e => {
     if (e.key === "Escape") { const _open = document.querySelectorAll(".sheet.open"); if (_open.length) closeSheet(_open[_open.length - 1].id); }
@@ -2807,7 +2868,7 @@ document.addEventListener("keydown", e => {
         <div class="row-num-wrap">
           ${_visible[0] && _visible[0].i === i
             ? `<input type="number" id="bulkStartNum" class="row-num-input" value="${bulkStartNumber}" min="0" max="9999">`
-            : `<span class="row-num-span" data-i="${_visible.findIndex(x => x.i === i)}">${bulkStartNumber + _visible.findIndex(x => x.i === i)}</span>`}
+            : `<span class="row-num-span" data-i="${i}">${bulkStartNumber + i}</span>`}
         </div>
         ${wrapMiniWithTipe(it, getAITipe())}
         <div class="q-side">
@@ -3467,6 +3528,7 @@ document.addEventListener("keydown", e => {
     const nomor = $("editVNomor").value.toUpperCase().trim();
     if (!nomor) return showToast("Nomor plat tidak boleh kosong", true);
     const batch = historyBatches[editVaultBatchIdx];
+    if (batch && batch.plates && batch.plates.some((pp, pi) => pi !== editVaultPlateIdx && String(pp.nomor || "").toUpperCase().trim() === nomor)) return showToast("Nopol " + nomor + " sudah ada di antrean ini", true);
     if (!batch || !batch.plates || !batch.plates[editVaultPlateIdx]) return;
     const hex = $("editVWarna").value;
     const p = batch.plates[editVaultPlateIdx];
@@ -4045,7 +4107,8 @@ document.addEventListener("keydown", e => {
   async function openPreview(plate, title, customTpl) {
     const activeTpl = customTpl || bulkTemplateData() || templateData;
     if (!activeTpl) return;
-    const token = ++previewToken;
+    previewToken++;
+    const token = previewToken;
     $("previewTitle").textContent = title ? "Preview • " + title : "Preview Hasil";
     const container = $("previewContainer");
     container.innerHTML = "<div class='loading'>Merender gambar...</div>";
@@ -4542,7 +4605,7 @@ document.addEventListener("keydown", e => {
     });
     if (changed) {
       clearTimeout(presetSaveTimer);
-      presetSaveTimer = setTimeout(() => savePresetStore(), 400);
+      presetSaveTimer = setTimeout(() => { presetSaveTimer = null; savePresetStore(); }, 400);
       const badge = $("presetDefaultBadge");
       if (badge) badge.hidden = !isPresetDefault(pr);
       queuePresetPreview();
