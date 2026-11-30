@@ -333,9 +333,6 @@ body{padding:0 0 28px 92px}
 #bulkList{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
 #bulkList .empty-state{grid-column:1/-1}
 /* Vault & Setelan */
-#panel-history #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:10px}
-#panel-history #list .empty-state{grid-column:1/-1}
-#panel-history .metrics-grid{max-width:460px}
 #bulkEmpty{max-width:640px;margin:40px auto}
 /* Modal tengah */
 .sheet{align-items:center;padding:20px}
@@ -445,6 +442,31 @@ body{padding:0 0 28px 92px}
 .stage{border-radius:20px;border:1px solid var(--border)}
 .stage:not([data-wallpaper]){background-image:radial-gradient(ellipse at 50% 0%,rgba(var(--ac-rgb),.16),transparent 60%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.3px);background-size:auto,18px 18px}
 .nudge-btns button{width:38px;height:38px;border-radius:11px}
+}
+
+/* ===== VAULT & AI (desktop) ===== */
+.vt-top{display:block}
+.vt-actions{display:flex;gap:8px;margin-top:12px}.vt-actions .btn{flex:1;margin:0}
+@media(min-width:980px){
+#aiPanel[hidden]{display:block!important}
+#toggleAiBtn{pointer-events:none;cursor:default;padding-top:0}
+#toggleAiBtn .chev{display:none}
+#savedListCard{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:22px 24px;align-items:center;padding:24px}
+.vt-top{display:contents}
+.vt-title{margin:0}.vt-title h2{font-size:21px}
+.vt-stats{margin:0;display:flex;gap:10px}
+.vt-stats .metric-card{min-width:160px;padding:12px 18px;border:1px solid var(--border)}
+.vt-stats .metric-card b{font-size:28px}
+.vt-actions{margin:0;grid-column:3;grid-row:1}.vt-actions .btn{flex:0 0 auto;min-height:46px;padding:0 18px}
+#savedListCard>#list{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px;padding-top:22px;border-top:1px dashed var(--border-strong)}
+#list .empty-state{grid-column:1/-1;padding:56px 16px}
+.vault-card{padding:16px;gap:14px;align-items:center;border-radius:16px;transition:border-color .12s}
+.vault-card:hover{border-color:var(--ac)}
+.vault-badge{width:46px;height:46px;border-radius:14px}
+.vault-card .q-title{font-size:17px}
+.vault-card .q-actions{border-top:1px dashed var(--border-strong);padding-top:12px;margin-top:2px}
+.vault-card .q-actions .icon-act{width:38px;height:38px}
+.vault-card .q-actions [data-act=export_batch]{height:38px}
 }
 </style>
 </head>
@@ -807,20 +829,21 @@ body{padding:0 0 28px 92px}
     </section>
     <section class="panel" id="panel-history" data-panel="history">
       <section class="box" id="savedListCard">
-        <div class="box-head">
-          <span class="icon-tile"><svg class="i"><use href="#i-vault"/></svg></span>
-          <div class="grow">
-            <h2>Vault Proyek</h2>
-            <p>Arsip antrean & template tersimpan.</p>
+        <div class="vt-top">
+          <div class="box-head vt-title">
+            <span class="icon-tile"><svg class="i"><use href="#i-vault"/></svg></span>
+            <div class="grow"><h2>Vault Proyek</h2><p>Arsip antrean &amp; template tersimpan.</p></div>
           </div>
-          <button class="btn btn-danger btn-xs" id="clearBtn">Hapus Semua</button>
-        </div>
-        <div class="metrics-grid">
-          <div class="metric-card"><b id="vaultStatNopol">0</b><span>Total Nopol</span></div>
-          <div class="metric-card"><b id="vaultStatPhotos">0</b><span>Estimasi Foto</span></div>
+          <div class="metrics-grid vt-stats">
+            <div class="metric-card"><b id="vaultStatNopol">0</b><span>Total Nopol</span></div>
+            <div class="metric-card"><b id="vaultStatPhotos">0</b><span>Estimasi Foto</span></div>
+          </div>
         </div>
         <div class="queue-list" id="list"></div>
-        <button class="btn btn-accent btn-full gap-t" id="btnExportAllVault" hidden><svg class="i"><use href="#i-package"/></svg><span>Export Semua Vault (ZIP)</span></button>
+        <div class="vt-actions">
+          <button class="btn btn-accent btn-full" id="btnExportAllVault" hidden><svg class="i"><use href="#i-package"/></svg><span>Export Semua Vault (ZIP)</span></button>
+          <button class="btn btn-danger" id="clearBtn">Hapus Semua</button>
+        </div>
       </section>
     </section>
     <section class="panel" id="panel-settings" data-panel="settings">
