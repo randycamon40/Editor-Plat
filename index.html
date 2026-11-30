@@ -300,38 +300,98 @@ body.modal-open{overflow:hidden}
 .multi-actions{display:flex;gap:8px;flex-wrap:wrap}.multi-actions .btn{flex:1;min-width:120px}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* ===== DESKTOP (ukuran seperti versi sebelumnya) ===== */
+/* ===== DESKTOP - ukuran normal, cuma layout yang beda ===== */
 @media(min-width:980px){
-body{padding-bottom:30px;padding-left:0;padding-top:90px}
-.workspace{display:block;max-width:none;width:100%;padding:26px 36px 0;font-size:16px}
-.box{padding:22px}
-.box-head h2{font-size:20px}
+body{padding-bottom:30px;padding-left:92px}
+.workspace{max-width:1180px;padding:20px 24px 0}
+.topbar-inner{max-width:1180px;padding:12px 24px 8px}
+
+/* NAV KIRI VERTIKAL */
+.dock-nav{left:16px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);width:64px;height:auto;flex-direction:column;padding:10px 8px;gap:6px;border-radius:999px;border:1px solid var(--border);box-shadow:0 12px 32px rgba(0,0,0,.14);overflow:visible}
+.dock-nav .dock-btn{flex:0 0 auto;width:48px;height:48px;padding:0;gap:0;font-size:0;line-height:0;justify-content:center;align-items:center;border-radius:50%}
+.dock-btn .i{width:24px;height:24px}
+.dock-btn .counter-pill{position:absolute;top:2px;right:2px}
+.dock-btn::before{top:50%;bottom:auto;left:-9px;right:auto;border-radius:99px;transform:translateY(-50%)}
+.dock-btn.on{background:rgba(var(--ac-rgb),.1)}
+.dock-btn.on::before{width:4px;height:24px}
+
+/* Tooltip - pakai data-tab, bukan aria-label */
+.dock-btn::after{content:attr(data-tab);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%) translateX(-4px);background:var(--text);color:var(--bg);font-size:12px;font-weight:700;line-height:1;padding:7px 10px;border-radius:9px;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s;z-index:50;text-transform:capitalize}
+.dock-btn:hover::after,.dock-btn:focus-visible::after{opacity:1;transform:translateY(-50%) translateX(0)}
+.dock-btn[data-tab="studio"]::after{content:"Kanvas"}
+.dock-btn[data-tab="plat"]::after{content:"Plat"}
+.dock-btn[data-tab="preset"]::after{content:"Preset"}
+.dock-btn[data-tab="bulk"]::after{content:"Bulk"}
+.dock-btn[data-tab="history"]::after{content:"Vault"}
+.dock-btn[data-tab="settings"]::after{content:"Setelan"}
+
+/* DESKTOP 2 KOLOM KANVAS PLAT PRESET */
+#manualTools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;grid-auto-flow:dense}
+#manualTools>section:first-child{grid-column:1;margin-bottom:0;min-width:0}
+#manualTools>section{min-width:0;overflow:hidden}
+#plateControls{min-width:0}
+#plateControls{grid-column:2;margin-bottom:0}
+#updateTemplateBtn{grid-column:1;margin-bottom:0!important}
+#lockCanvasBtn{grid-column:1;margin-bottom:0!important}
+#templateCard{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;grid-auto-flow:dense}
+#templateCard>.box-head{grid-column:1/-1;margin-bottom:0}
+#templateCard>#plateHero{grid-column:1;margin-bottom:0}
+#templateCard>#editBanner{grid-column:1;margin-bottom:0}
+#templateCard>#tnkbPresets{grid-column:2;margin-bottom:0}
+#templateCard>.plate-grid-row{grid-column:2;margin-bottom:0}
+#templateCard>#goPresetBtn{grid-column:2;margin-bottom:0}
+#templateCard>#setupActions{grid-column:1;margin-bottom:0}
+#templateCard>#bulkActions{grid-column:1;margin-bottom:0}
+.preset-right,.preset-left-bottom{display:contents}
+#panel-preset{display:none}
+#panel-preset.active{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;grid-auto-flow:dense}
+#panel-preset>.preset-top-lock{grid-column:1;position:static;margin-bottom:0}
+#panel-preset>.preset-bottom-scroll{display:contents}
+#panel-preset .preset-right{grid-column:2;grid-row:1/span 2;display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:0}
+#panel-preset .preset-left-bottom{grid-column:1;grid-row:2;display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:0}
+
+/* DESKTOP KANVAS: slider selalu terbuka, tanpa accordion */
+#sliderGroups .grp-toggle{display:none!important}
+#sliderGroups .ctl-group>div{display:block!important}
+#sliderGroups .ctl-group>div[hidden]{display:block!important}
+
+/* SHEET DESKTOP - ukuran normal */
+.sheet{align-items:center;padding:20px}
+.sheet-panel{border-radius:24px;max-width:900px;width:min(900px,94vw);max-height:94vh}
+.sheet-panel.small{max-width:560px;width:min(560px,92vw)}
+.toast{bottom:24px}
+}
+@media(min-width:99999px){
+body{padding-bottom:30px;padding-left:92px;padding-top:0}
+.workspace{max-width:1180px;padding:20px 24px 0}
+.box{padding:16px}
+.box-head h2{font-size:16px}
 .box-head p{font-size:14px}
-.btn{font-size:23px;min-height:78px;padding:0 27px;border-radius:22px;gap:12px}
-.btn-xs{min-height:57px;padding:0 20px;font-size:19px;border-radius:18px}
+.btn{font-size:14px;min-height:46px;padding:0 16px;border-radius:var(--r-md);gap:8px}
+.btn-xs{min-height:38px;padding:0 12px;font-size:12.5px;border-radius:var(--r-sm)}
 .icon-act{width:57px;height:57px;border-radius:18px}
 .icon-act .i{width:30px;height:30px}
 .inp,.sel,.txt{font-size:16px}
 .fld>label,.fld-lbl{font-size:12px}
-.q-title{font-size:27px}
+.q-title{font-size:16px}
 .q-sub{font-size:20px}
 .col-group{display:contents}
 .panel.active{max-width:none;width:100%}
 .box{max-width:none;width:100%}
 .topbar{top:0}
 .topbar-inner{max-width:none;width:100%;padding-left:28px;padding-right:28px}
-.dock-nav{left:0;right:0;top:0;bottom:auto;transform:none;width:100%;height:90px;flex-direction:row;padding:9px 54px;gap:12px;border-radius:0}
-.topbar-inner{padding-left:54px;padding-right:54px}
-.logo-text h1{font-size:30px}
+.dock-nav{left:16px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);width:64px;height:auto;flex-direction:column;padding:10px 8px;gap:6px;border-radius:999px;border:1px solid var(--border);box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.topbar-inner{padding-left:36px;padding-right:36px}
+.logo-text h1{font-size:16px}
 .logo-text span{font-size:16px}
-.logo-badge{width:81px;height:54px}
+.logo-badge{width:36px;height:36px}
 
-.dock-nav .dock-btn{font-size:20px;padding:0 27px;gap:14px}
-.dock-btn .i{width:33px;height:33px}
+.dock-nav .dock-btn{flex:0 0 auto;width:48px;height:48px;padding:0;gap:0;font-size:0;line-height:0;justify-content:center;align-items:center;border-radius:50%}
+.dock-btn .i{width:24px;height:24px}
 .status-pill{font-size:19px;padding:9px 20px;gap:9px}
 .status-pill .dot{width:11px;height:11px}
-.dock-btn{flex-direction:row;padding:0 21px;font-size:18px;gap:12px}
-.dock-btn .counter-pill{position:static;min-width:26px;height:26px;font-size:15px;padding:0 6px}
+.dock-btn{flex-direction:column;flex:0 0 auto;width:48px;height:48px;padding:0;font-size:0;line-height:0;gap:0;justify-content:center;align-items:center;border-radius:50%}
+.dock-btn .counter-pill{position:absolute;top:2px;right:2px;min-width:20px;height:20px;font-size:11px;padding:0 4px}
 .tabs-seg button{min-height:60px;font-size:19px;border-radius:18px;gap:9px}
 .tabs-seg button .i{width:30px;height:30px}
 .multi-pill{padding:11px 18px 11px 12px;font-size:19px;gap:11px}
@@ -350,7 +410,7 @@ body{padding-bottom:30px;padding-left:0;padding-top:90px}
 #previewContainer canvas{border-radius:20px}
 .plate-mini{transform:scale(1.15);transform-origin:top left}
 .preset-preview-card{padding:32px 18px 28px;min-height:200px}
-.preset-preview-card .plate{transform:scale(1.6)!important}
+.preset-preview-card .plate{transform:scale(1)!important}
 .preset-preview-label{font-size:18px}
 .plate-mini-wrap{width:100%;height:112px;flex:1;min-width:0}
 .plate-mini-col{width:auto;flex:1;min-width:0}
@@ -366,11 +426,16 @@ body{padding-bottom:30px;padding-left:0;padding-top:90px}
 .thumbs-strip img{width:100%;height:110px;object-fit:cover}
 .thumbs-strip figcaption{font-size:16px;margin-top:5px}
 .image-wrap .preview{max-height:min(70vh,640px)}
+.image-wrap{width:100%!important;max-width:100%}
+.image-wrap .preview{width:100%!important;height:auto!important;max-width:100%;object-fit:contain}
+
+/* Perubahan 2: Prompt AI minta kotak rapat ke tepi luar plat */
 .plate-stage-hero{padding:16px 12px;min-height:128px}
-.plate-stage-hero .plate{transform:scale(1.2)!important}
-.stage .plate-overlay{scale:1.15}
-.stage{min-height:300px}
-.sheet-panel{max-width:1400px;width:min(1400px,94vw);max-height:94vh;padding:0 28px calc(22px + env(safe-area-inset-bottom))}
+.plate-stage-hero .plate{transform:scale(1)!important}
+/* FIX preview desktop = export: tanpa scale tambahan */
+.stage{min-height:300px;min-width:0;width:100%}
+.stage .image-wrap{width:100%!important}
+.sheet-panel{border-radius:24px;max-width:900px;width:min(900px,94vw);max-height:94vh}
 .sheet-panel.small{max-width:980px;width:min(980px,92vw)}
 .sheet-panel .sheet-head h2{font-size:34px}
 .sheet-panel .sheet-text{font-size:18px;line-height:1.6}
@@ -399,16 +464,54 @@ body{padding-bottom:30px;padding-left:0;padding-top:90px}
 .nudge-bar span{font-size:11.5px}
 .lock-banner p{font-size:12.5px}
 
-.dock-nav{border-top:0;border-bottom:1px solid var(--border);background:var(--surface)}
-.dock-btn{border-radius:14px}
-.dock-btn::before{top:auto;bottom:0;border-radius:3px 3px 0 0}
+.dock-nav{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface)}
+.dock-btn{border-radius:50%}
+.dock-btn::before{top:50%;bottom:auto;left:-9px;right:auto;border-radius:99px;transform:translateY(-50%)}
 .dock-btn.on{background:rgba(var(--ac-rgb),.1)}
-.dock-btn.on::before{width:40px}
+.dock-btn.on::before{width:4px;height:24px}
+.dock-nav{overflow:visible}
+.dock-nav .dock-btn{font-size:0;line-height:0}
+.dock-btn::after{content:attr(data-tab);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%) translateX(-4px);background:var(--text);color:var(--bg);font-size:12px;font-weight:700;line-height:1;padding:7px 10px;border-radius:9px;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s;z-index:50;text-transform:capitalize}
+.dock-btn:hover::after,.dock-btn:focus-visible::after{opacity:1;transform:translateY(-50%) translateX(0)}
+.dock-btn[data-tab="studio"]::after{content:"Kanvas"}
+.dock-btn[data-tab="plat"]::after{content:"Plat"}
+.dock-btn[data-tab="preset"]::after{content:"Preset"}
+.dock-btn[data-tab="bulk"]::after{content:"Bulk"}
+.dock-btn[data-tab="history"]::after{content:"Vault"}
+.dock-btn[data-tab="settings"]::after{content:"Setelan"}
 
-.logo-badge{width:54px;height:54px;border-radius:16px}
-.logo-badge .i{width:28px;height:28px}
+.logo-badge{width:36px;height:36px;border-radius:11px}
+.logo-badge .i{width:19px;height:19px}
 .box{border-radius:var(--r-lg)}
 .btn-muted{border-width:1.5px}
+/* DESKTOP 2 KOLOM KANVAS PLAT PRESET */
+#manualTools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;grid-auto-flow:dense}
+#manualTools>section:first-child{grid-column:1;margin-bottom:0;min-width:0}
+#manualTools>section{min-width:0;overflow:hidden}
+#plateControls{min-width:0}
+#plateControls{grid-column:2;margin-bottom:0}
+#updateTemplateBtn{grid-column:1;margin-bottom:0!important}
+#lockCanvasBtn{grid-column:1;margin-bottom:0!important}
+#templateCard{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;grid-auto-flow:dense}
+#templateCard>.box-head{grid-column:1/-1;margin-bottom:0}
+#templateCard>#plateHero{grid-column:1;margin-bottom:0}
+#templateCard>#editBanner{grid-column:1;margin-bottom:0}
+#templateCard>#tnkbPresets{grid-column:2;margin-bottom:0}
+#templateCard>.plate-grid-row{grid-column:2;margin-bottom:0}
+#templateCard>#goPresetBtn{grid-column:2;margin-bottom:0}
+#templateCard>#setupActions{grid-column:1;margin-bottom:0}
+#templateCard>#bulkActions{grid-column:1;margin-bottom:0}
+.preset-right,.preset-left-bottom{display:contents}
+#panel-preset{display:none}
+#panel-preset.active{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;grid-auto-flow:dense}
+#panel-preset>.preset-top-lock{grid-column:1;position:static;margin-bottom:0}
+#panel-preset>.preset-bottom-scroll{display:contents}
+#panel-preset .preset-right{grid-column:2;grid-row:1/span 2;display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:0}
+#panel-preset .preset-left-bottom{grid-column:1;grid-row:2;display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:0}
+/* DESKTOP KANVAS: slider selalu terbuka, tanpa accordion */
+#sliderGroups .grp-toggle{display:none!important}
+#sliderGroups .ctl-group>div{display:block!important}
+#sliderGroups .ctl-group>div[hidden]{display:block!important}
 }
 </style>
 </head>
@@ -631,6 +734,7 @@ body{padding-bottom:30px;padding-left:0;padding-top:90px}
         <div class="preset-preview-label" id="presetPreviewLabel">Plat Putih • Default</div>
       </section>
       <section class="box preset-bottom-scroll">
+        <div class="preset-right">
         <div class="preset-title-row">
           <select id="presetSelect" class="preset-select" aria-label="Pilih preset"></select>
           <svg class="i preset-select-chev"><use href="#i-chevron"/></svg>
@@ -647,6 +751,8 @@ body{padding-bottom:30px;padding-left:0;padding-top:90px}
         </div>
         <div id="textSliders" style="margin-top:16px"></div>
         <p class="fit-hint">Ukuran di atas adalah batas maksimal. Nopol panjang otomatis menyesuaikan agar tetap proporsional di semua sudut.</p>
+        </div>
+        <div class="preset-left-bottom">
         <div class="accordion-box" id="frameBox" style="margin-top:0">
           <label class="toggle-tile" style="background:transparent;border:0;padding:0 0 8px">
             <span>Frame Plat</span>
@@ -686,6 +792,7 @@ body{padding-bottom:30px;padding-left:0;padding-top:90px}
         </div>
         <button type="button" class="btn btn-accent btn-full gap-ts" id="btnApplyPresetToPlat"><svg class="i"><use href="#i-check"/></svg>Terapkan ke Plat &amp; Lihat di Tab Plat</button>
         <p class="fit-hint" style="text-align:center; margin-top:10px;">Slider &amp; toggle di sini mengedit preset yang aktif. Tersimpan otomatis.</p>
+        </div>
       </section>
     </section>
   </div>
@@ -1295,7 +1402,9 @@ body{padding-bottom:30px;padding-left:0;padding-top:90px}
     zhipu:     [["glm-4v-flash", "GLM-4V Flash (Free)"], ["glm-4v-plus", "GLM-4V Plus"]],
     ovh:       [["Qwen2.5-VL-72B-Instruct", "Qwen 2.5 VL 72B"], ["Mistral-Small-3.2-24B-Instruct-2506", "Mistral Small 3.2"]]
   };
-  const AI_PROMPT = "Deteksi plat nomor kendaraan, merk, dan tipe spesifik mobil pada gambar ini. Kembalikan HANYA format JSON murni tanpa markdown: {\"ymin\": 10, \"xmin\": 20, \"ymax\": 30, \"xmax\": 40, \"brand\": \"Toyota Avanza\"}. 'ymin/xmin/ymax/xmax' adalah koordinat kotak plat dalam skala 0-1000. Jika plat tidak ada, isi koordinat dengan -1. Jika merk/tipe tidak jelas, isi brand dengan \"Tidak diketahui\".";
+  const AI_PROMPT = "Deteksi plat nomor kendaraan, merk, dan tipe spesifik mobil pada gambar ini. Kembalikan HANYA format JSON murni tanpa markdown: {\"ymin\": 10, \"xmin\": 20, \"ymax\": 30, \"xmax\": 40, \"brand\": \"Toyota Avanza\"}. Kotak harus RAPAT ke tepi luar plat, tanpa bumper, tanpa bayangan, tanpa spasi di luar bingkai. 'ymin/xmin/ymax/xmax' adalah koordinat kotak plat dalam skala 0-1000 relatif ke foto utuh yang dikirim, bukan foto crop. Jika plat tidak ada, isi koordinat dengan -1. Jika merk/tipe tidak jelas, isi brand dengan \"Tidak diketahui\".";
+
+// Perubahan 3: Desktop currentK pakai lebar imageWrap, bukan clientWidth foto
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
   const ico = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -2133,9 +2242,15 @@ document.addEventListener("keydown", e => {
     }
   }
   function currentK(st) {
+    if (window.innerWidth >= 980 && imageWrap) {
+      const w = imageWrap.getBoundingClientRect().width || previewImg.clientWidth || REF_W;
+      return (w / REF_W) * (st.scale / 100);
+    }
     const w = previewImg.clientWidth || REF_W;
     return (w / REF_W) * (st.scale / 100);
   }
+
+// Perubahan 4: Load foto desktop apply ulang setelah layout final
   function applyPlate() {
     const st = viewData[currentView];
     const p = getPlate();
@@ -2386,7 +2501,9 @@ document.addEventListener("keydown", e => {
     }
     applyPlate();
   });
-  previewImg.addEventListener("load", applyPlate);
+  previewImg.addEventListener("load", () => { applyPlate(); if (window.innerWidth >= 980) requestAnimationFrame(() => requestAnimationFrame(() => applyPlate())); });
+
+// Perubahan 5: Desktop pantau juga resize imageWrap
   function openLightbox(src, label){
     if(!src) return;
     $("lightboxImg").src = src;
@@ -2418,7 +2535,9 @@ document.addEventListener("keydown", e => {
     try { openLightbox(cv.toDataURL("image/jpeg", 0.92), $("previewTitle").textContent || "Preview Hasil"); }
     catch(err) { showToast("Gagal buka fullscreen", true); }
   });
-  if (window.ResizeObserver) new ResizeObserver(() => applyPlate()).observe(previewImg);
+  if (window.ResizeObserver) { new ResizeObserver(() => applyPlate()).observe(previewImg); if (window.innerWidth >= 980) new ResizeObserver(() => applyPlate()).observe(imageWrap); }
+
+// Perubahan 6: Desktop skala AI pakai 1 desimal biar tidak geser karena pembulatan
   window.addEventListener("resize", applyPlate);
   function readImageFile(file) {
     return new Promise((resolve) => {
@@ -3797,14 +3916,16 @@ document.addEventListener("keydown", e => {
     st.left = clamp((xmin + xmax) / 20, 0, 100) + "%";
     st.top = clamp((ymin + ymax) / 20, 0, 100) + "%";
     const frac = (xmax - xmin) / 1000;
-    st.scale = clamp(Math.round(frac * REF_W / PLATE_W * 100), 10, 200);
+    st.scale = window.innerWidth >= 980 ? clamp(Math.round(frac * REF_W / PLATE_W * 1000) / 10, 10, 200) : clamp(Math.round(frac * REF_W / PLATE_W * 100), 10, 200);
+
+// Perubahan 7: Desktop apply AI ulang setelah layout final
     if (templateData && templateData[targetView]) {
       templateData[targetView].left = st.left;
       templateData[targetView].top = st.top;
       templateData[targetView].scale = st.scale;
       templateData[targetView].hidden = st.hidden;
     }
-    if (targetView === currentView) { syncSliders(st); applyPlate(); }
+    if (targetView === currentView) { syncSliders(st); applyPlate(); if (window.innerWidth >= 980) requestAnimationFrame(() => requestAnimationFrame(() => applyPlate())); }
     return true;
   }
   const btnStopAi = $("btnStopAi");
