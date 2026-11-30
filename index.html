@@ -419,12 +419,32 @@ body{padding:0 0 28px 92px}
 .preset-top-lock{position:static}
 .preset-preview-card{padding:40px 12px}
 .pz-actions{position:sticky;bottom:0;z-index:2}
-#textSliders{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+#textSliders .ctl-group{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;margin:0}
+#textSliders .ctl{margin-bottom:14px}
 .pz-opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
 .pz-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:center}
 .pz-pick>.pz-h,.pz-pick>.preset-title-row{grid-column:1/-1;margin-bottom:0}
 .pz-pick .btn-pair{display:contents}
 .pz-pick .btn{min-height:44px;padding:0 10px}
+}
+
+/* ===== KANVAS DESKTOP: editor card setelah import foto ===== */
+@media(min-width:980px){
+#manualTools>section:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 16px;align-items:center;align-content:start}
+#manualTools>section:first-child>*{margin:0;min-width:0}
+#manualTools>section:first-child>.box-head{grid-column:1/-1;grid-row:1}
+#manualTools>section:first-child>#multiBar{grid-column:1/-1;grid-row:2}
+#manualTools>section:first-child>#viewTabs{grid-column:1;grid-row:3;max-width:460px}
+#manualTools>section:first-child>#stageActions{grid-column:2;grid-row:3;flex-wrap:nowrap;justify-self:end}
+#manualTools>section:first-child>#stage{grid-column:1/-1;grid-row:4}
+#manualTools>section:first-child>#nudgePad{grid-column:1;grid-row:5;justify-self:start;gap:18px;padding:8px 10px 8px 16px;background:var(--surface-2);border:1px solid var(--border);border-radius:16px}
+#manualTools>section:first-child>#aiActionBtns{grid-column:2;grid-row:5;display:flex;gap:8px;justify-self:end;padding:0}
+#aiActionBtns .btn{min-height:44px;padding:0 16px}
+#stageActions .toggle-tile.inline{flex:0 0 auto;gap:14px;padding:7px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px}
+#stageActions .btn-xs{min-height:40px}
+.stage{border-radius:20px;border:1px solid var(--border)}
+.stage:not([data-wallpaper]){background-image:radial-gradient(ellipse at 50% 0%,rgba(var(--ac-rgb),.16),transparent 60%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.3px);background-size:auto,18px 18px}
+.nudge-btns button{width:38px;height:38px;border-radius:11px}
 }
 </style>
 </head>
