@@ -314,8 +314,6 @@ body{padding:0 0 28px 92px}
 /* Kanvas: stage lebar + inspector kanan */
 #manualTools{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;align-items:start}
 #manualTools>section:first-child{grid-column:1;grid-row:1/span 4;margin-bottom:0;min-width:0}
-#manualTools>#plateControls,#manualTools>#updateTemplateBtn,#manualTools>#lockCanvasBtn{grid-column:2;margin-bottom:0!important;min-width:0}
-#plateControls{max-height:calc(100vh - 220px);overflow-y:auto;position:sticky;top:84px}
 .image-wrap .preview{max-height:min(68vh,720px)}
 .stage{min-height:420px;padding:16px}
 .dropzone{min-height:380px}
@@ -330,13 +328,6 @@ body{padding:0 0 28px 92px}
 #templateCard>#setupActions,#templateCard>#bulkActions{grid-column:1}
 #templateCard>#tnkbPresets,#templateCard>.plate-grid-row,#templateCard>#goPresetBtn{grid-column:2}
 /* Preset */
-.preset-right,.preset-left-bottom{display:contents}
-#panel-preset.active{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:16px;align-items:start}
-#panel-preset>.preset-top-lock{grid-column:1;top:84px;margin-bottom:0}
-#panel-preset>.preset-bottom-scroll{display:contents}
-#panel-preset .preset-right{grid-column:2;grid-row:1/span 2;display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px}
-#panel-preset .preset-left-bottom{grid-column:1;grid-row:2;display:block;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px}
-#textSliders{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
 /* Bulk: antrean kiri, panel preview 2x2 + ekspor kanan */
 .thumbs-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;margin-bottom:12px}
 #bulkList{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
@@ -345,8 +336,6 @@ body{padding:0 0 28px 92px}
 #panel-history #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:10px}
 #panel-history #list .empty-state{grid-column:1/-1}
 #panel-history .metrics-grid{max-width:460px}
-#panel-settings.active{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
-#panel-settings .footer-credit{grid-column:1/-1}
 #bulkEmpty{max-width:640px;margin:40px auto}
 /* Modal tengah */
 .sheet{align-items:center;padding:20px}
@@ -400,6 +389,38 @@ body{padding:0 0 28px 92px}
 .bk-main .search-box{margin-top:0}
 .q-item{padding:10px 12px;cursor:default}.q-item:hover{border-color:var(--border-strong)}
 .q-actions{opacity:.5;transition:opacity .12s}.q-item:hover .q-actions,.q-item.sel .q-actions{opacity:1}
+}
+
+/* ===== INSPECTOR KANVAS, SETELAN, PRESET ===== */
+.set-col{display:contents}
+#panel-settings.active{display:flex;flex-direction:column}
+#aiCard{order:1}#sysCard{order:2}#panel-settings .footer-credit{order:3}
+.pz-left,.pz-right{display:contents}
+#panel-preset.active{display:flex;flex-direction:column}
+.preset-top-lock{order:0}.pz-pick{order:1}.pz-typo{order:2}.pz-opts{order:3}.pz-actions{order:4}
+.pz-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.pz-h h2{font-size:16px;line-height:1.2}.pz-h p{font-size:12.5px;color:var(--text-2);margin-top:2px}
+.pz-pick .preset-title-row{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);padding:4px 6px 4px 12px}
+.pz-opts-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
+@media(min-width:980px){
+#manualTools>.inspector{grid-column:2;grid-row:1;position:sticky;top:84px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 104px);min-width:0}
+.inspector #plateControls{flex:1 1 auto;min-height:0;overflow-y:auto;margin:0;position:static}
+.inspector>.btn{flex:0 0 auto;margin:0!important;min-height:48px}
+#manualTools>section:first-child{grid-row:1}
+#panel-settings.active{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.set-col{display:block;min-width:0}
+.set-col .box:last-child{margin-bottom:0}
+#aiCard,#sysCard{order:0}
+#panel-settings .footer-credit{grid-column:1/-1;order:0}
+#panel-preset.active{display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:20px;align-items:start}
+.pz-left{display:flex;flex-direction:column;gap:16px;position:sticky;top:84px;max-height:calc(100vh - 104px);overflow-y:auto}
+.pz-right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pz-left .box,.pz-right .box{margin:0;padding:20px}
+.preset-top-lock{position:static}
+.preset-preview-card{padding:40px 12px}
+.pz-actions{position:sticky;bottom:0;z-index:2}
+#textSliders{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.pz-opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
 }
 </style>
 </head>
@@ -504,7 +525,8 @@ body{padding:0 0 28px 92px}
             <button type="button" id="btnStopAi" class="btn btn-danger" hidden><svg class="i"><use href="#i-x"/></svg><span>Stop</span></button>
           </div>
         </section>
-        <section class="box" id="plateControls" hidden>
+        <div class="inspector">
+<section class="box" id="plateControls" hidden>
           <div class="box-head">
             <span class="icon-tile"><svg class="i"><use href="#i-sliders"/></svg></span>
             <div class="grow">
@@ -517,6 +539,7 @@ body{padding:0 0 28px 92px}
         </section>
         <button type="button" id="updateTemplateBtn" class="btn btn-accent btn-full" style="margin-bottom:14px" hidden><svg class="i"><use href="#i-lock"/></svg>Simpan Perubahan Template</button>
         <button type="button" class="btn btn-accent btn-full" id="lockCanvasBtn" style="margin-bottom:14px" hidden><svg class="i"><use href="#i-lock"/></svg>Kunci Foto & Masuk Bulk</button>
+</div>
       </div>
     </section>
     <section class="panel" id="panel-plat" data-panel="plat">
@@ -595,15 +618,10 @@ body{padding:0 0 28px 92px}
       </section>
     </section>
     <section class="panel" id="panel-preset" data-panel="preset">
-      <section class="box preset-top-lock">
-        <div class="box-head">
-          <span class="icon-tile"><svg class="i"><use href="#i-plate"/></svg></span>
-          <div class="grow">
-            <h2>Preset Kalibrasi Tipografi</h2>
-            <p>Tiap warna plat punya setting sendiri. Diubah di sini, langsung kepakai.</p>
-          </div>
-        </div>
-        <div class="fld">
+<div class="pz-left">
+<section class="box preset-top-lock">
+  <div class="box-head"><span class="icon-tile"><svg class="i"><use href="#i-plate"/></svg></span><div class="grow"><h2>Preset Kalibrasi Tipografi</h2><p>Tiap warna plat punya setting sendiri, langsung terpakai.</p></div></div>
+  <div class="fld">
           <div class="tnkb-bar" id="presetColorRow" aria-label="Pilih warna plat untuk dikalibrasi">
             <button type="button" class="tnkb-pill" data-preset-color="Putih" aria-label="Putih"><i style="background:#fff;color:#111"></i></button>
             <button type="button" class="tnkb-pill" data-preset-color="Hitam" aria-label="Hitam"><i style="background:#111;color:#fff"></i></button>
@@ -620,10 +638,11 @@ body{padding:0 0 28px 92px}
           </div>
         </div>
         <div class="preset-preview-label" id="presetPreviewLabel">Plat Putih • Default</div>
-      </section>
-      <section class="box preset-bottom-scroll">
-        <div class="preset-right">
-        <div class="preset-title-row">
+      
+</section>
+<section class="box pz-pick">
+  <div class="pz-h"><span class="icon-tile"><svg class="i"><use href="#i-pencil"/></svg></span><div class="grow"><h2>Preset Aktif</h2><p>Pilih, ubah nama, duplikat, atau hapus.</p></div></div>
+  <div class="preset-title-row">
           <select id="presetSelect" class="preset-select" aria-label="Pilih preset"></select>
           <svg class="i preset-select-chev"><use href="#i-chevron"/></svg>
           <span class="preset-default-badge" id="presetDefaultBadge" hidden>Sesuai default</span>
@@ -637,11 +656,27 @@ body{padding:0 0 28px 92px}
           <button type="button" class="btn btn-accent" id="btnAddPreset"><svg class="i"><use href="#i-plus"/></svg>Simpan Preset Baru</button>
           <button type="button" class="btn btn-muted" id="btnDeletePreset"><svg class="i"><use href="#i-trash"/></svg>Hapus</button>
         </div>
-        <div id="textSliders" style="margin-top:16px"></div>
-        <p class="fit-hint">Ukuran di atas adalah batas maksimal. Nopol panjang otomatis menyesuaikan agar tetap proporsional di semua sudut.</p>
+        
+</section>
+<section class="box pz-actions">
+  <div class="btn-pair">
+          <button type="button" class="btn btn-muted" id="resetTextBtn"><svg class="i"><use href="#i-redo"/></svg>Reset ke Default</button>
+          <button type="button" class="btn btn-muted" id="btnCopyPresetAll"><svg class="i"><use href="#i-copy"/></svg>Salin ke Semua Plat</button>
         </div>
-        <div class="preset-left-bottom">
-        <div class="accordion-box" id="frameBox" style="margin-top:0">
+        <button type="button" class="btn btn-accent btn-full gap-ts" id="btnApplyPresetToPlat"><svg class="i"><use href="#i-check"/></svg>Terapkan ke Plat &amp; Lihat di Tab Plat</button>
+        
+  <p class="fit-hint" style="text-align:center;margin-top:10px">Perubahan tersimpan otomatis.</p>
+</section>
+</div>
+<div class="pz-right">
+<section class="box pz-typo">
+  <div class="pz-h"><span class="icon-tile"><svg class="i"><use href="#i-sliders"/></svg></span><div class="grow"><h2>Tipografi Plat</h2><p>Ukuran, posisi, dan jarak teks nomor &amp; masa berlaku.</p></div></div>
+  <div id="textSliders"></div>
+  <p class="fit-hint">Ukuran di atas adalah batas maksimal. Nopol panjang otomatis menyesuaikan agar tetap proporsional di semua sudut.</p>
+</section>
+<section class="box pz-opts">
+  <div class="pz-h"><span class="icon-tile"><svg class="i"><use href="#i-layers"/></svg></span><div class="grow"><h2>Frame &amp; Opsi Plat</h2><p>Frame, logo, emboss, dan penyesuaian otomatis.</p></div></div>
+  <div class="accordion-box" id="frameBox" style="margin-top:0">
           <label class="toggle-tile" style="background:transparent;border:0;padding:0 0 8px">
             <span>Frame Plat</span>
             <input type="checkbox" id="showFrameChk">
@@ -650,8 +685,9 @@ body{padding:0 0 28px 92px}
           <div id="frameSliders"></div>
           <p class="fit-hint" style="margin:4px 0 0">Lebar & tinggi frame dalam % dari ukuran plat. 105% x 125% = posisi awal.</p>
         </div>
-        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
-          <label class="toggle-tile">
+        
+  <div class="pz-opts-grid">
+  <label class="toggle-tile">
             <span>Auto-Fit ke Lebar Plat</span>
             <input type="checkbox" id="autofitChk" checked>
             <i class="toggle-pill"></i>
@@ -673,16 +709,11 @@ body{padding:0 0 28px 92px}
             <input type="checkbox" id="showDotChk">
             <i class="toggle-pill"></i>
           </label>
-        </div>
-        <div class="btn-pair">
-          <button type="button" class="btn btn-muted" id="resetTextBtn"><svg class="i"><use href="#i-redo"/></svg>Reset ke Default</button>
-          <button type="button" class="btn btn-muted" id="btnCopyPresetAll"><svg class="i"><use href="#i-copy"/></svg>Salin ke Semua Plat</button>
-        </div>
-        <button type="button" class="btn btn-accent btn-full gap-ts" id="btnApplyPresetToPlat"><svg class="i"><use href="#i-check"/></svg>Terapkan ke Plat &amp; Lihat di Tab Plat</button>
-        <p class="fit-hint" style="text-align:center; margin-top:10px;">Slider &amp; toggle di sini mengedit preset yang aktif. Tersimpan otomatis.</p>
-        </div>
-      </section>
-    </section>
+        
+  </div>
+</section>
+</div>
+</section>
   </div>
   <div class="col-group">
     <section class="panel" id="panel-bulk" data-panel="bulk">
@@ -769,7 +800,8 @@ body{padding:0 0 28px 92px}
       </section>
     </section>
     <section class="panel" id="panel-settings" data-panel="settings">
-      <section class="box">
+      <div class="set-col">
+<section class="box">
         <div class="box-head">
           <span class="icon-tile"><svg class="i"><use href="#i-sliders"/></svg></span>
           <div class="grow">
@@ -798,7 +830,22 @@ body{padding:0 0 28px 92px}
           </div>
         </div>
       </section>
-      <section class="box" id="aiCard">
+<section class="box" id="sysCard">
+        <div class="box-head">
+          <span class="icon-tile"><svg class="i"><use href="#i-monitor"/></svg></span>
+          <div class="grow">
+            <h2>Pemeliharaan Sistem</h2>
+            <p>Segarkan cache aplikasi atau kirim masukan.</p>
+          </div>
+        </div>
+        <div class="btn-pair">
+          <button type="button" class="btn btn-muted" id="btnForceUpdate"><svg class="i"><use href="#i-redo"/></svg>Force Update</button>
+          <button type="button" class="btn btn-muted" id="btnFeedback"><svg class="i"><use href="#i-pencil"/></svg>Masukan</button>
+        </div>
+      </section>
+</div>
+<div class="set-col">
+<section class="box" id="aiCard">
         <button type="button" id="toggleAiBtn" class="acc-toggle" aria-expanded="false" aria-controls="aiPanel">
           <span class="icon-tile"><svg class="i"><use href="#i-sparkles"/></svg></span>
           <span class="grow">
@@ -838,20 +885,8 @@ body{padding:0 0 28px 92px}
           </div>
         </div>
       </section>
-      <section class="box">
-        <div class="box-head">
-          <span class="icon-tile"><svg class="i"><use href="#i-monitor"/></svg></span>
-          <div class="grow">
-            <h2>Pemeliharaan Sistem</h2>
-            <p>Segarkan cache aplikasi atau kirim masukan.</p>
-          </div>
-        </div>
-        <div class="btn-pair">
-          <button type="button" class="btn btn-muted" id="btnForceUpdate"><svg class="i"><use href="#i-redo"/></svg>Force Update</button>
-          <button type="button" class="btn btn-muted" id="btnFeedback"><svg class="i"><use href="#i-pencil"/></svg>Masukan</button>
-        </div>
-      </section>
-      <p class="footer-credit">Nopol Studio Pro v6 by<br>randy&selvi.project - CreativeTech @2026</p>
+</div>
+    <p class="footer-credit">Nopol Studio Pro v6 by<br>randy&selvi.project - CreativeTech @2026</p>
     </section>
   </div>
 </main>
