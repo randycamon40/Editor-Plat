@@ -128,7 +128,15 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.01em}
 .dropzone strong{font:700 16px var(--font-display)}
 .dropzone span{font-size:12px;color:rgba(241,245,249,.65);max-width:260px}
 .image-wrap{position:relative;width:fit-content;max-width:100%;line-height:0}
-.image-wrap .preview{display:block;max-width:100%;max-height:min(62vh,560px);width:auto;height:auto;border-radius:10px}
+.image-wrap .preview{display:block;max-width:100%;max-height:min(62vh,560px);width:auto;height:auto;border-radius:10px;cursor:zoom-in}
+.thumbs-strip img{cursor:zoom-in}
+.lightbox{position:fixed;inset:0;z-index:180;background:var(--bg);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 16px)}
+.lightbox.open{display:flex}
+.lightbox-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.lightbox-top b{font:700 16px var(--font-display)}
+.lightbox img{width:100%;flex:1;min-height:0;object-fit:contain;border-radius:14px;background:var(--surface-2)}
+.lightbox-hint{text-align:center;font-size:12px;color:var(--text-2);margin-top:10px}
+#previewContainer canvas{cursor:zoom-in}
 .brand-pill,.swap-float{position:absolute;top:10px;z-index:5;background:rgba(10,11,14,.82);color:#fff}
 .brand-pill{left:10px;padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:700;max-width:calc(100% - 64px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
 .swap-float{right:10px;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.15)}
@@ -838,6 +846,12 @@ body{padding-bottom:30px;padding-left:0;padding-top:90px}
   </div>
 </main>
 <nav class="dock-nav" id="bottomNav" aria-label="Navigasi utama"><button type="button" class="dock-btn on" data-tab="studio"><span class="nv-ic"><svg class="i"><use href="#i-image"/></svg></span>Kanvas</button><button type="button" class="dock-btn" data-tab="plat"><span class="nv-ic"><svg class="i"><use href="#i-pencil"/></svg></span>Plat</button><button type="button" class="dock-btn" data-tab="preset"><span class="nv-ic"><svg class="i"><use href="#i-plate"/></svg></span>Preset</button><button type="button" class="dock-btn" data-tab="bulk"><span class="nv-ic"><svg class="i"><use href="#i-layers"/></svg><span class="counter-pill" id="navBadge" hidden>0</span></span>Bulk</button><button type="button" class="dock-btn" data-tab="history"><span class="nv-ic"><svg class="i"><use href="#i-vault"/></svg></span>Vault</button><button type="button" class="dock-btn" data-tab="settings"><span class="nv-ic"><svg class="i"><use href="#i-sliders"/></svg></span>Setelan</button></nav>
+<div class="lightbox" id="photoLightbox" hidden>
+  <div class="lightbox-top"><b id="lightboxLabel">Preview Foto</b><button type="button" class="icon-act" id="closeLightboxBtn" aria-label="Tutup preview"[STRIPPED 12 bytes]"i"><use href="#i-x"/></svg></button></div>
+  <img id="lightboxImg" alt="Preview foto fullscreen">
+
+  <p class="lightbox-hint">Ketuk foto untuk tutup</p>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="save-flash" id="saveFlash"><svg class="i" style="width:14px;height:14px"><use href="#i-check"/></svg> Tersimpan</div>
 <div class="sheet" id="previewModal" data-sheet>
@@ -2373,6 +2387,37 @@ document.addEventListener("keydown", e => {
     applyPlate();
   });
   previewImg.addEventListener("load", applyPlate);
+  function openLightbox(src, label){
+    if(!src) return;
+    $("lightboxImg").src = src;
+    $("lightboxLabel").textContent = label || "Preview Foto";
+    $("photoLightbox").hidden = false;
+    $("photoLightbox").classList.add("open");
+    document.body.classList.add("modal-open");
+  }
+  function closeLightbox(){
+    $("photoLightbox").classList.remove("open");
+    $("photoLightbox").hidden = true;
+    document.body.classList.remove("modal-open");
+  }
+  previewImg.addEventListener("click", () => openLightbox(previewImg.src, "Foto • " + VIEW_LABEL[currentView]));
+  $("lightboxImg").addEventListener("click", closeLightbox);
+  $("closeLightboxBtn").addEventListener("click", closeLightbox);
+  $("photoLightbox").addEventListener("click", e => { if(e.target === $("photoLightbox")) closeLightbox(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && $("photoLightbox").classList.contains("open")) closeLightbox(); });
+  $("templateStrip").addEventListener("click", e => {
+    const img = e.target.closest("img");
+    if(!img) return;
+    const fig = img.closest("figure");
+    const label = fig ? (fig.querySelector("figcaption")?.textContent || "") : "";
+    openLightbox(img.src, "Template • " + label);
+  });
+  $("previewContainer").addEventListener("click", e => {
+    const cv = e.target.closest("canvas");
+    if(!cv) return;
+    try { openLightbox(cv.toDataURL("image/jpeg", 0.92), $("previewTitle").textContent || "Preview Hasil"); }
+    catch(err) { showToast("Gagal buka fullscreen", true); }
+  });
   if (window.ResizeObserver) new ResizeObserver(() => applyPlate()).observe(previewImg);
   window.addEventListener("resize", applyPlate);
   function readImageFile(file) {
