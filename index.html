@@ -421,6 +421,10 @@ body{padding:0 0 28px 92px}
 .pz-actions{position:sticky;bottom:0;z-index:2}
 #textSliders{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
 .pz-opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.pz-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:center}
+.pz-pick>.pz-h,.pz-pick>.preset-title-row{grid-column:1/-1;margin-bottom:0}
+.pz-pick .btn-pair{display:contents}
+.pz-pick .btn{min-height:44px;padding:0 10px}
 }
 </style>
 </head>
@@ -640,6 +644,17 @@ body{padding:0 0 28px 92px}
         <div class="preset-preview-label" id="presetPreviewLabel">Plat Putih • Default</div>
       
 </section>
+<section class="box pz-actions">
+  <div class="btn-pair">
+          <button type="button" class="btn btn-muted" id="resetTextBtn"><svg class="i"><use href="#i-redo"/></svg>Reset ke Default</button>
+          <button type="button" class="btn btn-muted" id="btnCopyPresetAll"><svg class="i"><use href="#i-copy"/></svg>Salin ke Semua Plat</button>
+        </div>
+        <button type="button" class="btn btn-accent btn-full gap-ts" id="btnApplyPresetToPlat"><svg class="i"><use href="#i-check"/></svg>Terapkan ke Plat &amp; Lihat di Tab Plat</button>
+        
+  <p class="fit-hint" style="text-align:center;margin-top:10px">Perubahan tersimpan otomatis.</p>
+</section>
+</div>
+<div class="pz-right">
 <section class="box pz-pick">
   <div class="pz-h"><span class="icon-tile"><svg class="i"><use href="#i-pencil"/></svg></span><div class="grow"><h2>Preset Aktif</h2><p>Pilih, ubah nama, duplikat, atau hapus.</p></div></div>
   <div class="preset-title-row">
@@ -658,17 +673,6 @@ body{padding:0 0 28px 92px}
         </div>
         
 </section>
-<section class="box pz-actions">
-  <div class="btn-pair">
-          <button type="button" class="btn btn-muted" id="resetTextBtn"><svg class="i"><use href="#i-redo"/></svg>Reset ke Default</button>
-          <button type="button" class="btn btn-muted" id="btnCopyPresetAll"><svg class="i"><use href="#i-copy"/></svg>Salin ke Semua Plat</button>
-        </div>
-        <button type="button" class="btn btn-accent btn-full gap-ts" id="btnApplyPresetToPlat"><svg class="i"><use href="#i-check"/></svg>Terapkan ke Plat &amp; Lihat di Tab Plat</button>
-        
-  <p class="fit-hint" style="text-align:center;margin-top:10px">Perubahan tersimpan otomatis.</p>
-</section>
-</div>
-<div class="pz-right">
 <section class="box pz-typo">
   <div class="pz-h"><span class="icon-tile"><svg class="i"><use href="#i-sliders"/></svg></span><div class="grow"><h2>Tipografi Plat</h2><p>Ukuran, posisi, dan jarak teks nomor &amp; masa berlaku.</p></div></div>
   <div id="textSliders"></div>
