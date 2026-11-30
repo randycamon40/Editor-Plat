@@ -1423,12 +1423,9 @@ body{padding-bottom:30px;padding-left:0;padding-top:90px}
       }, 300);
     }
     if (id === "confirmModal" && pendingConfirm) {
+      if (!fromHistory && history.state && history.state.modal) { ignoreNextPopState = true; history.back(); }
       const f = pendingConfirm;
       pendingConfirm = null;
-      if (!fromHistory && history.state && history.state.modal) {
-        ignoreNextPopState = true;
-        history.back();
-      }
       f(false, fromHistory);
       return;
     }
@@ -1718,6 +1715,8 @@ document.addEventListener("keydown", e => {
     var _snapTplBulk = templateData ? JSON.parse(JSON.stringify(templateData)) : null;
     var _snapViewNameBulk = currentView;
     bulkCarTplId = tpl.id;
+    activeCarTplId = tpl.id;
+    try{ await persistActiveCarTplId(); }catch(e){}
     try{ await lsSet("platBulkCarTplId", bulkCarTplId); }catch(e){}
     try{ setActiveTipe(brandFromTemplate(tpl.data) || tpl.name || ""); }catch(e){}
     updateTemplateUI();
@@ -1833,8 +1832,7 @@ document.addEventListener("keydown", e => {
     }
     // 3) Baru: warning kalau sudah >=10, tapi tetap boleh lanjut.
     if(carTemplates.length >= CAR_TPL_LIMIT){
-      const ok = true;
-      if(!ok) return null;
+      showToast("Sudah " + carTemplates.length + " template mobil. Hapus yang tidak dipakai biar ringan.");
     }
     const entry = { id: "car_" + now + "_" + Math.random().toString(36).slice(2,7), name: carTplUniqueName(wantedName || ("Mobil Baru " + (carTemplates.length + 1))), data: JSON.parse(JSON.stringify(templateData)), createdAt: now, updatedAt: now };
     carTemplates.push(entry);
@@ -2449,7 +2447,11 @@ document.addEventListener("keydown", e => {
       showToast(n > 0 ? n + " foto berhasil diimport!" : "Gagal mengimport foto", n === 0);
       return;
     }
-    // 5-12 foto: langsung Bagi & Atur Semua, tanpa popup pilihan.
+    // 5-12 foto: tanya dulu kalau Bulk / template lagi keisi, biar tidak kehapus diam-diam.
+    if ((bulkItems && bulkItems.length) || templateData) {
+      const _okBatch = await askConfirm("Ganti Mobil Kerja?", "Import banyak foto akan mengganti mobil yang sedang dikerjakan. Bulk & template aktif akan dikosongkan.", "Ya, Lanjut");
+      if (!_okBatch) return;
+    }
     const capped = Array.from(files).slice(0, 12);
     if (files.length > 12) showToast("Maksimal 12 foto sekaligus. 12 foto pertama yang dipakai.", true);
     showToast("Memproses " + capped.length + " foto...", false);
@@ -2704,8 +2706,9 @@ document.addEventListener("keydown", e => {
     templateData = JSON.parse(JSON.stringify(viewData));
     templateData._formDefaults = currentFormItem();
     if (!await saveTemplate()) { templateData = null; return; }
-    try{ await upsertCurrentAsCarTpl(); }catch(e){}
-    if(activeCarTplId){ bulkCarTplId = activeCarTplId; try{ await lsSet("platBulkCarTplId", bulkCarTplId); }catch(e){} }
+    let _lockedTpl = null;
+    try{ _lockedTpl = await upsertCurrentAsCarTpl(); }catch(e){}
+    if(_lockedTpl){ bulkCarTplId = _lockedTpl.id; activeCarTplId = _lockedTpl.id; try{ await persistActiveCarTplId(); }catch(e){} try{ await lsSet("platBulkCarTplId", bulkCarTplId); }catch(e){} }
     // Kalau kanvas ini berasal dari draf, hapus drafnya setelah berhasil jadi template.
     if(activeDraftId){
       const _did = activeDraftId;
@@ -2797,8 +2800,9 @@ document.addEventListener("keydown", e => {
     templateData = JSON.parse(JSON.stringify(viewData));
     templateData._formDefaults = currentFormItem();
     if (!await saveTemplate()) { templateData = prev; return; }
-    try{ await upsertCurrentAsCarTpl(); }catch(e){}
-    if(activeCarTplId){ bulkCarTplId = activeCarTplId; try{ await lsSet("platBulkCarTplId", bulkCarTplId); }catch(e){} }
+    let _updatedTpl = null;
+    try{ _updatedTpl = await upsertCurrentAsCarTpl(); }catch(e){}
+    if(_updatedTpl){ bulkCarTplId = _updatedTpl.id; activeCarTplId = _updatedTpl.id; try{ await persistActiveCarTplId(); }catch(e){} try{ await lsSet("platBulkCarTplId", bulkCarTplId); }catch(e){} }
     // Kalau kanvas ini berasal dari draf, hapus drafnya setelah berhasil jadi template.
     if(activeDraftId){
       const _did = activeDraftId;
@@ -2852,7 +2856,7 @@ document.addEventListener("keydown", e => {
      belum sempat ke-paint jadi tidak pernah ke-paint, tampil plat kosong. */
   function paintMiniPlates(container) {
     if (!container) return;
-    const _btSt = bulkTemplateData() || templateData; const st = (_btSt && VIEWS.map(v => _btSt[v]).find(s => s && s.img)) || viewData[currentView];
+    const _btSt = (container && container._vaultTpl) || bulkTemplateData() || templateData; const st = (_btSt && VIEWS.map(v => _btSt[v]).find(s => s && s.img)) || viewData[currentView];
     const els = Array.from(container.querySelectorAll('.plate-mini'));
     if (!els.length) return;
     if (typeof IntersectionObserver === "undefined") { els.forEach(el => paintOneMini(el, st)); return; }
@@ -2882,7 +2886,7 @@ document.addEventListener("keydown", e => {
         <div class="row-num-wrap">
           ${_visible[0] && _visible[0].i === i
             ? `<input type="number" id="bulkStartNum" class="row-num-input" value="${bulkStartNumber}" min="0" max="9999">`
-            : `<span class="row-num-span" data-i="${i}">${bulkStartNumber + i}</span>`}
+            : `<span class="row-num-span" data-i="${i}">${bulkStartNumber + _visible.findIndex(x => x.i === i)}</span>`}
         </div>
         ${wrapMiniWithTipe(it, getAITipe())}
         <div class="q-side">
@@ -2905,8 +2909,8 @@ document.addEventListener("keydown", e => {
       if (!isNaN(val) && val >= 0) {
         bulkStartNumber = val;
         await lsSet("platBulkStartNum", bulkStartNumber);
-        bulkListEl.querySelectorAll(".row-num-span").forEach((span) => {
-          span.textContent = bulkStartNumber + parseInt(span.dataset.i, 10);
+        bulkListEl.querySelectorAll(".row-num-span").forEach((span, _vi) => {
+          span.textContent = bulkStartNumber + _vi;
         });
       }
     }
@@ -3417,7 +3421,7 @@ document.addEventListener("keydown", e => {
         templateData = JSON.parse(JSON.stringify(batch.template));
         bulkCarTplId = (batch.carTplId && carTemplates.some(function(t){ return t.id === batch.carTplId; })) ? batch.carTplId : "";
         try{ await lsSet("platBulkCarTplId", bulkCarTplId); }catch(e){}
-        if (bulkCarTplId) { activeCarTplId = bulkCarTplId; try{ await persistActiveCarTplId(); }catch(e){} }
+        if (bulkCarTplId) { activeCarTplId = bulkCarTplId; try{ await persistActiveCarTplId(); }catch(e){} } else { activeCarTplId = ""; try{ await persistActiveCarTplId(); }catch(e){} }
         VIEWS.forEach(v => { viewData[v] = Object.assign(defaultState(), templateData[v] || {}); });
         const first = VIEWS.find(v => viewData[v].img);
         if (first) currentView = first;
@@ -3485,7 +3489,7 @@ document.addEventListener("keydown", e => {
         </div>
       </div>
     `).join("");
-    paintMiniPlates($("historyPreviewGrid"));
+    $("historyPreviewGrid")._vaultTpl = batch.template || null; paintMiniPlates($("historyPreviewGrid"));
   }
   $("historyPreviewGrid").addEventListener("click", async e => {
     const mini = e.target.closest(".plate-mini-wrap");
@@ -4275,7 +4279,7 @@ document.addEventListener("keydown", e => {
           const _dispTipe = _tGroup.display || "-";
           let _safeTipe = String(_dispTipe).replace(/[\\/:*?"<>|]/g, "_").trim() || "-";
           let _origTipe = _safeTipe, _c2 = 1;
-          const _subKeyBase = (topFolderName || "") + "|" + _safeTipe.toLowerCase();
+          const _subKeyBase = (topFolderName || "");
           while (_usedSub.has(_subKeyBase + "|" + _safeTipe.toLowerCase())) _safeTipe = _origTipe + " (" + (_c2++) + ")";
           _usedSub.add(_subKeyBase + "|" + _safeTipe.toLowerCase());
           tipeFolder = currentFolder.folder(_safeTipe);
@@ -4780,13 +4784,10 @@ document.addEventListener("keydown", e => {
   async function applyCarDraft(id){
     const d = carDrafts.find(function(x){ return x.id === id; });
     if(!d || !d.photos || !d.photos.length) return showToast("Draf tidak ditemukan", true);
-    // Kalau Bulk masih ada isinya, minta konfirmasi dulu — muat draf = ganti mobil kerja.
-    if(bulkItems && bulkItems.length){
-      const ok = true;
+    // Kalau Bulk / template masih ada isinya, minta konfirmasi dulu — muat draf = ganti mobil kerja.
+    if((bulkItems && bulkItems.length) || templateData){
+      const ok = await askConfirm("Ganti Mobil Kerja?", "Memuat draf akan mengosongkan Bulk & template aktif. Lanjutkan?", "Ya, Muat Draf");
       if(!ok) return;
-    } else if(templateData){
-      const ok2 = true;
-      if(!ok2) return;
     }
     // Reset kerja ke mode setup, tapi JANGAN hapus library / draf / Vault.
     multiMode = false; multiCars = []; multiIndex = 0; try{ multiRender(); }catch(e){}
@@ -4920,12 +4921,9 @@ document.addEventListener("keydown", e => {
   async function enterMultiMode(cars, opts){ opts = opts || {};
     if(!cars || !cars.length) return showToast("Tidak ada mobil untuk diatur", true);
     if(!opts.skipConfirm){
-      if(bulkItems && bulkItems.length){
-        const ok = true;
+      if((bulkItems && bulkItems.length) || templateData){
+        const ok = await askConfirm("Ganti Mobil Kerja?", "Masuk Mode Atur Semua akan mengosongkan Bulk & template aktif. Lanjutkan?", "Ya, Lanjut");
         if(!ok) return false;
-      } else if(templateData){
-        const ok2 = true;
-        if(!ok2) return false;
       }
     }
     // Draf jangan dihapus di sini, baru dihapus di saveAllMultiTemplates, biar exit tanpa simpan tidak hilang.
@@ -5015,8 +5013,9 @@ document.addEventListener("keydown", e => {
       carDrafts = carDrafts.filter(function(d){ return draftIdsToDelete.indexOf(d.id) === -1; });
       try{ await saveCarDrafts(); }catch(e){}
     }
-    // FIX: kunci ke mobil yang SEDANG dibuka, tab Mobil #1 dst TETAP tampil, kanvas TERKUNCI.
-    const _curSavedId = savedIds[multiIndex] || savedIds[0] || "";
+    // FIX: habis kunci, Bulk selalu mulai dari Mobil #1, bukan mobil terakhir yang dibuka.
+    const _curSavedId = savedIds[0] || "";
+    multiIndex = 0;
     if(_curSavedId){ activeCarTplId = _curSavedId; await persistActiveCarTplId(); bulkCarTplId = _curSavedId; try{ await lsSet("platBulkCarTplId", bulkCarTplId); }catch(e){} }
     multiCars.forEach(function(c, _i){ const _e = carTemplates.find(function(x){ return x.id === savedIds[_i]; }); if(_e) c.name = _e.name; });
     const _savedTotal = savedIds.length;
@@ -5027,8 +5026,12 @@ document.addEventListener("keydown", e => {
       templateData = JSON.parse(JSON.stringify(_curTpl.data));
       templateData._formDefaults = currentFormItem();
       await saveTemplate();
+      VIEWS.forEach(function(v){ viewData[v] = Object.assign(defaultState(), _curTpl.data[v] || {}); });
+      currentView = "depan";
+      try{ loadViewState(); }catch(e){}
     }
     editorOpen = false;
+    multiMode = false;
     renderCarTplSelect(); renderCarTplList(); renderCarDraftList();
     updateTemplateUI();
     multiRender();
@@ -5229,7 +5232,7 @@ document.addEventListener("keydown", e => {
   $("bulkSearch").addEventListener("input", (e) => {
     const start = e.target.selectionStart, end = e.target.selectionEnd;
     e.target.value = e.target.value.toUpperCase();
-    e.target.setSelectionRange(start, end);
+    try { e.target.setSelectionRange(start, end); } catch (err) {}
     bulkQ = normQ(e.target.value);
     renderBulk();
   });
