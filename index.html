@@ -296,52 +296,9 @@ body.modal-open{overflow:hidden}
 .multi-actions{display:flex;gap:8px;flex-wrap:wrap}.multi-actions .btn{flex:1;min-width:120px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ===== DESKTOP: WORKBENCH ===== */
-@media(min-width:980px){
-body{padding:0 0 28px 92px}
-.dock-nav{left:0;right:auto;top:0;bottom:0;width:92px;height:auto;flex-direction:column;align-items:center;gap:6px;padding:24px 10px 16px;border-top:0;border-right:1px solid var(--border)}
-.dock-btn{flex:0 0 auto;width:72px;height:64px;border-radius:16px;font-size:10.5px;gap:4px}
-.dock-btn:hover{background:var(--surface-2)}
-.dock-btn .nv-ic{width:auto;height:auto;background:none!important}
-.dock-btn.on{background:rgba(var(--ac-rgb),.12)}
-.dock-btn .i{width:22px;height:22px}
-.dock-btn .counter-pill{top:-6px;right:-12px}
-.topbar{position:sticky;margin-left:0}
-.topbar-inner{max-width:none;padding:14px 28px 12px}
-.workspace{max-width:1560px;padding:22px 28px 0}
-.box{padding:20px;margin-bottom:16px}
-.toast{bottom:24px}
-.drag-handle{display:none}
-/* Kanvas: stage lebar + inspector kanan */
-#manualTools{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;align-items:start}
-#manualTools>section:first-child{grid-column:1;grid-row:1/span 4;margin-bottom:0;min-width:0}
-.image-wrap .preview{max-height:min(68vh,720px)}
-.stage{min-height:420px;padding:16px}
-.dropzone{min-height:380px}
-#sliderGroups .grp-toggle{display:none!important}
-#sliderGroups .ctl-group>div{display:block!important}
-#sliderGroups .ctl-group>div[hidden]{display:block!important}
-/* Plat: hero kiri, form kanan */
-#templateCard{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;grid-auto-flow:dense}
-#templateCard>*{margin-bottom:0}
-#templateCard>.box-head,#templateCard>#editBanner{grid-column:1/-1}
-#templateCard>#plateHero{grid-column:1;grid-row:2/span 3;min-height:260px;align-self:stretch}
-#templateCard>#setupActions,#templateCard>#bulkActions{grid-column:1}
-#templateCard>#tnkbPresets,#templateCard>.plate-grid-row,#templateCard>#goPresetBtn{grid-column:2}
-/* Preset */
-/* Bulk: antrean kiri, panel preview 2x2 + ekspor kanan */
-.thumbs-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;margin-bottom:12px}
-#bulkList{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
-#bulkList .empty-state{grid-column:1/-1}
-/* Vault & Setelan */
-#bulkEmpty{max-width:640px;margin:40px auto}
-/* Modal tengah */
-.sheet{align-items:center;padding:20px}
-.sheet-panel{border-radius:22px;width:min(900px,94vw);max-width:900px;max-height:92vh;padding-top:18px}
-.sheet-panel.small{width:min(520px,92vw);max-width:520px}
-}
-@media(min-width:1500px){#bulkList{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}}
-@media(min-width:980px){
-}
+
+
+
 
 /* ===== BULK CONSOLE ===== */
 .bk-top{display:flex;flex-direction:column}
@@ -354,39 +311,7 @@ body{padding:0 0 28px 92px}
 .bk-side{order:-1}
 .dock-preview,.dock-hint{display:none}
 .q-item.sel{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.16)}
-@media(min-width:980px){
-#bulkListCard{padding:24px}
-.bk-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center;padding-bottom:20px;margin-bottom:22px;border-bottom:1px dashed var(--border-strong)}
-.bk-title{margin:0}.bk-title h2{font-size:21px}
-.bk-actions{flex-direction:row;align-items:center;gap:10px;margin:0;order:0}
-.bk-grp{flex-wrap:nowrap}.bk-grp .btn{flex:0 0 auto}
-.bk-export{order:0;padding-left:12px;border-left:1px solid var(--border)}
-.bk-export .btn{min-height:44px;padding:0 18px}
-.bk-bar{grid-column:1/-1;order:0;display:flex;align-items:center;gap:16px;padding:10px 14px;background:var(--surface-2);border-radius:14px;min-width:0}
-#carTplPicker{display:flex;align-items:center;gap:12px;margin:0}
-#carTplPicker .fld-lbl{margin:0;white-space:nowrap}
-#bulkCarPickerBtn{width:auto!important;min-width:210px}
-.bk-bar .color-chips{margin:0 0 0 auto;justify-content:flex-end}
-.bk-body{display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:24px;align-items:start}
-.bk-side{order:0;position:sticky;top:84px;max-height:calc(100vh - 110px);overflow-y:auto;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px}
-.dock-preview{display:block;margin-bottom:14px;padding-bottom:14px;border-bottom:1px dashed var(--border-strong)}
-.dock-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.dock-head b{display:block;font:700 15px var(--font-display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dock-head span:not(.icon-tile){font-size:12px;color:var(--text-2)}
-#dockPreviewGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:170px;align-content:start}
-#dockPreviewGrid:empty{place-items:center;border:1.5px dashed var(--border-strong);border-radius:var(--r-md);color:var(--text-3);font-size:12.5px;font-weight:600;text-align:center;padding:16px}
-#dockPreviewGrid:empty::before{content:"Tekan plat di antrean untuk melihat hasil 4 sudut di sini"}
-#dockPreviewGrid .vcap{font-size:11.5px;font-weight:800;color:var(--text-2);margin-bottom:4px}
-#dockPreviewGrid canvas{width:100%;border-radius:10px;display:block;background:var(--stage-bg);cursor:zoom-in}
-#dockPreviewGrid .loading,#dockPreviewGrid .empty-state{grid-column:1/-1}
-.dock-hint{display:block;font-size:11.5px;color:var(--text-3);margin-top:10px;text-align:center}
-.thumbs-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;overflow:visible;margin:0}
-.thumbs-strip figure{width:auto}.thumbs-strip img{width:100%;height:auto;aspect-ratio:16/10}
-.thumbs-strip figcaption{font-size:10.5px}
-.bk-main .search-box{margin-top:0}
-.q-item{padding:10px 12px;cursor:default}.q-item:hover{border-color:var(--border-strong)}
-.q-actions{opacity:.5;transition:opacity .12s}.q-item:hover .q-actions,.q-item.sel .q-actions{opacity:1}
-}
+
 
 /* ===== INSPECTOR KANVAS, SETELAN, PRESET ===== */
 .set-col{display:contents}
@@ -399,75 +324,225 @@ body{padding:0 0 28px 92px}
 .pz-h h2{font-size:16px;line-height:1.2}.pz-h p{font-size:12.5px;color:var(--text-2);margin-top:2px}
 .pz-pick .preset-title-row{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);padding:4px 6px 4px 12px}
 .pz-opts-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
-@media(min-width:980px){
-#manualTools>.inspector{grid-column:2;grid-row:1;position:sticky;top:84px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 104px);min-width:0}
-.inspector #plateControls{flex:1 1 auto;min-height:0;overflow-y:auto;margin:0;position:static}
-.inspector>.btn{flex:0 0 auto;margin:0!important;min-height:48px}
-#manualTools>section:first-child{grid-row:1}
-#panel-settings.active{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-.set-col{display:block;min-width:0}
-.set-col .box:last-child{margin-bottom:0}
-#aiCard,#sysCard{order:0}
-#panel-settings .footer-credit{grid-column:1/-1;order:0}
-#panel-preset.active{display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:20px;align-items:start}
-.pz-left{display:flex;flex-direction:column;gap:16px;position:sticky;top:84px;max-height:calc(100vh - 104px);overflow-y:auto}
-.pz-right{display:flex;flex-direction:column;gap:16px;min-width:0}
-.pz-left .box,.pz-right .box{margin:0;padding:20px}
-.preset-top-lock{position:static}
-.preset-preview-card{padding:40px 12px}
-.pz-actions{position:sticky;bottom:0;z-index:2}
-#textSliders .ctl-group{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;margin:0}
-#textSliders .ctl{margin-bottom:14px}
-.pz-opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
-.pz-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:center}
-.pz-pick>.pz-h,.pz-pick>.preset-title-row{grid-column:1/-1;margin-bottom:0}
-.pz-pick .btn-pair{display:contents}
-.pz-pick .btn{min-height:44px;padding:0 10px}
-}
+
 
 /* ===== KANVAS DESKTOP: editor card setelah import foto ===== */
-@media(min-width:980px){
-#manualTools>section:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 16px;align-items:center;align-content:start}
-#manualTools>section:first-child>*{margin:0;min-width:0}
-#manualTools>section:first-child>.box-head{grid-column:1/-1;grid-row:1}
-#manualTools>section:first-child>#multiBar{grid-column:1/-1;grid-row:2}
-#manualTools>section:first-child>#viewTabs{grid-column:1;grid-row:3;max-width:460px}
-#manualTools>section:first-child>#stageActions{grid-column:2;grid-row:3;flex-wrap:nowrap;justify-self:end}
-#manualTools>section:first-child>#stage{grid-column:1/-1;grid-row:4}
-#manualTools>section:first-child>#nudgePad{grid-column:1;grid-row:5;justify-self:start;gap:18px;padding:8px 10px 8px 16px;background:var(--surface-2);border:1px solid var(--border);border-radius:16px}
-#manualTools>section:first-child>#aiActionBtns{grid-column:2;grid-row:5;display:flex;gap:8px;justify-self:end;padding:0}
-#aiActionBtns .btn{min-height:44px;padding:0 16px}
-#stageActions .toggle-tile.inline{flex:0 0 auto;gap:14px;padding:7px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px}
-#stageActions .btn-xs{min-height:40px}
-.stage{border-radius:20px;border:1px solid var(--border)}
-.stage:not([data-wallpaper]){background-image:radial-gradient(ellipse at 50% 0%,rgba(var(--ac-rgb),.16),transparent 60%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.3px);background-size:auto,18px 18px}
-.nudge-btns button{width:38px;height:38px;border-radius:11px}
-}
+
 
 /* ===== VAULT & AI (desktop) ===== */
 .vt-top{display:block}
 .vt-actions{display:flex;gap:8px;margin-top:12px}.vt-actions .btn{flex:1;margin:0}
+
+/* ===== tambahan v3 ===== */
+.d-only{display:none}
+.vault-cover-wrap{width:44px;height:44px;border-radius:12px;overflow:hidden;background:rgba(var(--ac-rgb),.1);color:var(--ac);display:grid;place-items:center;flex-shrink:0}
+.vault-cover{width:100%;height:100%;object-fit:cover;display:block}
+.vd-actions,.vd-side,.vd-meta{display:none}
+.vd-body,.vd-main{display:block}
+.car-edit-bar .multi-bar-top{margin-bottom:8px}
+.car-rail{display:none}
+.bk-search{order:3}
+.bk-top .bk-search{margin:0 0 12px}
+/* ===== DESKTOP: APP SHELL (pas satu layar, hanya area tertentu yang scroll) ===== */
 @media(min-width:980px){
-#aiPanel[hidden]{display:block!important}
-#toggleAiBtn{pointer-events:none;cursor:default;padding-top:0}
-#toggleAiBtn .chev{display:none}
-#savedListCard{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:22px 24px;align-items:center;padding:24px}
+html,body{height:100%;overflow:hidden;overflow:clip}
+body{height:100vh;height:100dvh;padding:0 0 0 92px;display:flex;flex-direction:column}
+.m-only{display:none!important}
+body.kb-open .dock-nav{display:flex!important}
+.d-only{display:inline-flex}
+.dock-nav{left:0;right:auto;top:0;bottom:0;width:92px;height:auto;flex-direction:column;align-items:center;gap:6px;padding:24px 10px 16px;border-top:0;border-right:1px solid var(--border)}
+.dock-btn{flex:0 0 auto;width:72px;height:64px;border-radius:16px;font-size:10.5px;gap:4px}
+.dock-btn:hover{background:var(--surface-2)}
+.dock-btn .nv-ic{width:auto;height:auto;background:none!important}
+.dock-btn.on{background:rgba(var(--ac-rgb),.12)}
+.dock-btn .i{width:22px;height:22px}
+.dock-btn .counter-pill{top:-6px;right:-12px}
+.topbar{position:relative;flex:0 0 auto}
+.topbar-inner{max-width:none;padding:12px 28px 10px}
+.workspace{flex:1 1 auto;min-height:0;width:100%;max-width:1680px;margin:0 auto;padding:18px 28px 20px;display:flex;flex-direction:column;overflow:hidden;overflow:clip}
+.panel.active{flex:1 1 auto;min-height:0;overflow:hidden;overflow:clip}
+.box{padding:20px;margin-bottom:0}
+.toast{bottom:24px}.drag-handle{display:none}.save-flash{top:76px}
+.sheet{align-items:center;padding:20px}
+.sheet-panel{border-radius:22px;width:min(900px,94vw);max-width:900px;max-height:92vh;padding-top:18px}
+.sheet-panel.small{width:min(520px,92vw);max-width:520px}
+.sheet-panel.vd-panel{width:min(1360px,96vw);max-width:1360px;height:min(880px,92vh);display:flex;flex-direction:column;overflow:hidden;overflow:clip;padding:22px 24px}
+/* --- Kanvas --- */
+#panel-studio.active{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(0,1fr);gap:0 12px}
+#panel-studio>*{margin:0 0 12px;min-width:0}
+#toggleEditorBtn{grid-column:1/-1;grid-row:1;justify-self:start;width:auto;min-height:42px;padding:0 18px}
+#panel-studio:has(#carEditSwitch:not([hidden])) #toggleEditorBtn{grid-column:2}
+#carEditSwitch{grid-column:1;grid-row:1}
+#lockedNote{grid-column:1/-1;grid-row:2}
+#multiBar{grid-column:1/-1;grid-row:3}
+#manualTools{grid-column:1/-1;grid-row:4;margin:0!important;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr);gap:16px}
+#manualTools:not(:has(#plateControls:not([hidden]))){grid-template-columns:minmax(0,1fr)}
+#manualTools:not(:has(#plateControls:not([hidden]))) .inspector,#manualTools:not(:has(#plateControls:not([hidden]))) #carRail{display:none}
+#manualTools>section:first-of-type{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px;align-items:center;align-content:start;margin:0;min-height:0;min-width:0;overflow:hidden;overflow:clip}
+#manualTools>section:first-of-type>*{margin:0;min-width:0}
+#manualTools>section:first-of-type>.box-head{display:none}
+#manualTools>section:first-of-type>#multiBar{display:none!important}
+#manualTools>section:first-of-type>#viewTabs{grid-column:1/-1;grid-row:1;max-width:none}
+#manualTools>section:first-of-type>#stageActions{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:8px;margin:0}
+#manualTools>section:first-of-type>#stage{grid-column:1/-1;grid-row:3;height:100%;min-height:0}
+#manualTools>section:first-of-type>#nudgePad{grid-column:1;grid-row:4;justify-self:start;gap:14px;padding:6px 8px 6px 14px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px}
+#manualTools>section:first-of-type>#aiActionBtns{grid-column:2;grid-row:4;display:flex;gap:8px;justify-self:end;flex-wrap:wrap;padding:0}
+#aiActionBtns .btn{min-height:42px;padding:0 14px;white-space:nowrap}
+#stageActions .toggle-tile.inline{flex:1 1 auto;gap:14px;padding:7px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px}
+#stageActions .btn-xs{min-height:40px}
+.stage{border-radius:18px;border:1px solid var(--border);padding:12px;overflow:hidden;overflow:clip;display:grid;place-items:center}
+.stage:not([data-wallpaper]){background-image:radial-gradient(ellipse at 50% 0%,rgba(var(--ac-rgb),.16),transparent 60%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.3px);background-size:auto,18px 18px}
+.stage>.dropzone{height:100%;min-height:0}
+.image-wrap .preview{max-height:var(--stage-h,calc(100vh - 380px));max-width:100%}
+.nudge-btns button{width:36px;height:36px;border-radius:10px}
+/* tahap sebelum import: kotak import di tengah, tidak gepeng */
+#manualTools:not(:has(#plateControls:not([hidden])))>section:first-of-type{width:min(620px,100%);margin:auto;height:auto;max-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:center;padding:24px}
+#manualTools:not(:has(#plateControls:not([hidden])))>section:first-of-type>.box-head{display:flex;grid-column:1;grid-row:auto}
+#manualTools:not(:has(#plateControls:not([hidden])))>section:first-of-type>#viewTabs,#manualTools:not(:has(#plateControls:not([hidden])))>section:first-of-type>#stage{grid-column:1;grid-row:auto}
+#manualTools:not(:has(#plateControls:not([hidden])))>section:first-of-type>#stage{height:auto;padding:0;border:0;background:none}
+#manualTools:not(:has(#plateControls:not([hidden]))) .stage>.dropzone{width:auto;max-width:100%;height:min(calc(100vh - 400px),430px);min-height:240px;aspect-ratio:4/3;border-color:var(--border-strong);background:var(--stage-bg);border-radius:18px}
+.inspector{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+.inspector #plateControls{flex:1 1 auto;min-height:0;overflow-y:auto;margin:0;position:static;max-height:none}
+.inspector>.btn{flex:0 0 auto;margin:0!important;min-height:48px}
+#sliderGroups .grp-toggle{display:none!important}
+#sliderGroups .ctl-group>div,#sliderGroups .ctl-group>div[hidden]{display:block!important}
+#carEditSwitch:not([hidden]){display:flex;align-items:center;gap:16px;padding:8px 14px;margin-bottom:12px}
+#carEditSwitch .multi-bar-top{margin:0;flex:0 0 auto;flex-direction:column;align-items:flex-start;gap:0}
+#carEditSwitch .multi-switcher{flex:1;min-width:0}
+@media(min-width:1200px){
+#carEditSwitch,#multiBar{display:none!important}
+#manualTools{grid-template-columns:230px minmax(0,1fr) 350px}
+#manualTools:not(:has(#plateControls:not([hidden]))){grid-template-columns:minmax(0,1fr)}
+.car-rail{display:flex;flex-direction:column;min-height:0;min-width:0;padding:16px;margin:0}
+.rail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.rail-head b{font:700 15px var(--font-display)}
+.rail-head span{font-size:11.5px;font-weight:800;background:rgba(var(--ac-rgb),.12);color:var(--ac);padding:2px 9px;border-radius:99px}
+.rail-list{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+.rail-card{position:relative;flex:0 0 auto;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden;cursor:pointer}
+.rail-card:hover{border-color:var(--border-strong)}
+.rail-card.on{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.14)}
+.rail-card img,.rail-thumb-empty{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--stage-bg)}
+.rail-thumb-empty{display:grid;place-items:center;background:var(--surface-2);color:var(--text-3)}
+.rail-meta{display:flex;flex-direction:column;padding:8px 10px 9px}
+.rail-meta b{font-size:13px}
+.rail-meta span{font-size:11px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-del{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(10,11,14,.72);color:#fff;font-size:15px;line-height:1;display:grid;place-items:center}
+.rail-del:hover{background:var(--bad)}
+}
+/* --- Plat --- */
+#panel-plat.active{display:block}
+#templateCard{height:100%;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px 28px;align-content:start;grid-auto-flow:dense}
+#templateCard>*{margin-bottom:0}
+#templateCard>.box-head,#templateCard>#editBanner{grid-column:1/-1}
+#templateCard>#plateHero{grid-column:1;grid-row:2/span 3;min-height:min(44vh,420px);align-self:stretch}
+#templateCard>#setupActions,#templateCard>#bulkActions{grid-column:1}
+#templateCard>#tnkbPresets,#templateCard>.plate-grid-row,#templateCard>#goPresetBtn{grid-column:2}
+/* --- Preset --- */
+#panel-preset.active{display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:20px;align-items:stretch;overflow:hidden;overflow:clip}
+.pz-left{display:flex;flex-direction:column;gap:16px;min-height:0;overflow:hidden;overflow:clip}
+.pz-left>.preset-top-lock{flex:1 1 auto;min-height:0;overflow-y:auto;margin:0;padding:20px;position:static}
+.pz-left>.pz-actions{flex:0 0 auto;margin:0;padding:18px 20px;position:static}
+.preset-preview-card{padding:24px 12px}
+.pz-left>.preset-top-lock .box-head p{display:none}
+.pz-left>.preset-top-lock .box-head{margin-bottom:10px}
+.pz-left>.preset-top-lock,.pz-right,.set-col,.vd-main,.bk-main,#savedListCard>#list,.inspector #plateControls{overscroll-behavior:contain}
+.pz-right{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-content:start;align-items:start;min-height:0;overflow-y:auto;padding-right:6px}
+.pz-right .box{margin:0;padding:20px}
+.pz-pick{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:center}
+.pz-pick>.pz-h,.pz-pick>.preset-title-row{grid-column:1/-1;margin-bottom:0}
+.pz-pick .btn-pair{display:contents}
+.pz-pick .btn{min-height:44px;padding:0 10px}
+#textSliders .ctl-group{display:block;margin:0}
+#textSliders .ctl{margin-bottom:14px}
+.pz-opts-grid{display:flex;flex-direction:column;gap:8px}
+/* --- Bulk --- */
+#panel-bulk.active{display:flex;flex-direction:column}
+#bulkListCard:not([hidden]){flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 480px;grid-template-rows:auto minmax(0,1fr);gap:0 22px;padding:20px 22px;margin:0}
+#bulkEmpty:not([hidden]){margin:auto;max-width:640px;width:100%}
+.bk-top{grid-column:1;grid-row:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 14px;align-items:center;padding-bottom:14px;margin-bottom:14px;border-bottom:1px dashed var(--border-strong);min-width:0}
+.bk-title{grid-column:1/3;grid-row:1;margin:0}.bk-title h2{font-size:20px}
+.bk-actions{display:contents}
+.bk-export{grid-column:3;grid-row:1;padding:0;border:0;order:0}
+.bk-export .btn{min-height:44px;padding:0 18px}
+.bk-bar{grid-column:1/-1;grid-row:2;order:0;display:flex;align-items:center;gap:14px;padding:8px 12px;background:var(--surface-2);border-radius:14px;min-width:0}
+.bk-tools{grid-column:1;grid-row:3;flex-wrap:nowrap}
+.bk-tools .btn{flex:0 0 auto}
+.bk-search{grid-column:2/-1;grid-row:3;margin:0}
+.bk-search .inp{min-height:42px}
+#carTplPicker{display:flex;align-items:center;gap:10px;margin:0}
+#carTplPicker .fld-lbl{display:none}
+#bulkCarPickerBtn{width:auto!important;min-width:200px}
+.bk-bar .color-chips{margin:0 0 0 auto;justify-content:flex-end}
+.bk-danger{display:flex;gap:6px;padding-left:12px;border-left:1px solid var(--border-strong)}
+.bk-danger .btn{background:transparent;color:var(--text-2);border:1px solid var(--border-strong);padding:0 10px}
+.bk-danger .btn:hover{color:var(--bad);border-color:var(--bad);background:var(--bad-bg)}
+.bk-body{display:contents}
+.bk-main{grid-column:1;grid-row:2;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#bulkList{display:block;column-width:340px;column-gap:10px;flex:0 0 auto;padding:2px 6px 2px 0;margin:0}
+#bulkList .empty-state{column-span:all}
+#bulkList .q-item,#historyPreviewGrid .q-item{break-inside:avoid;margin-bottom:10px;content-visibility:visible}
+.plate-mini{transform:scale(.68)}
+.plate-mini-wrap,.plate-mini-col{width:158px}
+.plate-mini-wrap{height:52px}
+.bk-side{order:0;grid-column:2;grid-row:1/-1;display:flex;flex-direction:column;min-height:0;overflow:hidden;overflow:clip}
+.bk-side,.vd-side{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px}
+.vd-side{display:flex;flex-direction:column;min-height:0;overflow:hidden;overflow:clip}
+.dock-preview{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--border-strong)}
+.dock-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dock-head b{display:block;font:700 15px var(--font-display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock-head span:not(.icon-tile){font-size:12px;color:var(--text-2)}
+#dockPreviewGrid,#vdPreviewGrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px 10px;flex:1 1 auto;min-height:120px}
+#dockPreviewGrid>div,#vdPreviewGrid>div{display:flex;flex-direction:column;min-height:0;min-width:0}
+#dockPreviewGrid:empty,#vdPreviewGrid:empty{place-items:center;border:1.5px dashed var(--border-strong);border-radius:var(--r-md);color:var(--text-3);font-size:12.5px;font-weight:600;text-align:center;padding:16px}
+#dockPreviewGrid:empty::before,#vdPreviewGrid:empty::before{content:"Tekan plat di daftar untuk melihat hasil 4 sudut di sini"}
+#dockPreviewGrid .vcap,#vdPreviewGrid .vcap{font-size:11.5px;font-weight:800;color:var(--text-2);margin-bottom:4px}
+#dockPreviewGrid canvas,#vdPreviewGrid canvas{width:100%;height:0;flex:1 1 0;min-height:0;object-fit:contain;border-radius:10px;display:block;background:var(--stage-bg);cursor:zoom-in}
+#dockPreviewGrid .loading,#dockPreviewGrid .empty-state,#vdPreviewGrid .loading{grid-column:1/-1}
+.thumbs-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;overflow:visible;margin:0;flex:0 0 auto}
+.thumbs-strip figure{width:auto}.thumbs-strip img{width:100%;height:auto;aspect-ratio:16/9}
+.thumbs-strip figcaption{font-size:10.5px}
+.q-item{padding:10px 12px;cursor:default}.q-item:hover{border-color:var(--border-strong)}
+.q-actions{opacity:.6;transition:opacity .12s}.q-item:hover .q-actions,.q-item.sel .q-actions{opacity:1}
+/* --- Vault --- */
+#panel-history.active{display:flex;flex-direction:column}
+#savedListCard{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr);gap:20px 24px;align-items:center;padding:24px;margin:0}
 .vt-top{display:contents}
-.vt-title{margin:0}.vt-title h2{font-size:21px}
+.vt-title{margin:0}.vt-title h2{font-size:22px}
 .vt-stats{margin:0;display:flex;gap:10px}
 .vt-stats .metric-card{min-width:160px;padding:12px 18px;border:1px solid var(--border)}
 .vt-stats .metric-card b{font-size:28px}
-.vt-actions{margin:0;grid-column:3;grid-row:1}.vt-actions .btn{flex:0 0 auto;min-height:46px;padding:0 18px}
-#savedListCard>#list{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px;padding-top:22px;border-top:1px dashed var(--border-strong)}
+.vt-actions{margin:0;grid-column:3;grid-row:1}.vt-actions .btn,.vt-actions .btn-full{flex:0 0 auto;width:auto;min-height:46px;padding:0 18px}
+#savedListCard>#list{grid-column:1/-1;grid-row:2;align-self:stretch;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-content:start;padding:22px 6px 4px 0;border-top:1px dashed var(--border-strong);grid-auto-rows:max-content}
 #list .empty-state{grid-column:1/-1;padding:56px 16px}
-.vault-card{padding:16px;gap:14px;align-items:center;border-radius:16px;transition:border-color .12s}
-.vault-card:hover{border-color:var(--ac)}
-.vault-badge{width:46px;height:46px;border-radius:14px}
+.vault-card{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;padding:0;overflow:hidden;border-radius:18px;transition:border-color .12s,transform .12s;content-visibility:visible}
+.vault-card:hover{border-color:var(--ac);transform:translateY(-2px)}
+.vault-card>*{flex:0 0 auto}
+.vault-cover-wrap{width:100%;height:auto;aspect-ratio:16/9;max-height:min(190px,24vh);border-radius:0;background:var(--stage-bg)}
+.vault-cover-wrap .i{width:34px;height:34px;color:var(--text-3)}
+.vault-card .q-main{padding:14px 16px 12px}
 .vault-card .q-title{font-size:17px}
-.vault-card .q-actions{border-top:1px dashed var(--border-strong);padding-top:12px;margin-top:2px}
+.vault-card .q-actions{margin:0;padding:12px 16px 14px;border-top:1px dashed var(--border-strong);width:100%;opacity:1}
 .vault-card .q-actions .icon-act{width:38px;height:38px}
-.vault-card .q-actions [data-act=export_batch]{height:38px}
+.vault-card .q-actions .icon-act[data-act=export_batch]{width:auto;height:38px;padding:0 14px}
+/* detail vault (modal lebar ala Bulk) */
+.vd-head{flex:0 0 auto;display:flex;align-items:center;gap:16px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px dashed var(--border-strong)}
+.vd-head h2{font-size:22px}
+.vd-meta{display:block;font-size:13px;color:var(--text-2);margin-top:2px}
+.vd-actions{display:flex;gap:8px;align-items:center}
+.vd-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:24px}
+.vd-main{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+#historyPreviewGrid{display:block;column-width:330px;column-gap:10px}
+/* --- Setelan --- */
+#panel-settings.active{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:0 16px}
+.set-col{display:block;min-width:0;min-height:0;overflow-y:auto;padding-bottom:8px}
+.set-col .box{margin-bottom:16px}
+#aiCard,#sysCard{order:0}
+#panel-settings .footer-credit{grid-column:1/-1;order:0;padding-top:12px}
+#aiPanel[hidden]{display:block!important}
+#toggleAiBtn{pointer-events:none;cursor:default;padding-top:0}
+#toggleAiBtn .chev{display:none}
 }
+@media(min-width:980px){.bk-top .btn,.pz-pick .btn{white-space:nowrap}.bk-top .btn-xs{padding:0 10px}}
 </style>
 </head>
 <body>
@@ -497,7 +572,15 @@ body{padding:0 0 28px 92px}
           </div>
         </div>
       </div>
-      <div id="manualTools">
+      <div class="multi-bar car-edit-bar" id="carEditSwitch" hidden>
+  <div class="multi-bar-top"><b>Tipe Mobil</b><span>Pilih yang mau diedit</span></div>
+  <div class="multi-switcher" id="carEditList"></div>
+</div>
+<div id="manualTools">
+<aside class="box car-rail" id="carRail" aria-label="Tipe mobil">
+  <div class="rail-head"><b>Tipe Mobil</b><span id="carRailCount">0</span></div>
+  <div class="rail-list" id="carRailList"></div>
+</aside>
         <section class="box">
           <div class="box-head">
             
@@ -799,28 +882,32 @@ body{padding:0 0 28px 92px}
         </div>
       </div>
       <div class="color-chips" id="bulkChips"></div>
+      <div class="bk-danger d-only">
+        <button type="button" class="btn btn-xs" id="proxyClearBulk" title="Kosongkan antrean"><svg class="i"><use href="#i-trash"/></svg>Kosongkan</button>
+        <button type="button" class="btn btn-xs" id="proxyDedupeBulk" title="Hapus nopol duplikat"><svg class="i"><use href="#i-copy"/></svg>Hapus Duplikat</button>
+        <button type="button" class="btn btn-xs" id="proxyUnlockBulk" title="Kosongkan Bulk &amp; Hapus Mobil Ini" hidden><svg class="i"><use href="#i-unlock"/></svg>Hapus Mobil Ini</button>
+      </div>
+    </div>
+    <div class="search-box bk-search">
+      <svg class="i"><use href="#i-search"/></svg>
+      <input id="bulkSearch" class="inp" type="search" placeholder="Filter nomor polisi di antrean…" autocomplete="off">
     </div>
   </div>
   <div class="bk-body">
     <div class="bk-main">
-      <div class="search-box">
-        <svg class="i"><use href="#i-search"/></svg>
-        <input id="bulkSearch" class="inp" type="search" placeholder="Filter nomor polisi di antrean…" autocomplete="off">
-      </div>
       <div class="queue-list gap-t" id="bulkList"></div>
-      <div class="btn-pair gap-t">
+      <div class="btn-pair gap-t m-only">
         <button class="btn btn-muted btn-xs" id="clearBulkBtn"><svg class="i"><use href="#i-trash"/></svg>Kosongkan</button>
         <button class="btn btn-muted btn-xs" id="dedupeBulkBtn"><svg class="i"><use href="#i-copy"/></svg>Hapus Duplikat</button>
       </div>
-      <button id="unlockTemplateBtn" class="btn btn-danger btn-full gap-ts" hidden><svg class="i"><use href="#i-unlock"/></svg>Kosongkan Bulk &amp; Hapus Mobil Ini</button>
+      <button id="unlockTemplateBtn" class="btn btn-danger btn-full gap-ts m-only" hidden><svg class="i"><use href="#i-unlock"/></svg>Kosongkan Bulk &amp; Hapus Mobil Ini</button>
     </div>
     <aside class="bk-side">
       <div class="dock-preview" id="dockPreview">
         <div class="dock-head"><span class="icon-tile"><svg class="i"><use href="#i-eye"/></svg></span>
-          <div class="grow"><b id="dockPreviewTitle">Preview Hasil</b><span>Preview 4 sudut</span></div>
+          <div class="grow"><b id="dockPreviewTitle">Preview Hasil</b><span>4 sudut • tombol ↑ ↓ pindah plat</span></div>
           <button type="button" class="icon-act" aria-label="Bersihkan preview" onclick="document.getElementById('dockPreviewGrid').innerHTML=''"><svg class="i"><use href="#i-x"/></svg></button></div>
         <div id="dockPreviewGrid"></div>
-        <p class="dock-hint">Tombol ↑ ↓ untuk pindah plat • klik kotak untuk layar penuh</p>
       </div>
       <div class="thumbs-strip" id="templateStrip" aria-label="Template mobil aktif"></div>
     </aside>
@@ -975,12 +1062,27 @@ body{padding:0 0 28px 92px}
   </div>
 </div>
 <div class="sheet" id="historyPreviewModal" data-sheet>
-  <div class="sheet-panel">
-    <div class="sheet-head">
-      <h2 id="historyPreviewTitle">Detail Antrean</h2>
+  <div class="sheet-panel vd-panel">
+    <div class="sheet-head vd-head">
+      <div class="grow"><h2 id="historyPreviewTitle">Detail Antrean</h2><span class="vd-meta" id="vdMeta"></span></div>
+      <div class="vd-actions">
+        <button type="button" class="btn btn-muted btn-xs" id="vdLoadBtn"><svg class="i"><use href="#i-redo"/></svg>Muat ke Bulk</button>
+        <button type="button" class="btn btn-accent btn-xs" id="vdExportBtn"><svg class="i"><use href="#i-package"/></svg>Export ZIP</button>
+      </div>
       <button id="closeHistoryPreviewBtn" class="btn btn-muted btn-xs"><svg class="i"><use href="#i-x"/></svg>Tutup</button>
     </div>
-    <div id="historyPreviewGrid" class="queue-list"></div>
+    <div class="vd-body">
+      <div class="vd-main"><div id="historyPreviewGrid" class="queue-list"></div></div>
+      <aside class="vd-side">
+        <div class="dock-preview">
+          <div class="dock-head"><span class="icon-tile"><svg class="i"><use href="#i-eye"/></svg></span>
+            <div class="grow"><b id="vdPreviewTitle">Preview Hasil</b><span>4 sudut • tombol ↑ ↓ pindah plat</span></div>
+            <button type="button" class="icon-act" aria-label="Bersihkan preview" onclick="document.getElementById('vdPreviewGrid').innerHTML=''"><svg class="i"><use href="#i-x"/></svg></button></div>
+          <div id="vdPreviewGrid"></div>
+        </div>
+        <div class="thumbs-strip" id="vdTemplateStrip" aria-label="Template mobil vault"></div>
+      </aside>
+    </div>
   </div>
 </div>
 <div class="sheet" id="editVaultItemModal" data-sheet>
@@ -1602,7 +1704,7 @@ document.addEventListener("touchstart", e => { if (e.touches.length) _ptrStartY 
 document.addEventListener("touchmove", e => {
   if (!e.touches.length) return;
   const dy = e.touches[0].clientY - _ptrStartY;
-  const _sp = e.target.closest ? e.target.closest(".sheet-panel") : null; if (dy > 0 && window.scrollY === 0 && !_sp && !(e.target.closest && e.target.closest("textarea, .thumbs-strip, .multi-switcher"))) e.preventDefault();
+  const _sp = e.target.closest ? e.target.closest(".sheet-panel") : null; if (window.innerWidth < 980 && dy > 0 && window.scrollY === 0 && !_sp && !(e.target.closest && e.target.closest("textarea, .thumbs-strip, .multi-switcher"))) e.preventDefault();
 }, { passive: false });
 document.addEventListener("keydown", e => {
     if (e.key === "Escape") { const _open = document.querySelectorAll(".sheet.open"); if (_open.length) closeSheet(_open[_open.length - 1].id); }
@@ -2067,6 +2169,7 @@ document.addEventListener("keydown", e => {
   function normTipeKey(s){ return String(s||"").trim().toLowerCase().replace(/\s+/g, " "); }
   function getAITipe(){ const _bt = bulkTpl(); if(_bt && _bt.data){ const _bb = brandFromTemplate(_bt.data); if(_bb) return _bb; } const tb=templateBrand(); if(tb) return tb; if(activeTipeMobil && String(activeTipeMobil).trim() && String(activeTipeMobil).trim().toLowerCase()!=="tidak diketahui") return titleCaseTipe(activeTipeMobil); return ""; }
   function brandFromTemplate(tpl){ if(!tpl) return ""; for(const v of VIEWS){ const b=tpl[v] && tpl[v].brand; if(b && String(b).trim() && String(b).trim().toLowerCase()!=="tidak diketahui") return titleCaseTipe(b); } return ""; }
+  function vaultNameForPlates(plates){ try { return mostFrequentTipe(plates || []) || ""; } catch (e) { return ""; } }
   function aiVaultNameForPlates(plates){ const ai=getAITipe(); if(ai) return ai; return vaultNameForPlates(plates); }
   function vaultAITipe(batch){ if(!batch) return getAITipe(); const b=brandFromTemplate(batch.template); if(b) return b; if(batch.name && !/\(\d+\s*tipe\)/i.test(String(batch.name))) return String(batch.name).trim(); return getAITipe(); }
   function csvTipeForItem(it){ if(!it) return ""; if(it.tipeSource==="csv") return itemTipe(it); if(it.tipeSource===undefined) return itemTipe(it); return ""; }
@@ -2845,6 +2948,7 @@ document.addEventListener("keydown", e => {
       ? ico("eye-off") + "Sembunyikan Editor Kanvas"
       : ico("eye") + "Buka Editor Kanvas";
     renderTemplateStrip();
+    try{ renderEditorCarSwitch(); }catch(e){}
     try{ renderCarTplSelect(); }catch(e){}
     renderBulk();
   }
@@ -2938,10 +3042,48 @@ document.addEventListener("keydown", e => {
     setTab("studio");
     showToast("Kembali ke mode setup awal");
   });
+  function renderEditorCarSwitch() {
+    const bar = $("carEditSwitch"); if (!bar) return;
+    const show = !!templateData && editorOpen && carTemplates.length > 1;
+    bar.hidden = !show; if (!show) return;
+    $("carEditList").innerHTML = carTemplates.map(function (t, i) {
+      const v = VIEWS.find(function (x) { return t.data && t.data[x] && t.data[x].img; });
+      const thumb = v ? t.data[v].img : "";
+      return '<button type="button" class="multi-pill' + (t.id === activeCarTplId ? ' on' : '') + '" data-car-id="' + esc(t.id) + '">' + (thumb ? '<img src="' + thumb + '" alt="">' : '') + '<span>Mobil #' + (i + 1) + '<span class="multi-pill-sub">' + esc(t.name || "") + '</span></span></button>';
+    }).join("");
+  }
+  async function editorLoadCar(id, persistCurrent) {
+    const tpl = carTemplates.find(function (t) { return t.id === id; });
+    if (!tpl || !tpl.data) return false;
+    if (persistCurrent && activeCarTplId && VIEWS.some(function (v) { return viewData[v].img; })) {
+      const ex = carTemplates.find(function (t) { return t.id === activeCarTplId; });
+      if (ex) { const snap = JSON.parse(JSON.stringify(viewData)); snap._formDefaults = currentFormItem(); ex.data = snap; ex.updatedAt = Date.now(); try { await saveCarTemplates(); } catch (e) {} }
+    }
+    templateData = JSON.parse(JSON.stringify(tpl.data));
+    VIEWS.forEach(function (v) { viewData[v] = Object.assign(defaultState(), tpl.data[v] || {}); });
+    const first = VIEWS.find(function (v) { return viewData[v].img; });
+    if (first) currentView = first;
+    activeCarTplId = id; bulkCarTplId = id;
+    try { await persistActiveCarTplId(); } catch (e) {}
+    try { await lsSet("platBulkCarTplId", bulkCarTplId); } catch (e) {}
+    try { await saveTemplate(); } catch (e) {}
+    try { setActiveTipe(tpl.name || ""); } catch (e) {}
+    try { loadViewState(); } catch (e) {}
+    updateTemplateUI();
+    if (persistCurrent) showToast('Mobil "' + (tpl.name || "") + '" siap diedit \u2713');
+    return true;
+  }
+  $("carEditList").addEventListener("click", function (e) {
+    const b = e.target.closest("[data-car-id]");
+    if (b && b.dataset.carId !== activeCarTplId) editorLoadCar(b.dataset.carId, true);
+  });
   toggleEditorBtn.addEventListener("click", () => {
     editorOpen = !editorOpen;
     updateTemplateUI();
-    if (editorOpen) loadViewState();
+    if (editorOpen) {
+      loadViewState();
+      if (carTemplates.length > 1) editorLoadCar(bulkCarTplId || activeCarTplId || carTemplates[0].id, false);
+    }
   });
   $("updateTemplateBtn").addEventListener("click", async () => {
     if (!VIEWS.some(v => viewData[v].img)) return showToast("Template butuh minimal 1 foto", true);
@@ -2961,7 +3103,7 @@ document.addEventListener("keydown", e => {
       if(carDrafts.length !== _before){ try{ await saveCarDrafts(); }catch(e){} try{ renderCarDraftList(); }catch(e){} }
     }
     setActiveTipe((viewData && viewData[currentView] && viewData[currentView].brand) || "");
-    editorOpen = false;
+    editorOpen = carTemplates.length > 1;
     activeVaultIndex = -1;
     await lsSet("platActiveVaultIndex", -1);
     updateTemplateUI();
@@ -3519,7 +3661,7 @@ document.addEventListener("keydown", e => {
       const _tipeLabel = _ts.length ? (_ts.length === 1 ? _ts[0] : (mostFrequentTipe(_pl) + " (" + _ts.length + " tipe)")) : "—";
       return `
         <div class="q-item vault-card">
-          <span class="vault-badge">${ico("vault")}</span>
+          <span class="vault-cover-wrap">${(function(){ const _t = batch.template; const _v = _t && VIEWS.find(function(x){ return _t[x] && _t[x].img; }); return _v ? '<img class="vault-cover" loading="lazy" decoding="async" alt="" src="' + _t[_v].img + '">' : ico("vault"); })()}</span>
           <div class="q-main">
             <div class="q-title"><span>${esc(batch.name || `Antrean #${historyBatches.length - idx}`)}</span>
               <button class="icon-act mini" data-act="rename_batch" data-idx="${idx}" title="Ubah nama" aria-label="Ubah nama">${ico("pencil")}</button>
@@ -3639,6 +3781,14 @@ document.addEventListener("keydown", e => {
       </div>
     `).join("");
     $("historyPreviewGrid")._vaultTpl = batch.template || null; paintMiniPlates($("historyPreviewGrid"));
+    try {
+      window._vdIdx = bIdx;
+      const _vt = batch.template;
+      $("vdTemplateStrip").innerHTML = _vt ? VIEWS.filter(v => _vt[v] && _vt[v].img).map(v => `<figure><img src="${_vt[v].img}" alt="Template ${VIEW_LABEL[v]}"><figcaption>${VIEW_LABEL[v]}</figcaption></figure>`).join("") : "";
+      let _tp = ""; try { _tp = vaultAITipe(batch) || ""; } catch (e) {}
+      $("vdMeta").textContent = (batch.plates || []).length + " nopol \u2022 " + (batch.date || "-") + (_tp ? " \u2022 " + _tp : "");
+      $("vdPreviewGrid").innerHTML = "";
+    } catch (e) {}
   }
   $("historyPreviewGrid").addEventListener("click", async e => {
     const mini = e.target.closest(".plate-mini-wrap");
@@ -4279,9 +4429,12 @@ document.addEventListener("keydown", e => {
     previewToken++;
     const token = previewToken;
     $("previewTitle").textContent = title ? "Preview • " + title : "Preview Hasil";
-    const dock = window.innerWidth >= 980 && $("panel-bulk").classList.contains("active") && $("dockPreviewGrid");
+    const _dw = window.innerWidth >= 980;
+    const _vdOpen = _dw && $("historyPreviewModal").classList.contains("open");
+    const _vdG = _vdOpen && $("vdPreviewGrid");
+    const dock = _vdG || (_dw && !_vdOpen && $("panel-bulk").classList.contains("active") && $("dockPreviewGrid"));
     const container = dock || $("previewContainer");
-    if (dock) $("dockPreviewTitle").textContent = title ? "Preview \u2022 " + title : "Preview Hasil";
+    if (dock) { const _tt = _vdG ? $("vdPreviewTitle") : $("dockPreviewTitle"); _tt.textContent = title ? "Preview \u2022 " + title : "Preview Hasil"; }
     container.innerHTML = "<div class='loading'>Merender gambar...</div>";
     if (!dock) openSheet("previewModal");
     const frag = document.createDocumentFragment();
@@ -4304,11 +4457,11 @@ document.addEventListener("keydown", e => {
     container.innerHTML = "";
     container.appendChild(frag);
   }
-  $("dockPreviewGrid").addEventListener("click", e => {
+  ["dockPreviewGrid","vdPreviewGrid"].forEach(gid => $(gid).addEventListener("click", e => {
     const cv = e.target.closest("canvas"); if (!cv) return;
-    try { openLightbox(cv.toDataURL("image/jpeg", 0.92), $("dockPreviewTitle").textContent || "Preview Hasil"); }
+    try { openLightbox(cv.toDataURL("image/jpeg", 0.92), ($(gid === "vdPreviewGrid" ? "vdPreviewTitle" : "dockPreviewTitle")).textContent || "Preview Hasil"); }
     catch (err) { showToast("Gagal buka fullscreen", true); }
-  });
+  }));
   $("btnPreviewBulk").addEventListener("click", () => { if (bulkTemplateData() || templateData) openPreview(getPlate(), ""); });
   $("closePreviewBtn").addEventListener("click", () => closeSheet("previewModal"));
   let exportQuality = 0.9;
@@ -5554,20 +5707,85 @@ document.addEventListener("keydown", e => {
 </script>
 <script>
 (function(){
-  var list=document.getElementById("bulkList");
-  function items(){return Array.prototype.filter.call(list.querySelectorAll(".q-item"),function(x){return x.querySelector(".plate-mini-wrap");});}
-  function mark(it){Array.prototype.forEach.call(list.querySelectorAll(".q-item.sel"),function(x){x.classList.remove("sel");});if(it)it.classList.add("sel");}
-  list.addEventListener("click",function(e){var m=e.target.closest(".plate-mini-wrap");if(m)mark(m.closest(".q-item"));},true);
+  function $(i){return document.getElementById(i);}
+  var bl=$("bulkList"), hl=$("historyPreviewGrid");
+  function reveal(l,it){var sc=l.closest(".vd-main")||l,r=it.getBoundingClientRect(),c=sc.getBoundingClientRect();if(r.top<c.top)sc.scrollTop-=(c.top-r.top)+6;else if(r.bottom>c.bottom)sc.scrollTop+=(r.bottom-c.bottom)+6;}
+  function items(l){return Array.prototype.filter.call(l.querySelectorAll(".q-item"),function(x){return x.querySelector(".plate-mini-wrap");});}
+  function mark(l,it){Array.prototype.forEach.call(l.querySelectorAll(".q-item.sel"),function(x){x.classList.remove("sel");});if(it)it.classList.add("sel");}
+  [bl,hl].forEach(function(l){l.addEventListener("click",function(e){var m=e.target.closest(".plate-mini-wrap");if(m)mark(l,m.closest(".q-item"));},true);});
   document.addEventListener("keydown",function(e){
     if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;
-    if(window.innerWidth<980||!document.getElementById("panel-bulk").classList.contains("active"))return;
-    if(document.querySelector(".sheet.open")||document.getElementById("photoLightbox").classList.contains("open"))return;
+    if(window.innerWidth<980)return;
+    var open=document.querySelectorAll(".sheet.open"),vd=$("historyPreviewModal").classList.contains("open"),l;
+    if(vd){if(open.length>1)return;l=hl;}
+    else{if(open.length||!$("panel-bulk").classList.contains("active")||$("photoLightbox").classList.contains("open"))return;l=bl;}
     var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
-    var a=items();if(!a.length)return;
+    var a=items(l);if(!a.length)return;
     var i=-1;a.forEach(function(x,k){if(x.classList.contains("sel"))i=k;});
     i=e.key==="ArrowDown"?Math.min(a.length-1,i+1):Math.max(0,i<0?0:i-1);
-    e.preventDefault();mark(a[i]);a[i].scrollIntoView({block:"nearest"});a[i].querySelector(".plate-mini-wrap").click();
+    e.preventDefault();mark(l,a[i]);reveal(l,a[i]);a[i].querySelector(".plate-mini-wrap").click();
   });
+  /* proxy tombol hapus (command bar desktop) */
+  [["proxyClearBulk","clearBulkBtn"],["proxyDedupeBulk","dedupeBulkBtn"],["proxyUnlockBulk","unlockTemplateBtn"]].forEach(function(p){
+    $(p[0]).addEventListener("click",function(){$(p[1]).click();});
+  });
+  var ub=$("unlockTemplateBtn");function syncU(){$("proxyUnlockBulk").hidden=ub.hidden;}syncU();
+  new MutationObserver(syncU).observe(ub,{attributes:true,attributeFilter:["hidden"]});
+  /* aksi detail vault */
+  function vAct(sel,close){return function(){var b=document.querySelector('#list '+sel+'[data-idx="'+window._vdIdx+'"]');if(b){if(close)$("closeHistoryPreviewBtn").click();b.click();}};}
+  $("vdExportBtn").addEventListener("click",vAct('[data-act=export_batch]',false));
+  $("vdLoadBtn").addEventListener("click",vAct('[data-act=load_batch]',true));
+  /* tinggi gambar kanvas mengikuti stage (desktop pas satu layar) */
+  var st=$("stage");
+  function fit(){
+    if(window.innerWidth<980){document.documentElement.style.removeProperty("--stage-h");return;}
+    var h=st.clientHeight-34; if(h>120)document.documentElement.style.setProperty("--stage-h",h+"px");
+  }
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(st);
+  window.addEventListener("resize",fit);fit();
+  /* anti macet scroll: kontainer non-scroll tidak boleh bergeser (fokus/scrollIntoView) */
+  var ws=document.querySelector(".workspace");
+  function guard(){
+    if(window.innerWidth<980)return;
+    [document.scrollingElement,document.body,ws].forEach(function(e){if(e){if(e.scrollTop)e.scrollTop=0;if(e.scrollLeft)e.scrollLeft=0;}});
+    Array.prototype.forEach.call(document.querySelectorAll(".panel,.pz-left,#manualTools,#manualTools>section,#savedListCard,#bulkListCard,.stage,.inspector,.bk-top"),function(e){if(e.scrollTop)e.scrollTop=0;});
+  }
+  window.addEventListener("scroll",guard,{passive:true});
+  [ws].concat(Array.prototype.slice.call(document.querySelectorAll(".panel,.pz-left,#manualTools,#manualTools>section,#savedListCard,#bulkListCard,.stage,.inspector,.bk-top"))).forEach(function(e){e.addEventListener("scroll",guard,{passive:true});});
+  /* rail tipe mobil (kolom kiri kanvas) */
+  var rl=$("carRailList"),rc=$("carRailCount"),rsig="",rraf=0,lastThumb="";
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function pills(id,kind){return Array.prototype.map.call($(id).querySelectorAll(".multi-pill"),function(b,i){var im=b.querySelector("img"),sb=b.querySelector(".multi-pill-sub");return{kind:kind,key:kind==="multi"?b.dataset.multiIdx:b.dataset.carId,on:b.classList.contains("on"),thumb:im?im.getAttribute("src"):"",num:i+1,name:sb?sb.textContent:""};});}
+  function buildRail(){
+    rraf=0;if(window.innerWidth<1200)return;
+    var items=[];
+    if(!$("multiBar").hidden&&$("multiSwitcher").children.length)items=pills("multiSwitcher","multi");
+    else if(!$("carEditSwitch").hidden)items=pills("carEditList","edit");
+    else if(!$("plateControls").hidden){
+      var s=$("preview").getAttribute("src");if(s)lastThumb=s;
+      var bp=document.querySelector("#stage .brand-pill");
+      items=[{kind:"single",key:"0",on:true,thumb:lastThumb,num:1,name:bp&&bp.textContent.trim()?bp.textContent.trim():"Mobil 1"}];
+    }else lastThumb="";
+    var sig=items.map(function(i){return i.kind+"|"+i.key+"|"+i.on+"|"+i.name+"|"+(i.thumb||"").length;}).join("~");
+    if(sig===rsig)return;rsig=sig;rc.textContent=items.length;
+    rl.innerHTML=items.map(function(it){return '<div class="rail-card'+(it.on?" on":"")+'" role="button" tabindex="0" data-kind="'+it.kind+'" data-key="'+esc(it.key)+'">'+(it.thumb?'<img src="'+esc(it.thumb)+'" alt="">':'<div class="rail-thumb-empty"><svg class="i"><use href="#i-image"/></svg></div>')+(it.kind==="multi"?'<span class="rail-del" role="button" aria-label="Hapus mobil" data-rail-del="'+esc(it.key)+'">\u00d7</span>':"")+'<div class="rail-meta"><b>Mobil #'+it.num+'</b><span>'+esc(it.name||"")+'</span></div></div>';}).join("");
+  }
+  function schedRail(){if(!rraf)rraf=requestAnimationFrame(buildRail);}
+  rl.addEventListener("click",function(e){
+    var dl=e.target.closest("[data-rail-del]");
+    if(dl){var x=$("multiSwitcher").querySelector('[data-multi-del="'+dl.dataset.railDel+'"]');if(x)x.click();return;}
+    var c=e.target.closest(".rail-card");if(!c)return;
+    var b=c.dataset.kind==="multi"?$("multiSwitcher").querySelector('[data-multi-idx="'+c.dataset.key+'"]'):c.dataset.kind==="edit"?$("carEditList").querySelector('[data-car-id="'+c.dataset.key+'"]'):null;
+    if(b&&!b.classList.contains("on"))b.click();
+  });
+  if(window.MutationObserver){
+    var mo=new MutationObserver(schedRail);
+    mo.observe($("multiSwitcher"),{childList:true,subtree:true});mo.observe($("carEditList"),{childList:true,subtree:true});
+    mo.observe($("multiBar"),{attributes:true,attributeFilter:["hidden"]});mo.observe($("carEditSwitch"),{attributes:true,attributeFilter:["hidden"]});
+    mo.observe($("plateControls"),{attributes:true,attributeFilter:["hidden"]});
+    mo.observe($("stage"),{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});
+  }
+  window.addEventListener("resize",schedRail);schedRail();
 })();
 </script>
 </body>
