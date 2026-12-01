@@ -712,6 +712,12 @@ body{padding:0}
 .bk-search .i{left:11px;top:9px;width:16px;height:16px}
 @media(min-width:980px){.bk-search,.bk-top .bk-search{margin:0;align-self:center}}
 @media(min-width:980px){.pz-left .preset-preview-card{min-height:210px;margin-top:6px}.plate-stage-hero{min-height:min(40vh,360px)}}
+/* ANTREAN BULK: item tidak boleh meleber keluar card (tipe mobil panjang dipotong ellipsis) */
+.q-item{min-width:0;overflow:hidden}
+.q-side{flex:1 1 0;min-width:0}
+.q-side .plate-mini-tipe-above{max-width:100%;width:100%}
+.plate-mini-col{flex:0 0 auto}
+@media(min-width:980px){#bulkList{column-width:385px}#historyPreviewGrid{column-width:385px}}
 
 </style>
 </head>
