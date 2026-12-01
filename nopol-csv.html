@@ -1289,8 +1289,9 @@ function renderActive(){
 }
 
 function render(){
-if(('searchClear'))('searchClear').hidden=!elSearch.value.length;
-renderSummary();
+  var sc=document.getElementById('searchClear');
+  if(sc)sc.hidden=!elSearch.value.length;
+  renderSummary();
   renderTimeline();
   renderActive();
   LIM=PAGE;
@@ -1524,8 +1525,9 @@ elHead.addEventListener('change',function(){
 
 var _dt;
 elSearch.addEventListener('input',function(){
-if(('searchClear'))('searchClear').hidden=!elSearch.value.length;
-clearTimeout(_dt);_dt=setTimeout(render,140);
+  var sc=document.getElementById('searchClear');
+  if(sc)sc.hidden=!elSearch.value.length;
+  clearTimeout(_dt);_dt=setTimeout(render,140);
 });
 $('searchClear').addEventListener('click',function(){
 clearTimeout(_dt);
