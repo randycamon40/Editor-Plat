@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101418">
-<title>Nopol csv&xlsx</title>
+<meta name="theme-color" content="#111318">
+<title>Nopol Studio — CSV &amp; XLSX</title>
 <meta name="application-name" content="Nopol csv&xlsx">
-<meta name="description" content="Konversi data nopol dari Excel ke CSV / XLSX.">
+<meta name="description" content="Konversi dan kelola data nopol dari Excel ke CSV / XLSX.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -16,378 +16,394 @@
 <style>
 @font-face{font-family:'FE-Schrift';src:url('./FE.ttf') format('truetype');font-weight:normal;font-style:normal;font-display:swap}
 
-/* ===== DESIGN SYSTEM "Lime Ink" ===== */
+/* ===== DESIGN SYSTEM: SLATE & VOLT (Lightweight WebView Ready) ===== */
 :root{
-  --bg:#f4f3ee;--sf:#fff;--sf2:#edece6;--sf3:#dedcd2;
-  --tx:#15171a;--mu:#5d6168;--mu2:#8b8f96;--bd:#e4e2d9;
-  --pr:#0b6e5f;--pt:#fff;--ac:#facc15;--ai:#1a1604;
-  --ok:#0b8f5a;--wa:#c2610c;--er:#d92d2d;--du:#7c3aed;
-  --hd:#101418;--stage:#101418;--r:20px;
+  --bg:#f3f4f6;--sf:#ffffff;--sf2:#f8fafc;--sf3:#e2e8f0;
+  --tx:#0f172a;--mu:#475569;--mu2:#94a3b8;--bd:#e2e8f0;
+  --pr:#0f766e;--pr-bg:rgba(15,118,110,.1);
+  --ac:#bef264;--ac-hv:#a3e635;--ai:#1a2e05;
+  --ok:#059669;--ok-bg:rgba(5,150,105,.12);
+  --wa:#d97706;--wa-bg:rgba(217,119,6,.12);
+  --er:#dc2626;--er-bg:rgba(220,38,38,.12);
+  --du:#7c3aed;--du-bg:rgba(124,58,237,.12);
+  --hd:#111318;--r:14px;--r-sm:10px;
   --f:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --m:'FE-Schrift','Arial Black',Impact,ui-monospace,monospace;
 }
 :root[data-theme=dark]{
-  --bg:#0c0e11;--sf:#15181c;--sf2:#1d2126;--sf3:#2c323a;
-  --tx:#eef0f2;--mu:#9aa1ab;--mu2:#6b727c;--bd:#262b32;
-  --pr:#2dd4bf;--pt:#04201c;
-  --ok:#34d399;--wa:#fb923c;--er:#f87171;--du:#a78bfa;
-  --stage:#15181c;
+  --bg:#0b0d10;--sf:#14171d;--sf2:#1c2028;--sf3:#2a303c;
+  --tx:#f1f5f9;--mu:#94a3b8;--mu2:#64748b;--bd:#232832;
+  --pr:#2dd4bf;--pr-bg:rgba(45,212,191,.12);
+  --ac:#bef264;--ac-hv:#d9f99d;--ai:#1a2e05;
+  --ok:#34d399;--ok-bg:rgba(52,211,153,.14);
+  --wa:#fbbf24;--wa-bg:rgba(251,191,36,.14);
+  --er:#f87171;--er-bg:rgba(248,113,113,.14);
+  --du:#a78bfa;--du-bg:rgba(167,139,250,.14);
+  --hd:#111318;
 }
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0}
-body{font-family:var(--f);background:var(--bg);color:var(--tx);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:var(--f);background:var(--bg);color:var(--tx);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
 body.lock{overflow:hidden}
 button,select,input{font-family:inherit;font-size:inherit}
-button{-webkit-appearance:none;appearance:none}
+button{-webkit-appearance:none;appearance:none;border:0;background:none;cursor:pointer}
 [hidden]{display:none!important}
-.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 
-/* header (garis putus-putus dipertahankan) */
-header{position:sticky;top:0;z-index:30;background:var(--hd);color:#fff;padding-top:env(safe-area-inset-top)}
-header::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:repeating-linear-gradient(90deg,var(--ac) 0 18px,transparent 18px 30px)}
-.hd{max-width:640px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
-.logo{width:38px;height:38px;border-radius:12px;background:var(--ac);color:var(--ai);display:grid;place-items:center;flex:0 0 auto}
-.hd h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
-.hd p{margin:2px 0 0;font-size:11.5px;color:rgba(255,255,255,.55)}
+/* ===== HEADER + GARIS PUTUS-PUTUS WAJIB ===== */
+.topbar{position:sticky;top:0;z-index:30;background:var(--hd);color:#fff;padding-top:env(safe-area-inset-top)}
+.topbar::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:repeating-linear-gradient(90deg,var(--ac) 0 16px,transparent 16px 26px);z-index:2}
+.hd-in{max-width:1366px;margin:0 auto;height:56px;padding:0 16px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--ac);color:var(--ai);display:grid;place-items:center;flex:0 0 auto}
+.brand-txt h1{margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.15;white-space:nowrap}
+.brand-txt p{margin:0;font-size:11px;color:rgba(255,255,255,.55);white-space:nowrap}
+.hd-pill{display:none;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:5px 12px;border-radius:99px;font-size:12px;color:rgba(255,255,255,.85);max-width:340px}
+.hd-pill b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
 .sp{flex:1}
-.ib{width:38px;height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.09);color:#fff;display:grid;place-items:center;cursor:pointer;text-decoration:none;flex:0 0 auto}
+.ib{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;text-decoration:none;flex:0 0 auto}
 .ib:active{background:rgba(255,255,255,.18)}
 
-.wrap{max-width:640px;margin:0 auto;padding:18px 16px calc(120px + env(safe-area-inset-bottom))}
-.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:12px}
+/* ===== UPLOAD HERO ===== */
+.hero-wrap{max-width:680px;margin:24px auto;padding:0 16px}
+.hero{background:var(--sf);border:2px dashed var(--bd);border-radius:20px;padding:36px 20px;text-align:center;transition:border-color .15s,background-color .15s}
+.hero.dragover{border-color:var(--pr);background:var(--pr-bg)}
+.hero-ico{width:60px;height:60px;border-radius:16px;background:var(--hd);color:var(--ac);display:grid;place-items:center;margin:0 auto 14px}
+.hero-ico .i{width:28px;height:28px}
+.hero h2{margin:0 0 6px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.hero p{margin:0 auto 18px;font-size:13px;color:var(--mu);max-width:320px}
+.fmts{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.fmts span{font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;background:var(--sf2);border:1px solid var(--bd);color:var(--mu)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:24px;padding-top:18px;border-top:1px solid var(--bd);text-align:center}
+.steps div{font-size:11.5px;color:var(--mu);font-weight:600}
+.steps b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--hd);color:var(--ac);font-size:11px;margin-bottom:4px}
 
-/* hero upload */
-.hero{background:var(--stage);color:#fff;border-radius:28px;padding:30px 22px 24px;text-align:center;border:1px solid var(--bd);transition:outline-color .15s}
-.hero.dragover{outline:2px dashed var(--ac);outline-offset:-10px}
-.hero .ico{width:68px;height:68px;border-radius:22px;background:var(--ac);color:var(--ai);display:grid;place-items:center;margin:0 auto 16px}
-.hero .ico .i{width:30px;height:30px;stroke-width:2.2}
-.hero h2{margin:0 0 8px;font-size:24px;font-weight:800;letter-spacing:-.02em}
-.hero .hint{color:rgba(255,255,255,.62);max-width:280px;margin:0 auto 20px}
-.fmts{display:flex;gap:6px;justify-content:center;margin-top:16px}
-.fmts span{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.09);color:rgba(255,255,255,.75)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px;padding-top:18px;border-top:1px dashed rgba(255,255,255,.18)}
-.steps div{font-size:11.5px;color:rgba(255,255,255,.6);line-height:1.35}
-.steps b{display:grid;place-items:center;width:26px;height:26px;margin:0 auto 6px;border-radius:50%;background:rgba(255,255,255,.1);color:var(--ac);font-size:12px}
-.hint{font-size:12.5px;color:var(--mu);line-height:1.5}
-input[type=file]{display:none}
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:15px;background:var(--tx);color:var(--bg);font-weight:700;font-size:14.5px;cursor:pointer;transition:transform .1s}
-.btn:active{transform:scale(.97)}
-.btn.lime{background:var(--ac);color:var(--ai)}
-.btn.sec{background:var(--sf2);color:var(--tx)}
-.btn.sm{min-height:40px;font-size:13.5px;border-radius:12px;padding:0 14px}
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:var(--r-sm);background:var(--hd);color:#fff;font-weight:700;font-size:13px;transition:opacity .12s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.volt{background:var(--ac);color:var(--ai)}
+.btn.volt:hover{background:var(--ac-hv)}
+.btn.sec{background:var(--sf2);color:var(--tx);border:1px solid var(--bd)}
+.btn.ghost{background:transparent;color:var(--mu);border:1px solid var(--bd)}
+.btn.sm{height:34px;padding:0 12px;font-size:12px;border-radius:8px}
 .btn.full{width:100%}
 
-/* file bar */
-.fbar{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:12px;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r)}
-.fbar .fi{width:42px;height:42px;border-radius:13px;background:var(--ac);color:var(--ai);display:grid;place-items:center;flex:0 0 auto}
-.fbar .tx{flex:1;min-width:0}
-.fbar b{display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fbar span{font-size:12px;color:var(--mu)}
+/* ===== WORKSPACE CONTAINER (MOBILE FIRST) ===== */
+.ws{max-width:1366px;margin:0 auto;padding:12px 12px calc(86px + env(safe-area-inset-bottom))}
+.col-left,.col-right{display:flex;flex-direction:column;gap:10px;min-width:0}
 
-/* summary */
-.sum{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:12px}
-.sum-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
-.sum-top small{display:block;font-size:12px;font-weight:700;color:var(--mu);margin-bottom:2px}
-.sum-top b{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
-.tile{border:2px solid transparent;border-radius:15px;padding:10px 2px;background:var(--sf2);color:var(--tx);text-align:center;cursor:pointer}
-.tile b{display:block;font-size:20px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
-.tile span{font-size:10.5px;font-weight:700;color:var(--mu)}
+/* Cards */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:12px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.card-hd h3{margin:0;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
+
+/* File Info Strip */
+.fstrip{display:flex;align-items:center;gap:10px}
+.fstrip-ico{width:38px;height:38px;border-radius:10px;background:var(--pr-bg);color:var(--pr);display:grid;place-items:center;flex:0 0 auto}
+.fstrip-txt{flex:1;min-width:0}
+.fstrip-txt b{display:block;font-size:13.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fstrip-txt span{display:block;font-size:11.5px;color:var(--mu)}
+
+/* Summary Metrics (Compact 4-grid on mobile, 2x2 on desktop) */
+.sum-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sum-num small{display:block;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.sum-num b{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tile{border:1.5px solid var(--bd);border-radius:10px;padding:8px 4px;background:var(--sf2);color:var(--tx);text-align:center;transition:border-color .12s,background-color .12s}
+.tile b{display:block;font-size:16px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:10.5px;font-weight:700;color:var(--mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.a b{color:var(--ok)}.tile.s b{color:var(--wa)}.tile.e b{color:var(--er)}.tile.dup b{color:var(--du)}
 .tile.on{border-color:var(--tx);background:var(--sf)}
 
-/* timeline */
-.tlh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
-.tlh b{font-size:15px;font-weight:800}
-.tlh span{font-size:11.5px;color:var(--mu)}
-.tl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.tb{border:0;background:none;padding:0;color:var(--tx);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px}
-.tb .w{height:56px;width:100%;display:flex;align-items:flex-end;background:var(--sf2);border-radius:99px;overflow:hidden;padding:3px}
-.tb i{display:block;width:100%;background:var(--pr);min-height:4px;border-radius:99px}
+/* Timeline 6 Bulan */
+.tl{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end}
+.tb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 2px;border-radius:8px;border:1.5px solid transparent;color:var(--tx)}
+.tb b{font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.tb .w{width:100%;height:42px;background:var(--sf2);border-radius:6px;display:flex;align-items:flex-end;padding:2px;overflow:hidden}
+.tb i{display:block;width:100%;background:var(--pr);min-height:3px;border-radius:4px}
 .tb.w1 i{background:var(--wa)}.tb.l i{background:var(--er)}
-.tb b{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
-.tb span{color:var(--mu);font-weight:600;white-space:nowrap}
-.tb.on .w{box-shadow:inset 0 0 0 2px var(--tx)}
+.tb span{font-size:10px;font-weight:700;color:var(--mu);white-space:nowrap}
+.tb.on{border-color:var(--tx);background:var(--sf2)}
 .tb.on span{color:var(--tx)}
 
-/* search & filter */
-.srow{display:flex;gap:8px}
-.sbox{position:relative;flex:1}
-.sbox .i{position:absolute;left:14px;top:50%;margin-top:-10px;color:var(--mu2)}
-input[type=search],select{width:100%;min-height:48px;padding:0 14px;border-radius:15px;border:2px solid transparent;background:var(--sf2);color:var(--tx);appearance:none;-webkit-appearance:none}
-input[type=search]{padding-left:42px}
-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238b8f96' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
-input:focus,select:focus{outline:none;border-color:var(--pr);background-color:var(--sf)}
-.fbtn{position:relative;width:48px;height:48px;border:0;border-radius:15px;background:var(--tx);color:var(--bg);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
-.fbtn em{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--ac);color:var(--ai);font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center}
-.actv{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.ac{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:99px;padding:6px 8px 6px 12px;background:var(--sf2);color:var(--tx);font-size:12.5px;font-weight:700;cursor:pointer;max-width:100%}
+/* Desktop Quick Export Box (Hidden on mobile, visible on desktop left col) */
+.desk-export{display:none}
+
+/* ===== RIGHT COLUMN: TOOLBAR & DATA VIEW ===== */
+.toolbar{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px}
+.tb-top{display:flex;gap:8px;align-items:center}
+.sbox{position:relative;flex:1;min-width:0}
+.sbox .i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mu2);pointer-events:none}
+input[type=search],select{width:100%;height:38px;padding:0 12px;border-radius:10px;border:1.5px solid var(--bd);background:var(--sf2);color:var(--tx);appearance:none;-webkit-appearance:none;font-size:13px}
+input[type=search]{padding-left:36px}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+input:focus,select:focus{outline:none;border-color:var(--pr);background:var(--sf)}
+
+.fbtn{position:relative;height:38px;padding:0 12px;border-radius:10px;background:var(--sf2);border:1.5px solid var(--bd);color:var(--tx);display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;flex:0 0 auto}
+.fbtn.has{border-color:var(--pr);background:var(--pr-bg);color:var(--pr)}
+.fbtn em{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--hd);color:var(--ac);font-size:10.5px;font-weight:800;display:grid;place-items:center}
+
+.tb-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--bd)}
+.count{font-size:12px;font-weight:700;color:var(--mu)}
+.seg{display:inline-flex;background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:2px;gap:2px}
+.seg button{height:28px;padding:0 10px;border-radius:7px;color:var(--mu);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.seg button .i{width:15px;height:15px}
+.seg button.on{background:var(--sf);color:var(--tx);border:1px solid var(--bd)}
+
+.actv{display:flex;flex-wrap:wrap;gap:6px}
+.actv:empty{display:none}
+.ac{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:4px 8px 4px 10px;background:var(--sf2);border:1px solid var(--bd);color:var(--tx);font-size:11.5px;font-weight:700;max-width:100%}
 .ac span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ac .i{width:14px;height:14px;stroke-width:2.4;color:var(--mu)}
-.ac.rs{background:none;color:var(--pr);padding:6px 8px}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 10px}
-.count{font-size:12.5px;font-weight:700;color:var(--mu)}
-.bar .rt{display:flex;gap:8px;align-items:center}
-.seg{display:flex;background:var(--sf2);border-radius:13px;padding:3px}
-.seg button{border:0;background:none;color:var(--mu);padding:7px 11px;border-radius:10px;cursor:pointer;display:grid;place-items:center}
-.seg button.on{background:var(--sf);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.chipbtn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:13px;background:var(--sf2);color:var(--tx);padding:0 12px;min-height:38px;font-size:13px;font-weight:700;cursor:pointer}
-.chipbtn .i{width:17px;height:17px}
+.ac .i{width:13px;height:13px;color:var(--mu)}
+.ac.rs{background:none;border-color:transparent;color:var(--er);padding:4px 6px}
 
-/* list */
-.list{display:grid;gap:10px}
-@media(min-width:560px){.list{grid-template-columns:1fr 1fr}}
-.it{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;content-visibility:auto;contain-intrinsic-size:auto 128px}
+/* ===== CARDS GRID VIEW ===== */
+.list{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:540px){.list{grid-template-columns:1fr 1fr}}
+.it{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;content-visibility:auto;contain-intrinsic-size:auto 108px}
 .it .r1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plate{font:700 16px var(--m);letter-spacing:1.2px;padding:4px 10px;border-radius:7px;border:2px solid var(--b);background:var(--h);color:var(--k);cursor:pointer;white-space:nowrap;user-select:none}
+.plate:active{opacity:.8}
 .it .bs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-.plate{font:700 18px var(--m);letter-spacing:1.5px;padding:6px 13px;border-radius:10px;border:2.5px solid var(--b);background:var(--h);color:var(--k);cursor:pointer;white-space:nowrap}
-.it .tp{font-size:14.5px;font-weight:700;line-height:1.3}
-.it .r3{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mu)}
-.it .mp{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--tx)}
-.it .mp .i{width:15px;height:15px;color:var(--mu2)}
-.it .wc{flex:1;display:flex;align-items:center}
-.cpb{border:0;background:var(--sf2);color:var(--mu);width:34px;height:34px;border-radius:11px;display:grid;place-items:center;cursor:pointer}
-.cpb:active{background:var(--sf3)}
-.cpb .i{width:16px;height:16px}
-.bg{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:99px;white-space:nowrap}
-.bg.a{background:rgba(11,143,90,.13);color:var(--ok)}
-.bg.s{background:rgba(194,97,12,.14);color:var(--wa)}
-.bg.e{background:rgba(217,45,45,.12);color:var(--er)}
-.bg.u{background:var(--sf2);color:var(--mu)}
-.bg.d{background:rgba(124,58,237,.13);color:var(--du)}
-.dot{display:inline-block;width:11px;height:11px;border-radius:4px;border:1.5px solid;margin-right:6px;flex:0 0 auto}
-.tw{border-radius:16px;overflow:auto;max-height:62vh;border:1px solid var(--bd);background:var(--sf)}
-table{width:100%;border-collapse:collapse;font-size:13px}
-thead th{position:sticky;top:0;background:var(--sf2);text-align:left;padding:11px 10px;font-size:12px;font-weight:700;color:var(--mu);white-space:nowrap;z-index:2}
-td{padding:10px;border-top:1px solid var(--bd);white-space:nowrap}
-td.n{color:var(--mu);font-size:12px}
-td.p{font:700 14px var(--m);letter-spacing:1px;cursor:pointer}
-.empty{text-align:center;color:var(--mu);padding:34px 10px;font-size:13.5px}
-#more{width:100%;margin-top:12px}
-.tip{text-align:center;margin-top:14px}
+.it .tp{font-size:13.5px;font-weight:700;color:var(--tx);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .r3{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mu);padding-top:6px;border-top:1px dashed var(--bd)}
+.it .mp{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--tx)}
+.it .mp .i{width:14px;height:14px;color:var(--mu2)}
+.it .wc{flex:1;display:flex;align-items:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpb{width:30px;height:30px;border-radius:8px;background:var(--sf2);border:1px solid var(--bd);color:var(--mu);display:grid;place-items:center;flex:0 0 auto}
+.cpb:active{background:var(--sf3);color:var(--tx)}
+.cpb .i{width:14px;height:14px}
 
-/* dock */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
-.dock>div{pointer-events:auto;max-width:480px;margin:0 auto;display:grid;grid-template-columns:50px 1fr 1fr 1.2fr;gap:6px;padding:6px;background:var(--hd);border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
-.dock .btn{min-height:46px;padding:0 6px;font-size:13.5px;border-radius:18px}
-.dock .btn.g{background:rgba(255,255,255,.1);color:#fff}
-.dock .btn.w{background:#fff;color:#101418}
-.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:90vw;text-align:center}
+/* Badges & Color Dot */
+.bg{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.bg.a{background:var(--ok-bg);color:var(--ok)}
+.bg.s{background:var(--wa-bg);color:var(--wa)}
+.bg.e{background:var(--er-bg);color:var(--er)}
+.bg.u{background:var(--sf2);color:var(--mu)}
+.bg.d{background:var(--du-bg);color:var(--du)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;border:1.5px solid;margin-right:6px;flex:0 0 auto}
+
+/* ===== TABLE PREVIEW VIEW ===== */
+.tw{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);overflow:auto;max-height:64vh;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{position:sticky;top:0;background:var(--sf2);text-align:left;padding:10px 12px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--mu);border-bottom:1px solid var(--bd);white-space:nowrap;z-index:2}
+tbody tr:hover{background:var(--sf2)}
+td{padding:9px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.n{color:var(--mu2);font-size:11.5px;width:42px;font-variant-numeric:tabular-nums}
+td.p{padding:6px 12px}
+.t-plate{display:inline-block;font:700 13.5px var(--m);letter-spacing:1px;padding:3px 9px;border-radius:6px;border:1.5px solid var(--b);background:var(--h);color:var(--k);cursor:pointer}
+.t-act{text-align:right;width:44px}
+.empty{text-align:center;color:var(--mu);padding:36px 12px;font-size:13px}
+.tip-bar{text-align:center;font-size:11.5px;color:var(--mu);padding:4px 0}
+
+/* ===== MOBILE BOTTOM DOCK (Anti-Overlap Compact) ===== */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--bd)}
+.dock-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:42px 1fr 1fr 1.25fr;gap:6px}
+.dock .btn{height:42px;padding:0 8px;font-size:12.5px;border-radius:10px}
+.dock .btn .i{width:16px;height:16px}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--hd);color:#fff;border:1px solid rgba(255,255,255,.15);padding:9px 16px;border-radius:10px;font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:100;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* bottom sheets */
-.sh{position:fixed;inset:0;z-index:60;visibility:hidden;transition:visibility 0s .22s}
+/* ===== BOTTOM SHEETS / MODALS ===== */
+.sh{position:fixed;inset:0;z-index:60;visibility:hidden;transition:visibility 0s .2s}
 .sh.open{visibility:visible;transition:none}
-.sh .scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .2s}
+.sh .scrim{position:absolute;inset:0;background:rgba(15,23,42,.55);opacity:0;transition:opacity .18s}
 .sh.open .scrim{opacity:1}
-.sh .pn{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--sf);border-radius:28px 28px 0 0;max-height:88vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .22s ease-out;padding-bottom:env(safe-area-inset-bottom)}
-.sh.open .pn{transform:none}
+.sh .pn{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--sf);border:1px solid var(--bd);border-bottom:0;border-radius:20px 20px 0 0;max-height:86vh;display:flex;flex-direction:column;transform:translate3d(0,100%,0);transition:transform .2s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+.sh.open .pn{transform:translate3d(0,0,0)}
 .sh.open .pn.dragging{transition:none}
-.pn .gr{position:relative;width:88px;height:20px;margin:6px auto 0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
-.pn .gr::before{content:"";width:40px;height:4px;border-radius:4px;background:var(--sf3)}
-.pn .ph{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 8px}
-.pn .ph h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
-.pn .pb{overflow-y:auto;padding:4px 18px 20px;-webkit-overflow-scrolling:touch}
-.mt{margin-top:14px}
-label.l{display:block;font-size:12.5px;font-weight:700;color:var(--mu);margin-bottom:6px}
+.pn .gr{width:72px;height:18px;margin:6px auto 0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.pn .gr::before{content:"";width:36px;height:4px;border-radius:4px;background:var(--sf3)}
+.pn .ph{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 10px;border-bottom:1px solid var(--bd)}
+.pn .ph h2{margin:0;font-size:16px;font-weight:800}
+.pn .pb{overflow-y:auto;padding:14px 16px 20px;-webkit-overflow-scrolling:touch}
+
+.mt{margin-top:12px}
+label.l{display:block;font-size:11.5px;font-weight:700;color:var(--mu);margin-bottom:5px;text-transform:uppercase;letter-spacing:.03em}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{border:2px solid transparent;border-radius:99px;background:var(--sf2);color:var(--tx);padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.chip small{color:var(--mu);font-weight:700;font-size:11.5px}
-.chip.on{background:var(--sf);border-color:var(--tx)}
-.sec-t{font-size:12.5px;font-weight:800;color:var(--mu);margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center}
-.sec-t:first-child{margin-top:4px}
-.sec-t button{border:0;background:none;color:var(--pr);font-weight:700;font-size:12.5px;cursor:pointer;padding:2px 4px}
-.chips.scroll{max-height:210px;overflow-y:auto}
-.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--bd);margin:0;font-size:14.5px;font-weight:600;color:var(--tx);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--bd);border-radius:8px;background:var(--sf2);color:var(--tx);padding:6px 11px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.chip small{color:var(--mu);font-weight:700;font-size:11px}
+.chip.on{background:var(--hd);color:#fff;border-color:var(--hd)}
+.chip.on small{color:var(--ac)}
+.sec-t{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);margin:14px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.sec-t:first-child{margin-top:0}
+.sec-t button{color:var(--pr);font-weight:700;font-size:12px;text-transform:none;letter-spacing:0;padding:2px 6px}
+.chips.scroll{max-height:190px;overflow-y:auto;padding-right:2px}
+
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd);font-size:13.5px;font-weight:600;color:var(--tx);cursor:pointer}
+.sw:first-of-type{padding-top:2px}
 .sw small{display:block;font-size:11.5px;color:var(--mu);font-weight:500;margin-top:1px}
-.sw input{-webkit-appearance:none;appearance:none;width:46px;height:28px;border-radius:99px;background:var(--sf3);position:relative;flex:0 0 auto;margin:0;cursor:pointer;transition:background .15s}
-.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input{-webkit-appearance:none;appearance:none;width:42px;height:24px;border-radius:99px;background:var(--sf3);position:relative;flex:0 0 auto;margin:0;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
 .sw input:checked{background:var(--pr)}
 .sw input:checked::after{transform:translateX(18px)}
 
-/* stats */
 .stats{display:grid;gap:10px}
-.st{background:var(--sf2);border-radius:16px;padding:14px}
-.st .lbl{font-size:12px;font-weight:800;color:var(--mu);margin-bottom:6px;display:block}
-.st-total{text-align:center}
-.st-total b{display:block;font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
-.st-list{display:flex;flex-direction:column;max-height:170px;overflow-y:auto}
-.st-list-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;font-size:13.5px;border-bottom:1px solid var(--bd)}
+.st{background:var(--sf2);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.st .lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);margin-bottom:6px;display:block}
+.st-total{text-align:center;background:var(--hd);color:#fff;border-color:var(--hd)}
+.st-total b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--ac)}
+.st-total .lbl{color:rgba(255,255,255,.65);margin:4px 0 0}
+.st-list{display:flex;flex-direction:column;max-height:165px;overflow-y:auto}
+.st-list-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--bd)}
 .st-list-item:last-child{border-bottom:0}
 .st-list-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-list-item b{font-weight:800}
 
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(min-width:980px){
-.hd{max-width:1680px;padding:16px 32px}
-.logo{width:56px;height:56px;border-radius:16px}
-.hd h1{font-size:26px}
-.hd p{font-size:16px}
-.ib{width:54px;height:54px;border-radius:16px}
-.ib .i{width:26px;height:26px}
-.wrap{max-width:1680px;padding:28px 32px 150px}
-.card{padding:28px;border-radius:28px;margin-bottom:18px}
-.hero{padding:48px 40px 36px;border-radius:36px}
-.hero .ico{width:96px;height:96px;border-radius:28px;margin-bottom:22px}
-.hero .ico .i{width:44px;height:44px}
-.hero h2{font-size:38px}
-.hero .hint{font-size:18px;max-width:440px}
-.fmts span{font-size:15px;padding:7px 16px}
-.steps{margin-top:28px;padding-top:24px;gap:12px}
-.steps div{font-size:16px}
-.steps b{width:36px;height:36px;font-size:16px}
-.hint{font-size:17px}
-.btn{min-height:72px;padding:0 30px;font-size:21px;border-radius:20px}
-.btn.sm{min-height:58px;font-size:19px;padding:0 20px}
-.btn .i{width:26px;height:26px}
-.fbar{padding:18px;gap:16px;border-radius:28px}
-.fbar .fi{width:60px;height:60px;border-radius:18px}
-.fbar .fi .i{width:28px;height:28px}
-.fbar b{font-size:20px}
-.fbar span{font-size:16px}
-.sum{padding:24px;border-radius:28px}
-.sum-top small{font-size:16px}
-.sum-top b{font-size:60px}
-.tiles{gap:12px;margin-top:18px}
-.tile{padding:18px 6px;border-radius:20px}
-.tile b{font-size:30px}
-.tile span{font-size:15px}
-.tlh{margin-bottom:16px}
-.tlh b{font-size:22px}
-.tlh span{font-size:16px}
-.tl{gap:10px}
-.tb{gap:8px;font-size:15px}
-.tb .w{height:84px;padding:4px}
-.tb b{font-size:20px}
-.tb span{font-size:15px}
-.srow{gap:12px}
-.sbox .i{width:28px;height:28px;left:18px;margin-top:-14px}
-input[type=search],select{min-height:68px;font-size:19px;padding:0 20px;border-radius:20px}
-input[type=search]{padding-left:58px}
-select{padding-right:48px}
-.fbtn{width:68px;height:68px;border-radius:20px}
-.fbtn .i{width:26px;height:26px}
-.fbtn em{min-width:26px;height:26px;font-size:14px}
-.actv{gap:10px;margin-top:14px}
-.ac{font-size:17px;padding:10px 12px 10px 18px}
-.ac .i{width:18px;height:18px}
-.bar{margin:24px 0 16px}
-.count{font-size:18px}
-.seg{border-radius:18px;padding:4px}
-.seg button{padding:12px 18px;border-radius:14px}
-.seg .i{width:28px;height:28px}
-.chipbtn{min-height:56px;padding:0 18px;font-size:18px;border-radius:18px}
-.chipbtn .i{width:24px;height:24px}
-.list{grid-template-columns:repeat(3,1fr);gap:18px}
-.it{padding:22px;gap:14px;border-radius:24px}
-.plate{font-size:26px;letter-spacing:2px;padding:10px 18px;border-radius:14px;border-width:3.5px}
-.it .tp{font-size:20px}
-.it .r3{font-size:17px;gap:14px}
-.it .mp .i{width:20px;height:20px}
-.it .wc{font-size:17px}
-.cpb{width:48px;height:48px;border-radius:14px}
-.cpb .i{width:22px;height:22px}
-.bg{font-size:14px;padding:6px 13px}
-.dot{width:15px;height:15px;margin-right:8px}
-.tw{max-height:72vh}
-table{font-size:18px}
-thead th{padding:16px 14px;font-size:16px}
-td{padding:14px}
-td.n{font-size:16px}
-td.p{font-size:20px}
-.empty{font-size:18px;padding:48px 10px}
-#more{font-size:19px}
-.dock{padding:0 32px calc(14px + env(safe-area-inset-bottom))}
-.dock>div{max-width:1200px;grid-template-columns:70px 1fr 1fr 1.2fr;gap:10px;padding:10px;border-radius:30px}
-.dock .btn{min-height:64px;font-size:19px;border-radius:22px}
-.dock .btn .i{width:26px;height:26px}
-.toast{font-size:18px;padding:16px 26px;bottom:120px}
-.sh .pn{max-width:920px;max-height:90vh;border-radius:36px 36px 0 0}
-.pn .gr{height:28px}
-.pn .ph{padding:18px 26px 12px}
-.pn .ph h2{font-size:26px}
-.pn .pb{padding:8px 26px 28px}
-label.l{font-size:17px;margin-bottom:8px}
-.g2{gap:14px}
-.chips{gap:10px}
-.chip{font-size:18px;padding:11px 20px}
-.chip small{font-size:15px}
-.sec-t{font-size:17px;margin:24px 0 12px}
-.sec-t button{font-size:17px}
-.chips.scroll{max-height:280px}
-.sw{font-size:19px;padding:18px 0}
-.sw small{font-size:15px}
-.sw input{width:64px;height:38px}
-.sw input::after{width:30px;height:30px}
-.sw input:checked::after{transform:translateX(26px)}
-.stats{gap:14px}
-.st{padding:20px;border-radius:20px}
-.st .lbl{font-size:16px}
-.st-total b{font-size:54px}
-.st-list-item{font-size:18px;padding:10px 0}
-.st-list{max-height:220px}
+/* ===== DESKTOP 1366 x 768 TWO-COLUMN LAYOUT ===== */
+@media(min-width:960px){
+  body{overflow:hidden} /* App-like fixed viewport on 1366x768 */
+  .hd-in{padding:0 20px}
+  .hd-pill{display:inline-flex}
+  .hero-wrap{margin:60px auto}
+  .hero{padding:48px 32px}
+
+  /* 2-Column Split: Left Control Sidebar (370px) + Right Table Preview Workspace */
+  .ws{
+    display:grid;
+    grid-template-columns:370px 1fr;
+    gap:16px;
+    height:calc(100vh - 58px);
+    padding:14px 20px 16px;
+    overflow:hidden;
+  }
+  .col-left{
+    height:100%;
+    overflow-y:auto;
+    padding-right:4px;
+    gap:12px;
+  }
+  .col-left::-webkit-scrollbar{width:5px}
+  .col-left::-webkit-scrollbar-thumb{background:var(--sf3);border-radius:99px}
+
+  .tiles{grid-template-columns:repeat(2,1fr);gap:8px}
+  .tile{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;text-align:left}
+  .tile b{font-size:18px;order:2}
+  .tile span{font-size:12px;margin-top:0;order:1}
+
+  .desk-export{display:flex;flex-direction:column;gap:8px}
+  .desk-export-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+  .col-right{
+    height:100%;
+    overflow:hidden;
+    gap:10px;
+  }
+  .tw{
+    flex:1;
+    max-height:none;
+    height:100%;
+  }
+  .list{
+    flex:1;
+    overflow-y:auto;
+    grid-template-columns:repeat(3,1fr);
+    align-content:start;
+    padding-right:4px;
+  }
+  .dock{display:none}
+  .toast{bottom:24px}
+
+  /* Center Modal on Desktop */
+  .sh{display:grid;place-items:center;padding:20px}
+  .sh .pn{position:relative;max-width:520px;width:100%;border-radius:18px;border-bottom:1px solid var(--bd);max-height:84vh;transform:scale(.96);opacity:0;transition:transform .16s,opacity .16s;padding-bottom:0}
+  .sh.open .pn{transform:scale(1);opacity:1}
+  .pn .gr{display:none}
 }
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+
+<!-- SVG ICONS SPRITE -->
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
-<symbol id="up" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
-<symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M4 20h16"/></symbol>
-<symbol id="cp" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
-<symbol id="se" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
-<symbol id="su" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol>
-<symbol id="mo" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol>
-<symbol id="li" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
-<symbol id="gr" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
-<symbol id="fi" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></symbol>
-<symbol id="ca" viewBox="0 0 24 24"><path d="M5 17H3v-5l2-5h14l2 5v5h-2M5 17a2 2 0 1 0 4 0m6 0a2 2 0 1 0 4 0M9 17h6M3 12h18"/></symbol>
-<symbol id="rf" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
-<symbol id="bk" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
-<symbol id="fl" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
-<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-<symbol id="cl" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
-<symbol id="st" viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7"/></symbol>
-<symbol id="cg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 4v16M4 10h16"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4-4m-4 4-4-4M4 20h16"/></symbol>
+  <symbol id="cp" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="se" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="su" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol>
+  <symbol id="mo" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol>
+  <symbol id="li" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="gr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="fi" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="ca" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h10M7 14h6"/></symbol>
+  <symbol id="rf" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></symbol>
+  <symbol id="bk" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="fl" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="cl" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M8 2v4M16 2v4M3 10h18"/></symbol>
+  <symbol id="st" viewBox="0 0 24 24"><path d="M4 20V10m8 10V4m8 16v-7"/></symbol>
+  <symbol id="cg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M9 3v18M3 9h18"/></symbol>
+  <symbol id="sl" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
 </svg>
 
-<header><div class="hd">
-  <div class="logo"><svg class="i"><use href="#ca"/></svg></div>
-  <div><h1>Nopol csv&amp;xlsx</h1><p>Excel → CSV / XLSX</p></div>
-  <div class="sp"></div>
-  <a class="ib" href="./index.html" title="Kembali ke Editor" aria-label="Kembali ke Editor"><svg class="i"><use href="#bk"/></svg></a>
-  <button class="ib" id="reset" hidden title="Ganti file" aria-label="Ganti file"><svg class="i"><use href="#rf"/></svg></button>
-  <button class="ib" id="theme" title="Tema" aria-label="Ganti tema"><svg class="i"><use href="#mo"/></svg></button>
-</div></header>
+<!-- HEADER (Dengan garis putus-putus di bawah) -->
+<header class="topbar">
+  <div class="hd-in">
+    <div class="brand">
+      <div class="logo"><svg class="i"><use href="#ca"/></svg></div>
+      <div class="brand-txt">
+        <h1>Nopol csv&amp;xlsx</h1>
+        <p>Konverter Data Kendaraan</p>
+      </div>
+    </div>
+    <div class="hd-pill" id="hdPill" hidden>
+      <svg class="i" style="width:14px;height:14px;color:var(--ac)"><use href="#fi"/></svg>
+      <b id="hdFileName">-</b>
+      <span id="hdFileMeta"></span>
+    </div>
+    <div class="sp"></div>
+    <a class="ib" href="./index.html" title="Kembali ke Editor" aria-label="Kembali ke Editor"><svg class="i"><use href="#bk"/></svg></a>
+    <button class="ib" id="reset" hidden title="Ganti / Hapus File" aria-label="Ganti file"><svg class="i"><use href="#rf"/></svg></button>
+    <button class="ib" id="theme" title="Ganti Tema" aria-label="Ganti tema"><svg class="i"><use href="#mo"/></svg></button>
+  </div>
+</header>
 
-<main class="wrap">
+<!-- UPLOAD DROPZONE -->
+<div class="hero-wrap" id="dropWrap">
   <section class="hero" id="dropZone">
     <input type="file" id="file" accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
-    <div class="ico"><svg class="i"><use href="#up"/></svg></div>
-    <h2>Impor data kendaraan</h2>
-    <div class="hint">Tarik &amp; lepas file ke sini, atau pilih dari perangkat.</div>
-    <button class="btn lime" id="pickBtn"><svg class="i"><use href="#fi"/></svg>Pilih File</button>
-    <div class="fmts"><span>.xls</span><span>.xlsx</span><span>.csv</span></div>
+    <div class="hero-ico"><svg class="i"><use href="#up"/></svg></div>
+    <h2>Impor Data Kendaraan</h2>
+    <p>Tarik &amp; lepas file spreadsheet ke area ini, atau pilih file dari perangkat Anda.</p>
+    <button class="btn volt" id="pickBtn"><svg class="i"><use href="#fi"/></svg>Pilih File Spreadsheet</button>
+    <div class="fmts"><span>.XLS</span><span>.XLSX</span><span>.CSV</span></div>
     <div class="steps">
-      <div><b>1</b>Impor file</div>
-      <div><b>2</b>Atur kolom</div>
-      <div><b>3</b>Export / salin</div>
+      <div><b>1</b><br>Impor File</div>
+      <div><b>2</b><br>Petakan Kolom</div>
+      <div><b>3</b><br>Preview &amp; Export</div>
     </div>
   </section>
+</div>
 
-  <section class="fbar" id="fileInfo" hidden>
-    <div class="fi"><svg class="i"><use href="#fi"/></svg></div>
-    <div class="tx"><b id="fName">-</b><span id="fMeta"></span></div>
-    <button class="btn sec sm" id="colsBtn"><svg class="i"><use href="#cg"/></svg>Kolom</button>
-  </section>
+<!-- MAIN 2-COLUMN WORKSPACE -->
+<main class="ws" id="workspace" hidden>
 
-  <div id="resCard" hidden>
-    <section class="sum">
-      <div class="sum-top">
-        <div><small>Total kendaraan</small><b id="sumTotal">0</b></div>
-        <button class="chipbtn" id="btnShowStats"><svg class="i"><use href="#st"/></svg>Statistik</button>
+  <!-- KOLOM KIRI: KONTROL, RINGKASAN & EKSPOR -->
+  <aside class="col-left">
+    <!-- File Info & Mapping Kolom -->
+    <section class="card fstrip" id="fileInfo">
+      <div class="fstrip-ico"><svg class="i"><use href="#fi"/></svg></div>
+      <div class="fstrip-txt">
+        <b id="fName">-</b>
+        <span id="fMeta">0 sheet • 0 KB</span>
+      </div>
+      <button class="btn sec sm" id="colsBtn"><svg class="i"><use href="#cg"/></svg>Kolom</button>
+    </section>
+
+    <!-- Ringkasan Status -->
+    <section class="card">
+      <div class="sum-head">
+        <div class="sum-num">
+          <small>Total Kendaraan</small>
+          <b id="sumTotal">0</b>
+        </div>
+        <button class="btn sec sm" id="btnShowStats"><svg class="i"><use href="#st"/></svg>Statistik</button>
       </div>
       <div class="tiles" id="tiles">
         <button class="tile a" data-st="a"><b>0</b><span>Aktif</span></button>
@@ -397,110 +413,204 @@ label.l{font-size:17px;margin-bottom:8px}
       </div>
     </section>
 
+    <!-- Timeline Jatuh Tempo -->
     <section class="card" id="tlCard" hidden>
-      <div class="tlh"><b>Jatuh tempo 6 bulan ke depan</b><span>ketuk untuk filter</span></div>
+      <div class="card-hd">
+        <h3>Jatuh Tempo 6 Bulan</h3>
+        <span style="font-size:11px;color:var(--mu)">Klik batang untuk filter</span>
+      </div>
       <div class="tl" id="tl"></div>
     </section>
 
-    <div class="srow">
-      <div class="sbox"><svg class="i"><use href="#se"/></svg><input type="search" id="search" placeholder="Cari plat, tipe, warna…"></div>
-      <button class="fbtn" id="filterBtn" aria-label="Filter &amp; urutan"><svg class="i"><use href="#fl"/></svg><em id="fBadge" hidden>0</em></button>
-    </div>
-    <div class="actv" id="active"></div>
+    <!-- Panel Ekspor & Salin Khusus Desktop (Terintegrasi di Kolom Kiri) -->
+    <section class="card desk-export">
+      <div class="card-hd">
+        <h3>Ekspor &amp; Salin Data</h3>
+        <button class="btn ghost sm" id="deskExOptBtn"><svg class="i"><use href="#sl"/></svg>Opsi</button>
+      </div>
+      <div class="desk-export-grid">
+        <button class="btn sec" id="deskCsvBtn"><svg class="i"><use href="#dl"/></svg>Unduh CSV</button>
+        <button class="btn volt" id="deskXlsxBtn"><svg class="i"><use href="#dl"/></svg>Unduh XLSX</button>
+      </div>
+      <div class="desk-export-grid">
+        <button class="btn sec sm" id="deskCopyBtn"><svg class="i"><use href="#cp"/></svg>Salin CSV</button>
+        <button class="btn sec sm" id="deskBulkBtn"><svg class="i"><use href="#cp"/></svg>Salin Bulk Studio</button>
+      </div>
+    </section>
+  </aside>
 
-    <div class="bar">
-      <div class="count" id="count">0 data</div>
-      <div class="seg"><button id="vCards" class="on" title="Kartu" aria-label="Tampilan kartu"><svg class="i"><use href="#gr"/></svg></button><button id="vTable" title="Tabel" aria-label="Tampilan tabel"><svg class="i"><use href="#li"/></svg></button></div>
+  <!-- KOLOM KANAN: TOOLBAR & PREVIEW TABEL / KARTU -->
+  <section class="col-right" id="resCard">
+    <div class="toolbar">
+      <div class="tb-top">
+        <div class="sbox">
+          <svg class="i"><use href="#se"/></svg>
+          <input type="search" id="search" placeholder="Cari nomor plat, tipe mobil, warna...">
+        </div>
+        <button class="fbtn" id="filterBtn" aria-label="Filter dan Urutan">
+          <svg class="i"><use href="#fl"/></svg>
+          <span>Filter</span>
+          <em id="fBadge" hidden>0</em>
+        </button>
+      </div>
+
+      <div class="actv" id="active"></div>
+
+      <div class="tb-sub">
+        <div class="count" id="count">0 data ditampilkan</div>
+        <div class="seg">
+          <button id="vTable" class="on" title="Tampilan Tabel" aria-label="Tampilan tabel"><svg class="i"><use href="#li"/></svg><span>Tabel</span></button>
+          <button id="vCards" title="Tampilan Kartu" aria-label="Tampilan kartu"><svg class="i"><use href="#gr"/></svg><span>Kartu</span></button>
+        </div>
+      </div>
     </div>
-    <div class="list" id="list"></div>
-    <div class="tw" id="tw" hidden>
-      <table><thead><tr><th>No</th><th>Nomor Plat</th><th>Tipe Mobil</th><th>Bulan / Tahun</th><th>Warna</th><th>Status</th></tr></thead><tbody id="tbody"></tbody></table>
+
+    <!-- Preview Tabel (Default di Desktop) -->
+    <div class="tw" id="tw">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nomor Plat</th>
+            <th>Tipe Mobil</th>
+            <th>Bulan / Tahun</th>
+            <th>Warna Plat</th>
+            <th>Status</th>
+            <th style="text-align:right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
     </div>
-    <button class="btn sec" id="more" hidden>Tampilkan lagi</button>
-    <div class="hint tip">Ketuk nomor plat untuk menyalin.</div>
-  </div>
+
+    <!-- Preview Kartu (Default di Mobile) -->
+    <div class="list" id="list" hidden></div>
+
+    <button class="btn sec full" id="more" hidden>Tampilkan lebih banyak</button>
+    <div class="tip-bar">Klik nomor plat untuk menyalin ke clipboard</div>
+  </section>
+
 </main>
 
-<div class="dock" id="dock" hidden><div>
-  <button class="btn g" id="exBtn" aria-label="Opsi export"><svg class="i"><use href="#fl"/></svg></button>
-  <button class="btn g" id="copyBtn"><svg class="i"><use href="#cp"/></svg>Copy</button>
-  <button class="btn w" id="exportBtn"><svg class="i"><use href="#dl"/></svg>CSV</button>
-  <button class="btn lime" id="xlsxBtn"><svg class="i"><use href="#dl"/></svg>Excel</button>
-</div></div>
+<!-- MOBILE FLOATING DOCK -->
+<div class="dock" id="dock" hidden>
+  <div class="dock-in">
+    <button class="btn sec" id="exBtn" aria-label="Opsi export"><svg class="i"><use href="#sl"/></svg></button>
+    <button class="btn sec" id="copyBtn"><svg class="i"><use href="#cp"/></svg>Copy</button>
+    <button class="btn" id="exportBtn"><svg class="i"><use href="#dl"/></svg>CSV</button>
+    <button class="btn volt" id="xlsxBtn"><svg class="i"><use href="#dl"/></svg>Excel</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
-<!-- Sheet: Pengaturan Kolom -->
-<div class="sh" id="shCols"><div class="scrim" data-close></div><div class="pn">
-  <div class="gr" aria-hidden="true"></div>
-  <div class="ph"><h2>Pengaturan Kolom</h2><button class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button></div>
-  <div class="pb">
-    <div class="g2">
-      <div><label class="l">Sheet</label><select id="sheetSel"></select></div>
-      <div><label class="l">Baris Judul</label><select id="headSel"></select></div>
+<!-- SHEET: PENGATURAN KOLOM -->
+<div class="sh" id="shCols">
+  <div class="scrim" data-close></div>
+  <div class="pn">
+    <div class="gr" aria-hidden="true"></div>
+    <div class="ph">
+      <h2>Pengaturan Kolom</h2>
+      <button class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
     </div>
-    <div class="mt"><label class="l">Kolom Nomor Plat</label><select id="mapPlat"></select></div>
-    <div class="mt"><label class="l">Kolom Bulan / Tahun Plat</label><select id="mapMasa"></select></div>
-    <div class="mt"><label class="l">Kolom Warna Plat</label><select id="mapWarna"></select></div>
-    <div class="mt"><label class="l">Kolom Tipe Mobil (Opsional)</label><select id="mapTipe"></select></div>
-    <div class="mt"><label class="l">Kolom Exp Date (Opsional)</label><select id="mapExp"></select></div>
-    <div class="mt">
-      <label class="l">Format Bulan / Tahun (Otomatis)</label>
-      <select id="formatMasa">
-        <option value="original">Sesuai aslinya (teks Excel)</option>
-        <option value="MM,YY">MM,YY (contoh: 07,27)</option>
-        <option value="MM.YY">MM.YY (contoh: 07.27)</option>
-        <option value="MM/YY">MM/YY (contoh: 07/27)</option>
-        <option value="MM-YY">MM-YY (contoh: 07-27)</option>
-        <option value="MM.YYYY">MM.YYYY (contoh: 07.2027)</option>
-        <option value="MM/YYYY">MM/YYYY (contoh: 07/2027)</option>
-        <option value="YYYY-MM">YYYY-MM (contoh: 2027-07)</option>
-        <option value="Month YYYY">Bulan YYYY (contoh: Juli 2027)</option>
-        <option value="Month YY">Bulan YY (contoh: Juli 27)</option>
-      </select>
+    <div class="pb">
+      <div class="g2">
+        <div><label class="l">Sheet Excel</label><select id="sheetSel"></select></div>
+        <div><label class="l">Baris Judul</label><select id="headSel"></select></div>
+      </div>
+      <div class="mt"><label class="l">Kolom Nomor Plat</label><select id="mapPlat"></select></div>
+      <div class="mt"><label class="l">Kolom Bulan / Tahun Plat</label><select id="mapMasa"></select></div>
+      <div class="mt"><label class="l">Kolom Warna Plat</label><select id="mapWarna"></select></div>
+      <div class="mt"><label class="l">Kolom Tipe Mobil (Opsional)</label><select id="mapTipe"></select></div>
+      <div class="mt"><label class="l">Kolom Exp Date (Opsional)</label><select id="mapExp"></select></div>
+      <div class="mt">
+        <label class="l">Format Bulan / Tahun</label>
+        <select id="formatMasa">
+          <option value="original">Sesuai aslinya (teks Excel)</option>
+          <option value="MM,YY">MM,YY (contoh: 07,27)</option>
+          <option value="MM.YY">MM.YY (contoh: 07.27)</option>
+          <option value="MM/YY">MM/YY (contoh: 07/27)</option>
+          <option value="MM-YY">MM-YY (contoh: 07-27)</option>
+          <option value="MM.YYYY">MM.YYYY (contoh: 07.2027)</option>
+          <option value="MM/YYYY">MM/YYYY (contoh: 07/2027)</option>
+          <option value="YYYY-MM">YYYY-MM (contoh: 2027-07)</option>
+          <option value="Month YYYY">Bulan YYYY (contoh: Juli 2027)</option>
+          <option value="Month YY">Bulan YY (contoh: Juli 27)</option>
+        </select>
+      </div>
+      <button class="btn volt full mt" data-close>Simpan &amp; Terapkan</button>
     </div>
-    <button class="btn lime full mt" data-close>Selesai</button>
   </div>
-</div></div>
+</div>
 
-<!-- Sheet: Filter -->
-<div class="sh" id="shFilter"><div class="scrim" data-close></div><div class="pn">
-  <div class="gr"></div>
-  <div class="ph"><h2>Filter &amp; Urutan</h2><button class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button></div>
-  <div class="pb">
-    <div class="sec-t"><span>Warna plat</span></div>
-    <div class="chips" id="fcWarna"></div>
-    <div class="sec-t"><span>Urutan</span></div>
-    <div class="chips" id="fcSort"></div>
-    <div class="sec-t"><span>Tipe mobil</span><span><button id="tipeAll">Pilih semua</button><button id="tipeClear">Hapus</button></span></div>
-    <div class="chips scroll" id="fcTipe"></div>
-    <button class="btn lime full mt" data-close>Terapkan</button>
-  </div>
-</div></div>
-
-<!-- Sheet: Export -->
-<div class="sh" id="shExport"><div class="scrim" data-close></div><div class="pn">
-  <div class="gr"></div>
-  <div class="ph"><h2>Opsi Export</h2><button class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button></div>
-  <div class="pb">
-    <label class="sw"><span>Sertakan judul kolom</span><input type="checkbox" id="oHead"></label>
-    <label class="sw"><span>Sertakan tipe mobil</span><input type="checkbox" id="oTipe"></label>
-    <label class="sw"><span>Hanya hasil filter</span><input type="checkbox" id="oFil"></label>
-    <label class="sw"><span>Buang plat duplikat<small>Baris pertama dipertahankan</small></span><input type="checkbox" id="oDedup"></label>
-    <div class="mt"><label class="l">Pemisah kolom CSV</label>
-      <select id="delim"><option value=",">Koma ( , )</option><option value=";">Titik koma ( ; ) — Excel Indonesia</option></select>
+<!-- SHEET: FILTER & URUTAN -->
+<div class="sh" id="shFilter">
+  <div class="scrim" data-close></div>
+  <div class="pn">
+    <div class="gr"></div>
+    <div class="ph">
+      <h2>Filter &amp; Urutan</h2>
+      <button class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
     </div>
-    <button class="btn sec sm full mt" id="platBtn"><svg class="i"><use href="#cp"/></svg>Salin daftar plat saja</button>
-    <button class="btn sec sm full mt" id="bulkBtn"><svg class="i"><use href="#cp"/></svg>Salin untuk Bulk Studio (3 kolom)</button>
-    <div class="hint mt">Format paste ke Bulk Studio: <b>Nopol, Bulan Tahun, Warna</b> — tanpa tipe. Aktifkan “Sertakan tipe mobil” kalau mau kirim 4 kolom: Nopol, Tipe, Bulan Tahun, Warna.</div>
+    <div class="pb">
+      <div class="sec-t"><span>Warna Plat</span></div>
+      <div class="chips" id="fcWarna"></div>
+      <div class="sec-t"><span>Urutan Data</span></div>
+      <div class="chips" id="fcSort"></div>
+      <div class="sec-t">
+        <span>Tipe Mobil</span>
+        <span><button id="tipeAll" type="button">Pilih semua</button> • <button id="tipeClear" type="button">Hapus</button></span>
+      </div>
+      <div class="chips scroll" id="fcTipe"></div>
+      <button class="btn volt full mt" data-close>Terapkan Filter</button>
+    </div>
   </div>
-</div></div>
+</div>
 
-<!-- Sheet: Statistik -->
-<div class="sh" id="statsModal"><div class="scrim" data-close></div><div class="pn">
-  <div class="gr"></div>
-  <div class="ph"><h2>Statistik Data</h2><button class="ib" style="background:var(--sf2);color:var(--tx)" data-close id="closeStatsBtn" aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button></div>
-  <div class="pb"><div class="stats" id="stats"></div></div>
-</div></div>
+<!-- SHEET: OPSI EXPORT -->
+<div class="sh" id="shExport">
+  <div class="scrim" data-close></div>
+  <div class="pn">
+    <div class="gr"></div>
+    <div class="ph">
+      <h2>Opsi Export &amp; Salin</h2>
+      <button class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
+    </div>
+    <div class="pb">
+      <label class="sw"><span>Sertakan judul kolom</span><input type="checkbox" id="oHead"></label>
+      <label class="sw"><span>Sertakan tipe mobil</span><input type="checkbox" id="oTipe"></label>
+      <label class="sw"><span>Hanya hasil filter aktif</span><input type="checkbox" id="oFil"></label>
+      <label class="sw"><span>Buang plat duplikat<small>Baris pertama akan dipertahankan</small></span><input type="checkbox" id="oDedup"></label>
+      <div class="mt">
+        <label class="l">Pemisah Kolom CSV</label>
+        <select id="delim">
+          <option value=",">Koma ( , )</option>
+          <option value=";">Titik koma ( ; ) — Standar Excel Indonesia</option>
+        </select>
+      </div>
+      <div class="g2 mt">
+        <button class="btn sec sm" id="platBtn"><svg class="i"><use href="#cp"/></svg>Salin Plat Saja</button>
+        <button class="btn sec sm" id="bulkBtn"><svg class="i"><use href="#cp"/></svg>Salin Bulk Studio</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--mu);margin:10px 0 0;line-height:1.45">
+        Format paste ke Bulk Studio: <b>Nopol, Bulan Tahun, Warna</b> (3 kolom). Aktifkan <i>"Sertakan tipe mobil"</i> untuk menyalin 4 kolom.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET: STATISTIK DATA -->
+<div class="sh" id="statsModal">
+  <div class="scrim" data-close></div>
+  <div class="pn">
+    <div class="gr"></div>
+    <div class="ph">
+      <h2>Statistik Kendaraan</h2>
+      <button class="ib" style="background:var(--sf2);color:var(--tx)" data-close id="closeStatsBtn" aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
+    </div>
+    <div class="pb"><div class="stats" id="stats"></div></div>
+  </div>
+</div>
 
 <script src="./xlsx.full.min.js"></script>
 <script>
@@ -512,7 +622,10 @@ elPlat=$('mapPlat'),elMasa=$('mapMasa'),elWarna=$('mapWarna'),elTipe=$('mapTipe'
 elRes=$('resCard'),elCount=$('count'),elFormat=$('formatMasa'),
 elSearch=$('search'),elTbody=$('tbody'),elList=$('list'),elTw=$('tw'),elToast=$('toast'),elStats=$('stats'),elDock=$('dock'),
 elTl=$('tl'),elTlCard=$('tlCard'),elMore=$('more'),elDelim=$('delim'),elActive=$('active');
-var WB=null,AOA=[],HEADROW=-1,HEADERS=[],DATA=[],VIEW='cards',STATUS='',MK=null,VIEWED=[],LIM=60,PAGE=60,
+
+var isDesktopDefault = window.innerWidth >= 960;
+var WB=null,AOA=[],HEADROW=-1,HEADERS=[],DATA=[],VIEW=isDesktopDefault?'table':'cards',
+    STATUS='',MK=null,VIEWED=[],LIM=80,PAGE=80,
     selTipe=[],selWarna='',SORT='',FNAME='',CNT={a:0,s:0,e:0,u:0,dup:0},BK=[0,0,0,0,0,0,0],BKT=0;
 
 /* ===== IndexedDB: persist data import antar sesi ===== */
@@ -543,7 +656,7 @@ var STL={a:'Aktif',s:'Segera habis',e:'Kadaluarsa',u:'Tidak diketahui',dup:'Dupl
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function toast(m){if(!m)return;elToast.textContent=String(m);elToast.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){elToast.classList.remove('show');},2200);}
 
-/* ===== SHEETS ===== */
+/* ===== SHEETS & MODALS ===== */
 function openSheet(id){closeSheets();$(id).classList.add('open');document.body.classList.add('lock');}
 function closeSheets(){
   var o=document.querySelectorAll('.sh.open');
@@ -576,15 +689,15 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-close]'
   document.addEventListener('pointermove',function(e){
     if(!activePn)return;
     dy=Math.max(0,e.clientY-startY);
-    activePn.style.transform='translateY('+dy+'px)';
+    activePn.style.transform='translate3d(0,'+dy+'px,0)';
     if(activeScrim){
       var prog=Math.min(1,dy/220);
-      activeScrim.style.opacity=String(Math.max(0,0.5*(1-prog)));
+      activeScrim.style.opacity=String(Math.max(0,0.55*(1-prog)));
     }
   });
   function finishDrag(){
     if(!activePn)return;
-    var shouldClose=dy>110;
+    var shouldClose=dy>100;
     resetDrag();
     if(shouldClose)closeSheets();
   }
@@ -616,11 +729,15 @@ function savePrefs(){
 }
 function loadPrefs(){
   try{
-    var p=JSON.parse(localStorage.getItem(PK)||'null');if(!p)return;
-    $('oHead').checked=!!p.h;$('oTipe').checked=!!p.t;$('oFil').checked=!!p.f;$('oDedup').checked=!!p.u;
-    if(p.d===','||p.d===';')elDelim.value=p.d;
-    if(p.v==='table'||p.v==='cards'){VIEW=p.v;$('vCards').classList.toggle('on',VIEW==='cards');$('vTable').classList.toggle('on',VIEW==='table');}
+    var p=JSON.parse(localStorage.getItem(PK)||'null');
+    if(p){
+      $('oHead').checked=!!p.h;$('oTipe').checked=!!p.t;$('oFil').checked=!!p.f;$('oDedup').checked=!!p.u;
+      if(p.d===','||p.d===';')elDelim.value=p.d;
+      if(p.v==='table'||p.v==='cards')VIEW=p.v;
+    }
   }catch(e){}
+  $('vCards').classList.toggle('on',VIEW==='cards');
+  $('vTable').classList.toggle('on',VIEW==='table');
 }
 loadPrefs();
 
@@ -706,7 +823,7 @@ function detectMasaFormat(){
 /* ===== WARNA ===== */
 var WL=[
   {k:['putih'],t:'Putih',hex:'#ffffff',bd:'#94a3b8'},
-  {k:['hitam'],t:'Hitam',hex:'#1f2937',bd:'#475569'},
+  {k:['hitam'],t:'Hitam',hex:'#1e293b',bd:'#475569'},
   {k:['kuning'],t:'Kuning',hex:'#facc15',bd:'#ca8a04'},
   {k:['merah'],t:'Merah',hex:'#ef4444',bd:'#b91c1c'},
   {k:['biru'],t:'Biru',hex:'#3b82f6',bd:'#1d4ed8'},
@@ -724,7 +841,7 @@ function normWarna(v){
 }
 function ink(hex){
   var n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;
-  return(0.299*r+0.587*g+0.114*b)>150?'#10201a':'#fff';
+  return(0.299*r+0.587*g+0.114*b)>150?'#0f172a':'#ffffff';
 }
 
 /* ===== STATUS MASA ===== */
@@ -794,7 +911,7 @@ function loadSheet(){
   buildHeaders();
   var g=guessColumns();
   fillCol(elPlat,g.plat);fillCol(elMasa,g.masa);fillCol(elWarna,g.warna);fillCol(elTipe,g.tipe);fillCol(elExp,g.exp);
-    buildData();
+  buildData();
   detectMasaFormat();
   buildData();
   refresh();
@@ -871,10 +988,10 @@ function renderFilterSheet(){
   DATA.forEach(function(d){if(d.tipe)tc[d.tipe]=(tc[d.tipe]||0)+1;if(d.warna&&!wh[d.warna])wh[d.warna]={hex:d.hex,bd:d.bd};});
   var h='';
   tv.forEach(function(t){h+='<button type="button" class="chip'+(selTipe.indexOf(t)>=0?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+' <small>'+tc[t]+'</small></button>';});
-  $('fcTipe').innerHTML=h||'<div class="hint">Belum ada tipe</div>';
+  $('fcTipe').innerHTML=h||'<div style="font-size:12px;color:var(--mu)">Belum ada data tipe</div>';
   h='';
   wv.forEach(function(w){h+='<button type="button" class="chip'+(selWarna===w?' on':'')+'" data-w="'+esc(w)+'"><i class="dot" style="margin:0;background:'+wh[w].hex+';border-color:'+wh[w].bd+'"></i>'+esc(w)+'</button>';});
-  $('fcWarna').innerHTML=h||'<div class="hint">Belum ada warna</div>';
+  $('fcWarna').innerHTML=h||'<div style="font-size:12px;color:var(--mu)">Belum ada data warna</div>';
   var so=[['','Sesuai file'],['plat','Plat A–Z'],['near','Masa terdekat'],['far','Masa terjauh'],['tipe','Tipe A–Z']];
   h='';
   so.forEach(function(o){h+='<button type="button" class="chip'+(SORT===o[0]?' on':'')+'" data-s="'+o[0]+'">'+o[1]+'</button>';});
@@ -886,9 +1003,9 @@ function renderStats(){
   var sW=Object.keys(wc).sort(function(a,b){return wc[b]-wc[a];});
   var sT=Object.keys(tc).sort(function(a,b){return tc[b]-tc[a];});
   function li(o,keys){return keys.map(function(k){return'<div class="st-list-item"><span>'+esc(k)+'</span><b>'+o[k]+'</b></div>';}).join('');}
-  var h='<div class="st st-total"><b>'+DATA.length+'</b><span class="lbl">Total Data</span></div>';
-  if(sW.length)h+='<div class="st"><span class="lbl">Warna Plat</span><div class="st-list">'+li(wc,sW)+'</div></div>';
-  if(sT.length)h+='<div class="st"><span class="lbl">Tipe Mobil</span><div class="st-list">'+li(tc,sT)+'</div></div>';
+  var h='<div class="st st-total"><b>'+DATA.length+'</b><span class="lbl">Total Kendaraan</span></div>';
+  if(sW.length)h+='<div class="st"><span class="lbl">Distribusi Warna Plat</span><div class="st-list">'+li(wc,sW)+'</div></div>';
+  if(sT.length)h+='<div class="st"><span class="lbl">Distribusi Tipe Mobil</span><div class="st-list">'+li(tc,sT)+'</div></div>';
   elStats.innerHTML=h;
 }
 function renderSummary(){
@@ -925,9 +1042,11 @@ function renderActive(){
   if(selWarna){h+='<button class="ac" data-k="w"><span>'+esc(selWarna)+'</span>'+x+'</button>';n++;}
   if(STATUS){h+='<button class="ac" data-k="s"><span>'+STL[STATUS]+'</span>'+x+'</button>';n++;}
   if(MK!==null){h+='<button class="ac" data-k="m"><span>'+mkLabel()+'</span>'+x+'</button>';n++;}
-  if(n)h+='<button class="ac rs" data-k="all">Reset filter</button>';
+  if(n)h+='<button class="ac rs" data-k="all">Reset semua</button>';
   elActive.innerHTML=h;
-  var b=$('fBadge');b.hidden=!n;b.textContent=n;
+  var b=$('fBadge'),fb=$('filterBtn');
+  b.hidden=!n;b.textContent=n;
+  fb.classList.toggle('has',n>0);
 }
 function render(){
   renderSummary();
@@ -936,7 +1055,7 @@ function render(){
   LIM=PAGE;
   VIEWED=getView();
   var f=!!(elSearch.value||selTipe.length||selWarna||STATUS||MK!==null);
-  elCount.textContent=VIEWED.length+' data'+(f?' / '+DATA.length:'');
+  elCount.textContent=VIEWED.length+' data'+(f?' dari '+DATA.length:'');
   renderList();
 }
 function refresh(){
@@ -947,8 +1066,8 @@ function refresh(){
 function renderList(){
   elList.hidden=VIEW!=='cards';elTw.hidden=VIEW!=='table';
   if(!VIEWED.length){
-    elList.innerHTML='<div class="empty">Tidak ada data</div>';
-    elTbody.innerHTML='<tr><td colspan="6" class="empty">Tidak ada data</td></tr>';
+    elList.innerHTML='<div class="empty">Tidak ada data kendaraan yang cocok</div>';
+    elTbody.innerHTML='<tr><td colspan="7" class="empty">Tidak ada data kendaraan yang cocok</td></tr>';
     elMore.hidden=true;return;
   }
   var n=Math.min(LIM,VIEWED.length),h='',t='',i,d,bad,dotc;
@@ -961,13 +1080,19 @@ function renderList(){
         '<div class="tp">'+(esc(d.tipe)||'Tipe tidak diisi')+'</div>'+
         '<div class="r3"><span class="mp"><svg class="i"><use href="#cl"/></svg>'+(esc(d.masa)||'-')+'</span><span class="wc">'+dotc+'</span><button class="cpb" data-row="'+d.idx+'" aria-label="Salin baris"><svg class="i"><use href="#cp"/></svg></button></div></div>';
     }else{
-      t+='<tr><td class="n">'+(i+1)+'</td><td class="p" data-c="'+esc(d.plat)+'">'+(esc(d.plat)||'-')+'</td><td>'+(esc(d.tipe)||'-')+'</td><td>'+(esc(d.masa)||'-')+'</td><td>'+dotc+'</td><td>'+bad+'</td></tr>';
+      t+='<tr><td class="n">'+(i+1)+'</td>'+
+        '<td class="p"><span class="t-plate" data-c="'+esc(d.plat)+'" style="--h:'+d.hex+';--b:'+d.bd+';--k:'+ink(d.hex)+'">'+(esc(d.plat)||'-')+'</span></td>'+
+        '<td>'+(esc(d.tipe)||'-')+'</td>'+
+        '<td><b>'+(esc(d.masa)||'-')+'</b></td>'+
+        '<td>'+dotc+'</td>'+
+        '<td>'+bad+'</td>'+
+        '<td class="t-act"><button class="cpb" style="margin-left:auto" data-row="'+d.idx+'" title="Salin baris"><svg class="i"><use href="#cp"/></svg></button></td></tr>';
     }
   }
   if(VIEW==='cards')elList.innerHTML=h;else elTbody.innerHTML=t;
   var rest=VIEWED.length-n;
   elMore.hidden=rest<=0;
-  if(rest>0)elMore.textContent='Tampilkan lagi ('+rest+' tersisa)';
+  if(rest>0)elMore.textContent='Tampilkan lagi ('+rest+' data tersisa)';
 }
 
 /* ===== EXPORT ===== */
@@ -1038,16 +1163,24 @@ function copyPlat(){
   copyText(l.join('\n'),l.length+' plat tersalin');
 }
 
-/* ===== FILE ===== */
+/* ===== FILE & WORKSPACE STATE ===== */
 function resetFilters(){
   STATUS='';MK=null;elSearch.value='';SORT='';selTipe=[];selWarna='';
 }
 function showApp(on){
-  $('dropZone').hidden=on;elInfo.hidden=!on;elRes.hidden=!on;elDock.hidden=!on;$('reset').hidden=!on;
+  $('dropWrap').hidden=on;
+  $('workspace').hidden=!on;
+  $('dock').hidden=!on;
+  $('reset').hidden=!on;
+  $('hdPill').hidden=!on;
 }
 function setInfo(name,sheets,bytes){
-  $('fName').textContent=name||'Data tersimpan';
-  $('fMeta').textContent=sheets+' sheet \u2022 '+(bytes/1024).toFixed(1)+' KB';
+  var fn=name||'Data tersimpan';
+  var mt=sheets+' sheet • '+(bytes/1024).toFixed(1)+' KB';
+  $('fName').textContent=fn;
+  $('fMeta').textContent=mt;
+  $('hdFileName').textContent=fn;
+  $('hdFileMeta').textContent='('+sheets+' sheet)';
 }
 function handleFile(f){
   if(!f)return;
@@ -1066,7 +1199,7 @@ function handleFile(f){
       try{loadSheet();}catch(sheetErr){toast('Peringatan sheet: '+(sheetErr&&(sheetErr.stack||sheetErr.message||sheetErr)));}
       saveState(ev.target.result).catch(function(){});
       window.scrollTo({top:0});
-      if(elPlat.value==='-1'){openSheet('shCols');toast('Pilih kolom nomor plat dulu');}
+      if(elPlat.value==='-1'){openSheet('shCols');toast('Pilih kolom nomor plat terlebih dahulu');}
     }catch(err){toast('Gagal membaca file: '+err.message);}
   };
   rd.readAsArrayBuffer(f);
@@ -1094,12 +1227,12 @@ function restoreState(){
       setInfo(FNAME,WB.SheetNames.length,buf.byteLength);
       showApp(true);
       buildData();refresh();
-      toast('Data terakhir dipulihkan');
+      toast('Data sesi terakhir dipulihkan');
     });
   }).catch(function(e){console.warn('restore gagal',e);});
 }
 
-/* ===== EVENT ===== */
+/* ===== EVENT LISTENERS ===== */
 $('pickBtn').addEventListener('click',function(){elFile.click();});
 var dz=$('dropZone');
 dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('dragover');});
@@ -1109,15 +1242,18 @@ dz.addEventListener('drop',function(e){
   var fs=e.dataTransfer&&e.dataTransfer.files;if(fs&&fs.length)handleFile(fs[0]);
 });
 elFile.addEventListener('change',function(e){handleFile(e.target.files&&e.target.files[0]);elFile.value='';});
+
 $('reset').addEventListener('click',function(){
   WB=null;AOA=[];DATA=[];VIEWED=[];FNAME='';resetFilters();
   showApp(false);closeSheets();
   clearState().catch(function(){});
   window.scrollTo({top:0,behavior:'smooth'});
 });
+
 $('colsBtn').addEventListener('click',function(){openSheet('shCols');});
 $('filterBtn').addEventListener('click',function(){openSheet('shFilter');});
 $('exBtn').addEventListener('click',function(){openSheet('shExport');});
+$('deskExOptBtn').addEventListener('click',function(){openSheet('shExport');});
 $('btnShowStats').addEventListener('click',function(){openSheet('statsModal');});
 
 elSheet.addEventListener('change',function(){resetFilters();loadSheet();saveMeta().catch(function(){});});
@@ -1130,12 +1266,17 @@ elHead.addEventListener('change',function(){
   [elPlat,elMasa,elWarna,elTipe,expEl].forEach(function(s,i){if(s)fillCol(s,p[i]<HEADERS.length?p[i]:-1);});
   buildData();refresh();saveMeta().catch(function(){});
 });
-[elPlat,elMasa,elWarna,elTipe,elExp].forEach(function(s){if(s)s.addEventListener('change',function(){if(s===elExp&&(!elExp||+elExp.value<0))MK=null;buildData();refresh();saveMeta().catch(function(){});});});
+[elPlat,elMasa,elWarna,elTipe,elExp].forEach(function(s){
+  if(s)s.addEventListener('change',function(){
+    if(s===elExp&&(!elExp||+elExp.value<0))MK=null;
+    buildData();refresh();saveMeta().catch(function(){});
+  });
+});
 
 var _dt;
-elSearch.addEventListener('input',function(){clearTimeout(_dt);_dt=setTimeout(render,150);});
+elSearch.addEventListener('input',function(){clearTimeout(_dt);_dt=setTimeout(render,140);});
 
-/* filter sheet */
+/* Filter sheet interactions */
 $('shFilter').addEventListener('click',function(e){
   var b=e.target.closest('[data-t],[data-w],[data-s],#tipeAll,#tipeClear');if(!b)return;
   if(b.id==='tipeAll')selTipe=uniq('tipe').slice();
@@ -1148,7 +1289,8 @@ $('shFilter').addEventListener('click',function(e){
   else if(b.hasAttribute('data-s'))SORT=b.getAttribute('data-s');
   renderFilterSheet();render();
 });
-/* chip filter aktif */
+
+/* Active filter chips */
 elActive.addEventListener('click',function(e){
   var b=e.target.closest('.ac');if(!b)return;
   var k=b.getAttribute('data-k');
@@ -1159,25 +1301,34 @@ elActive.addEventListener('click',function(e){
   else if(k==='all'){selTipe=[];selWarna='';STATUS='';MK=null;}
   renderFilterSheet();render();
 });
-/* tiles status */
+
+/* Status tiles */
 $('tiles').addEventListener('click',function(e){
   var b=e.target.closest('.tile');if(!b)return;
   var v=b.getAttribute('data-st');
   STATUS=(STATUS===v)?'':v;render();
 });
+
+/* Timeline bars */
 elTl.addEventListener('click',function(e){
   var b=e.target.closest('.tb');if(!b)return;
   var v=b.dataset.m==='L'?'L':parseInt(b.dataset.m,10);
   MK=(MK===v)?null:v;render();
 });
+
 elMore.addEventListener('click',function(){LIM+=PAGE;renderList();});
+
 function setView(v){
-  VIEW=v;$('vCards').classList.toggle('on',v==='cards');$('vTable').classList.toggle('on',v==='table');
+  VIEW=v;
+  $('vCards').classList.toggle('on',v==='cards');
+  $('vTable').classList.toggle('on',v==='table');
   savePrefs();renderList();
 }
 $('vCards').addEventListener('click',function(){setView('cards');});
 $('vTable').addEventListener('click',function(){setView('table');});
+
 ['oHead','oTipe','oFil','oDedup','delim'].forEach(function(id){$(id).addEventListener('change',savePrefs);});
+
 document.addEventListener('click',function(e){
   var r=e.target.closest('[data-row]');
   if(r){
@@ -1188,16 +1339,30 @@ document.addEventListener('click',function(e){
   var p=e.target.closest('[data-c]');
   if(p&&p.dataset.c)copyText(p.dataset.c,'Disalin: '+p.dataset.c);
 });
+
+/* Export & Copy bindings (Mobile + Desktop) */
 $('exportBtn').addEventListener('click',exportCsv);
 $('xlsxBtn').addEventListener('click',exportXlsx);
 $('copyBtn').addEventListener('click',copyCsv);
+$('deskCsvBtn').addEventListener('click',exportCsv);
+$('deskXlsxBtn').addEventListener('click',exportXlsx);
+$('deskCopyBtn').addEventListener('click',copyCsv);
+$('deskBulkBtn').addEventListener('click',copyBulk);
 $('platBtn').addEventListener('click',copyPlat);
 $('bulkBtn').addEventListener('click',copyBulk);
+
 restoreState();
 })();
 </script>
 <script>
-if('serviceWorker' in navigator && !window.AndroidBridge){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js?v=510').catch(function(e){console.warn('SW gagal daftar:',e);});});}else if('serviceWorker' in navigator && window.AndroidBridge){navigator.serviceWorker.getRegistrations().then(function(regs){regs.forEach(function(r){r.unregister();});}).catch(function(){});if(window.caches)caches.keys().then(function(keys){keys.forEach(function(k){caches.delete(k);});}).catch(function(){});}
+if('serviceWorker' in navigator && !window.AndroidBridge){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js?v=510').catch(function(e){console.warn('SW gagal daftar:',e);});
+  });
+}else if('serviceWorker' in navigator && window.AndroidBridge){
+  navigator.serviceWorker.getRegistrations().then(function(regs){regs.forEach(function(r){r.unregister();});}).catch(function(){});
+  if(window.caches)caches.keys().then(function(keys){keys.forEach(function(k){caches.delete(k);});}).catch(function(){});
+}
 </script>
 </body>
 </html>
