@@ -141,9 +141,10 @@ input[type=file]{display:none}
 input[type=search],input[type=text],select{width:100%;height:38px;padding:0 12px;border-radius:10px;border:1.5px solid var(--bd);background:var(--sf2);color:var(--tx);appearance:none;-webkit-appearance:none;font-size:13px}
 input[type=search],input[type=text].has-ico{padding-left:36px}
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
-.s-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:99px;background:var(--sf3);color:var(--mu);display:grid;place-items:center}
+.sbox{position:relative;flex:1;min-width:0;display:flex;align-items:center}
+.s-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;min-width:24px;max-width:24px;min-height:24px;max-height:24px;padding:0;border-radius:50%;background:var(--sf3);color:var(--mu);display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:0}
 .s-clear:active{background:var(--hd);color:#fff}
-.s-clear .i{width:13px;height:13px;stroke-width:2.4}
+.s-clear .i{position:static;transform:none;width:13px;height:13px;min-width:13px;min-height:13px;stroke-width:2.4;display:block}
 select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
 input:focus,select:focus{outline:none;border-color:var(--pr);background:var(--sf)}
 
@@ -256,9 +257,12 @@ label.l{display:block;font-size:11.5px;font-weight:700;color:var(--mu);margin-bo
 .preset-btn.on{border-style:solid;border-color:var(--pr);background:var(--pr-bg);color:var(--pr)}
 
 /* Searchable Checklist Box for Many Types/Assets */
-.f-search{position:relative;margin-bottom:8px}
-.f-search .i{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--mu2);pointer-events:none}
-.f-search input{height:34px;font-size:12.5px;padding-left:32px;background:var(--sf);border-radius:8px}
+.f-search{position:relative;margin-bottom:8px;display:flex;align-items:center}
+.f-search > .i{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--mu2);pointer-events:none}
+.f-search input{height:34px;font-size:12.5px;padding-left:32px;padding-right:30px;background:var(--sf);border-radius:8px}
+.f-search .f-clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:20px;height:20px;min-width:20px;max-width:20px;min-height:20px;max-height:20px;padding:0;margin:0;border-radius:50%;background:var(--sf3);color:var(--mu);display:flex;align-items:center;justify-content:center;overflow:hidden;line-height:0;flex:none}
+.f-search .f-clear:active{background:var(--hd);color:#fff}
+.f-search .f-clear .i{position:static;transform:none;width:11px;height:11px;min-width:11px;min-height:11px;stroke-width:2.5;display:block}
 .chk-list{display:flex;flex-direction:column;gap:4px;max-height:175px;overflow-y:auto;padding-right:2px}
 .chk-list::-webkit-scrollbar{width:5px}
 .chk-list::-webkit-scrollbar-thumb{background:var(--sf3);border-radius:99px}
@@ -673,6 +677,7 @@ label.l{display:block;font-size:11.5px;font-weight:700;color:var(--mu);margin-bo
         <div class="f-search">
           <svg class="i"><use href="#se"/></svg>
           <input type="text" id="qTipeMobil" class="has-ico" placeholder="Cari tipe mobil...">
+          <button type="button" class="f-clear" id="qTipeMobilClear" hidden aria-label="Hapus pencarian tipe mobil"><svg class="i"><use href="#x"/></svg></button>
         </div>
         <div class="chk-list" id="fcTipe"></div>
       </div>
@@ -689,6 +694,7 @@ label.l{display:block;font-size:11.5px;font-weight:700;color:var(--mu);margin-bo
         <div class="f-search">
           <svg class="i"><use href="#se"/></svg>
           <input type="text" id="qTipeAset" class="has-ico" placeholder="Cari tipe aset...">
+          <button type="button" class="f-clear" id="qTipeAsetClear" hidden aria-label="Hapus pencarian tipe aset"><svg class="i"><use href="#x"/></svg></button>
         </div>
         <div class="chk-list" id="fcAset"></div>
       </div>
@@ -1138,12 +1144,31 @@ function uniqCount(k){
 }
 
 /* ===== RENDER FILTER SHEET (ENHANCED) ===== */
-function renderChecklist(containerId, items, selectedArr, attrName, searchQuery){
+function getAllowedMap(targetField, filterField, activeList){
+  var map={};
+  if(!activeList||!activeList.length)return null;
+  DATA.forEach(function(d){
+    if(activeList.indexOf(d[filterField])>=0&&d[targetField]){
+      map[d[targetField]]=(map[d[targetField]]||0)+1;
+    }
+  });
+  return map;
+}
+function pruneInvalidSelection(selectedArr, allowedMap){
+  if(!allowedMap)return selectedArr.slice();
+  return selectedArr.filter(function(v){return !!allowedMap[v];});
+}
+function renderChecklist(containerId, items, selectedArr, attrName, searchQuery, allowedMap){
   var el=$(containerId);
   var q=(searchQuery||'').trim().toLowerCase();
-  var filtered=q?items.filter(function(it){return matchTokens(it.v,q);}):items;
+  var baseList=allowedMap?items.filter(function(it){return !!allowedMap[it.v];}):items;
+  var filtered=q?baseList.filter(function(it){return matchTokens(it.v,q);}):baseList;
   if(!items.length){
     el.innerHTML='<div style="font-size:12px;color:var(--mu);padding:6px 2px">Kolom belum dipilih atau data kosong</div>';
+    return;
+  }
+  if(!baseList.length){
+    el.innerHTML='<div style="font-size:12px;color:var(--mu);padding:6px 2px">Tidak ada opsi yang cocok dengan pilihan lain</div>';
     return;
   }
   if(!filtered.length){
@@ -1153,12 +1178,13 @@ function renderChecklist(containerId, items, selectedArr, attrName, searchQuery)
   var h='';
   filtered.forEach(function(it){
     var isOn=selectedArr.indexOf(it.v)>=0;
+    var cnt=allowedMap?(allowedMap[it.v]||0):it.c;
     h+='<button type="button" class="chk-row'+(isOn?' on':'')+'" '+attrName+'="'+esc(it.v)+'" data-full="'+esc(it.v)+'">'+
       '<span class="chk-left">'+
         '<span class="chk-box">'+(isOn?'<svg class="i"><use href="#ck"/></svg>':'')+'</span>'+
         '<span class="chk-name">'+esc(it.v)+'</span>'+
       '</span>'+
-      '<span class="chk-cnt">'+it.c+'</span>'+
+      '<span class="chk-cnt">'+cnt+'</span>'+
     '</button>';
   });
   el.innerHTML=h;
@@ -1171,6 +1197,11 @@ function renderFilterSheet(){
   selTipe=selTipe.filter(function(t){return tvKeys.indexOf(t)>=0;});
   selAset=selAset.filter(function(a){return avKeys.indexOf(a)>=0;});
   if(selWarna&&wvKeys.indexOf(selWarna)<0)selWarna='';
+
+  var allowedAset=getAllowedMap('aset','tipe',selTipe);
+  selAset=pruneInvalidSelection(selAset,allowedAset);
+  var allowedTipe=getAllowedMap('tipe','aset',selAset);
+  selTipe=pruneInvalidSelection(selTipe,allowedTipe);
 
   // Update Quick Presets active states
   var prs=$('fcPresets').children;
@@ -1217,10 +1248,12 @@ function renderFilterSheet(){
   }).join(''):'<div style="font-size:12px;color:var(--mu)">Belum ada data warna</div>';
 
   // Tipe Mobil & Tipe Aset Checklists
-  $('lblTipeMobil').textContent='Tipe Mobil'+(selTipe.length?' ('+selTipe.length+' dipilih)':' ('+tv.length+')');
-  $('lblTipeAset').textContent='Tipe Aset'+(selAset.length?' ('+selAset.length+' dipilih)':' ('+av.length+')');
-  renderChecklist('fcTipe',tv,selTipe,'data-t',$('qTipeMobil').value);
-  renderChecklist('fcAset',av,selAset,'data-a',$('qTipeAset').value);
+  var tipeActiveCnt=allowedTipe?Object.keys(allowedTipe).length:tv.length;
+  var asetActiveCnt=allowedAset?Object.keys(allowedAset).length:av.length;
+  $('lblTipeMobil').textContent='Tipe Mobil'+(selTipe.length?' ('+selTipe.length+' dipilih)':' ('+tipeActiveCnt+')');
+  $('lblTipeAset').textContent='Tipe Aset'+(selAset.length?' ('+selAset.length+' dipilih)':' ('+asetActiveCnt+')');
+  renderChecklist('fcTipe',tv,selTipe,'data-t',$('qTipeMobil').value,allowedTipe);
+  renderChecklist('fcAset',av,selAset,'data-a',$('qTipeAset').value,allowedAset);
 }
 
 function renderStats(){
@@ -1416,6 +1449,7 @@ function resetFilters(){
   selTipe=[];selAset=[];selWarna='';selTahun='';
   if($('qTipeMobil'))$('qTipeMobil').value='';
   if($('qTipeAset'))$('qTipeAset').value='';
+  syncFilterSearchClear();
 }
 function showApp(on){
   $('dropWrap').hidden=on;
@@ -1538,11 +1572,33 @@ elSearch.focus();
 });
 
 /* Filter sheet search inputs */
+function syncFilterSearchClear(){
+  var cT=document.getElementById('qTipeMobilClear');
+  var cA=document.getElementById('qTipeAsetClear');
+  if(cT)cT.hidden=!$('qTipeMobil').value.length;
+  if(cA)cA.hidden=!$('qTipeAset').value.length;
+}
 $('qTipeMobil').addEventListener('input',function(){
-  renderChecklist('fcTipe',uniqCount('tipe'),selTipe,'data-t',this.value);
+  syncFilterSearchClear();
+  var allowedT=getAllowedMap('tipe','aset',selAset);
+  renderChecklist('fcTipe',uniqCount('tipe'),selTipe,'data-t',this.value,allowedT);
 });
 $('qTipeAset').addEventListener('input',function(){
-  renderChecklist('fcAset',uniqCount('aset'),selAset,'data-a',this.value);
+  syncFilterSearchClear();
+  var allowedA=getAllowedMap('aset','tipe',selTipe);
+  renderChecklist('fcAset',uniqCount('aset'),selAset,'data-a',this.value,allowedA);
+});
+$('qTipeMobilClear').addEventListener('click',function(){
+  $('qTipeMobil').value='';
+  this.hidden=true;
+  renderChecklist('fcTipe',uniqCount('tipe'),selTipe,'data-t','');
+  $('qTipeMobil').focus();
+});
+$('qTipeAsetClear').addEventListener('click',function(){
+  $('qTipeAset').value='';
+  this.hidden=true;
+  renderChecklist('fcAset',uniqCount('aset'),selAset,'data-a','');
+  $('qTipeAset').focus();
 });
 
 /* Long-press full name popup on filter items */
@@ -1605,9 +1661,15 @@ $('shFilter').addEventListener('click',function(e){
     else if(pr==='putih'){selWarna=(selWarna==='Putih'?'':'Putih');}
     else if(pr==='kuning'){selWarna=(selWarna==='Kuning'?'':'Kuning');}
   }
-  else if(b.id==='tipeAll')selTipe=uniqCount('tipe').map(function(x){return x.v;});
+  else if(b.id==='tipeAll'){
+    var allowedT=getAllowedMap('tipe','aset',selAset);
+    selTipe=uniqCount('tipe').filter(function(x){return !allowedT||!!allowedT[x.v];}).map(function(x){return x.v;});
+  }
   else if(b.id==='tipeClear')selTipe=[];
-  else if(b.id==='asetAll')selAset=uniqCount('aset').map(function(x){return x.v;});
+  else if(b.id==='asetAll'){
+    var allowedA=getAllowedMap('aset','tipe',selTipe);
+    selAset=uniqCount('aset').filter(function(x){return !allowedA||!!allowedA[x.v];}).map(function(x){return x.v;});
+  }
   else if(b.id==='asetClear')selAset=[];
   else if(b.hasAttribute('data-t')){
     var v=b.getAttribute('data-t'),ix=selTipe.indexOf(v);
