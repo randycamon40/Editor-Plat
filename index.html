@@ -271,7 +271,7 @@ body.modal-open{overflow:hidden}
 #previewContainer canvas{width:100%;border-radius:12px;display:block;background:var(--stage-bg)}
 .loading{grid-column:1/-1;text-align:center;color:var(--text-2);padding:24px;font-weight:600}
 .count-line{font-size:12.5px;font-weight:700;color:var(--text-2);margin:8px 0 12px}
-#pasteArea{text-transform:uppercase}
+#pasteArea{text-transform:uppercase;min-height:165px}
 .paste-warnings{display:none;flex-direction:column;gap:6px;margin:0 0 12px;max-height:180px;overflow-y:auto}
 .paste-warn{padding:8px 10px;border-radius:10px;background:var(--bad-bg);color:var(--bad);font-size:12px;font-weight:600;border-left:3px solid var(--bad)}
 .paste-warn .pw-line{font:13.5px var(--plate-font);margin-bottom:2px}.paste-warn .pw-msg{font-size:11px}
@@ -4883,34 +4883,6 @@ document.addEventListener("keydown", e => {
         setPlateColor(fd.warna || "#ffffff", fd.warnaName || nameFor(fd.warna), false, warnaShadowEl.value);
       }
     }
-    try {
-      const _rawPending = localStorage.getItem("platPendingBulkImport");
-      if (_rawPending) {
-        localStorage.removeItem("platPendingBulkImport");
-        const _pending = JSON.parse(_rawPending);
-        if (_pending && Array.isArray(_pending.rows) && _pending.rows.length) {
-          const _added = [];
-          _pending.rows.forEach(function(r) {
-            const _plat = String((r && r.plat) || "").trim().toUpperCase();
-            if (!_plat) return;
-            _added.push({
-              nomor: _plat,
-              tipe: String((r && r.tipe) || "").trim(),
-              masa: String((r && r.masa) || "").trim(),
-              warna: String((r && r.warna) || "").trim()
-            });
-          });
-          if (_added.length) {
-            bulkItems = bulkItems.concat(_added);
-            await lsSet(BULK_STORAGE_KEY, bulkItems);
-            try { localStorage.setItem("platTab", "bulk"); } catch (e) {}
-            try { if (typeof renderBulk === "function") renderBulk(); } catch (e) {}
-            const _hasTpl = !!(templateData || bulkCarTplId || activeCarTplId);
-            showToast(_added.length + " nopol masuk ke Bulk" + (_hasTpl ? " ✓" : " — pilih/kunci template mobil dulu"));
-          }
-        }
-      }
-    } catch (e) {}
     restoreActiveTipeFromBulk();
     if (!activeTipeMobil && templateData) { const _tb = VIEWS.map(function(v){ return templateData[v] && templateData[v].brand; }).find(function(b){ return b && String(b).toLowerCase() !== "tidak diketahui"; }); if (_tb) setActiveTipe(_tb); }
   }
