@@ -32,15 +32,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3{font-family:var(--font-display);letter-spacing:-.015em}
 .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 /* HEADER (garis putus-putus kuning dipertahankan) */
-.topbar{position:sticky;top:0;z-index:30;background-color:var(--bg);background-image:linear-gradient(to right,var(--ac) 62%,transparent 38%);background-size:44px 2px;background-repeat:repeat-x;background-position:bottom;padding-top:env(safe-area-inset-top)}
+.topbar{position:sticky;top:0;z-index:30;background-color:var(--bg);background-image:linear-gradient(to right,#FFD500 62%,transparent 38%);background-size:44px 2px;background-repeat:repeat-x;background-position:bottom;padding-top:env(safe-area-inset-top)}
 .topbar-inner{max-width:900px;margin:0 auto;padding:12px 16px 10px;display:flex;align-items:center;gap:10px}
 .logo-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-.logo-badge{width:34px;height:34px;border-radius:9px;background:var(--ac);color:var(--ac-ink);display:grid;place-items:center;flex-shrink:0}
+.logo-badge{width:38px;height:26px;border-radius:7px;background:var(--yel);color:#11151d;display:grid;place-items:center;flex-shrink:0;box-shadow:inset 0 0 0 2px #11151d}
 .logo-badge .i{width:16px;height:16px;stroke-width:2}
 .logo-text h1{font-size:17px;font-weight:700;line-height:1.1;white-space:nowrap}
 .logo-text span{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-top:2px;white-space:nowrap}
 .status-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:99px;background:var(--surface);border:1px solid var(--border);font-size:11px;font-weight:700;color:var(--text-2);white-space:nowrap}
-.status-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--ac)}
+.status-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--yel)}
 .status-pill.ok{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
 .status-pill.ok .dot{background:var(--ok)}
 .workspace{max-width:900px;margin:0 auto;padding:14px 14px 0}
@@ -54,8 +54,7 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.015em}
 .box-head h2{font-size:16px;font-weight:700;line-height:1.2}
 .box-head p{font-size:12.5px;color:var(--text-2);margin-top:2px}
 .sub-title{font-size:14px;font-weight:700}
-.icon-tile{width:40px;height:40px;border-radius:12px;background:var(--ac);color:var(--ac-ink);display:grid;place-items:center;flex-shrink:0}
-.icon-tile .i,.preset-plat-ico .i,.dropzone-icon .i,.vault-cover-wrap .i{stroke-width:2;opacity:1}
+.icon-tile{width:40px;height:40px;border-radius:12px;background:rgba(var(--ac-rgb),.1);color:var(--ac);display:grid;place-items:center;flex-shrink:0}
 .lock-banner{display:flex;gap:12px;align-items:flex-start}
 .lock-banner .icon-tile{background:var(--ok-bg);color:var(--ok)}
 .lock-banner p{font-size:12.5px;color:var(--text-2);margin-top:2px}
@@ -217,13 +216,13 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .q-main{flex:1;min-width:0}
 .q-title{display:flex;align-items:center;gap:4px;font:700 16px var(--font-display)}
 .q-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.q-sub{font-size:12px;color:var(--text-2);margin-top:2px}
+.q-sub,.bulk-tipe-line,.car-tpl-hint{font-size:12px;color:var(--text-2);margin-top:2px}
 .q-side{display:flex;flex-direction:column;gap:4px;align-items:flex-end;margin-left:auto;flex-shrink:0}
 .q-side .q-actions{margin-left:0}
 .vault-card{flex-wrap:wrap;padding:12px}
 .vault-card .q-actions{width:100%;justify-content:flex-end;margin-left:0;margin-top:4px}
 .vault-card .q-actions [data-act=export_batch]{margin-right:auto;width:auto;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;background:var(--ac);color:var(--ac-ink);border-color:transparent}
-
+.vault-badge{width:40px;height:40px;border-radius:12px;background:rgba(var(--ac-rgb),.1);color:var(--ac);display:grid;place-items:center;flex-shrink:0}
 .row-num-wrap{width:30px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font:700 13px var(--font-display);color:var(--text-3)}
 .row-num-input{width:34px;text-align:center;background:var(--surface);border:1.5px solid var(--ac);border-radius:9px;padding:3px 0;color:var(--text);font-weight:800}
 @media(max-width:389px){.q-item{flex-wrap:wrap}.q-actions{width:100%;justify-content:flex-end}}
@@ -309,7 +308,7 @@ body.modal-open{overflow:hidden}
 .bk-grp{display:flex;gap:8px;flex-wrap:wrap}.bk-grp .btn{flex:1}
 .bk-body{display:flex;flex-direction:column}
 .bk-side{order:-1}
-.dock-preview{display:none}
+.dock-preview,.dock-hint{display:none}
 .q-item.sel{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.16)}
 
 
@@ -335,7 +334,7 @@ body.modal-open{overflow:hidden}
 
 /* ===== tambahan v3 ===== */
 .d-only{display:none}
-.vault-cover-wrap{width:44px;height:44px;border-radius:12px;overflow:hidden;background:var(--ac);color:var(--ac-ink);display:grid;place-items:center;flex-shrink:0}
+.vault-cover-wrap{width:44px;height:44px;border-radius:12px;overflow:hidden;background:rgba(var(--ac-rgb),.1);color:var(--ac);display:grid;place-items:center;flex-shrink:0}
 .vault-cover{width:100%;height:100%;object-fit:cover;display:block}
 .vd-actions,.vd-side,.vd-meta{display:none}
 .vd-body,.vd-main{display:block}
@@ -550,9 +549,9 @@ body.kb-open .dock-nav{display:flex!important}
 body{font:500 13.5px/1.4 var(--font-sans);padding-bottom:calc(var(--nav-h) + 22px + env(safe-area-inset-bottom))}
 .i{stroke-width:1.9}
 /* HEADER: sticky, solid, tinggi tetap -> tidak tumpang tindih; garis putus-putus dipertahankan */
-.topbar{position:sticky;top:0;z-index:50;background-color:var(--surface);background-image:linear-gradient(to right,var(--ac) 62%,transparent 38%);background-size:40px 2px;background-repeat:repeat-x;background-position:left bottom;padding-top:env(safe-area-inset-top)}
+.topbar{position:sticky;top:0;z-index:50;background-color:var(--surface);background-image:linear-gradient(to right,#FFD500 62%,transparent 38%);background-size:40px 2px;background-repeat:repeat-x;background-position:left bottom;padding-top:env(safe-area-inset-top)}
 .topbar-inner{max-width:none;height:var(--top-h);padding:0 12px;gap:8px}
-.logo-badge{width:34px;height:34px;border-radius:9px}
+.logo-badge{width:32px;height:22px;border-radius:5px}
 .logo-text h1{font-size:15px}
 .logo-text span{font-size:9.5px;letter-spacing:.1em;margin-top:1px}
 .status-pill{padding:5px 10px;font-size:11px;background:var(--surface-2)}
@@ -563,9 +562,9 @@ body{font:500 13.5px/1.4 var(--font-sans);padding-bottom:calc(var(--nav-h) + 22p
 .box-head,.pz-h{gap:10px;margin-bottom:11px}
 .box-head h2,.pz-h h2{font-size:15px}
 .box-head p,.pz-h p{font-size:12px}
-.icon-tile{width:34px;height:34px;border-radius:9px;background:var(--ac);color:var(--ac-ink)}
+.icon-tile,.vault-badge{width:34px;height:34px;border-radius:9px;background:#12151c;color:#FFD500}
 .lock-banner .icon-tile{background:var(--ok);color:#fff}
-.vault-cover-wrap{border-radius:9px;background:var(--ac);color:var(--ac-ink)}
+.vault-cover-wrap{border-radius:9px;background:#12151c;color:#FFD500}
 /* TOMBOL */
 .btn{min-height:42px;padding:0 14px;border-radius:var(--r-md);font-size:13px;letter-spacing:-.005em}
 .btn-muted{background:var(--surface-2);border-color:var(--border)}
@@ -588,7 +587,7 @@ body{font:500 13.5px/1.4 var(--font-sans);padding-bottom:calc(var(--nav-h) + 22p
 /* TAB SUDUT: garis bawah marka (bukan segmented) */
 .tabs-seg:not(.seg3){background:transparent;padding:0;gap:0;border-radius:0;border-bottom:1px solid var(--border)}
 .tabs-seg:not(.seg3) button{border-radius:0;min-height:40px;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:12.5px}
-.tabs-seg:not(.seg3) button.on{background:transparent;box-shadow:none;color:var(--text);border-bottom-color:var(--ac)}
+.tabs-seg:not(.seg3) button.on{background:transparent;box-shadow:none;color:var(--text);border-bottom-color:#FFD500}
 .tabs-seg.seg3{border-radius:var(--r-md);background:var(--surface-3)}
 .tabs-seg.seg3 button{min-height:34px;border-radius:8px}
 .toggle-tile{padding:9px 12px;border-radius:var(--r-md);font-size:13px}
@@ -597,7 +596,7 @@ body{font:500 13.5px/1.4 var(--font-sans);padding-bottom:calc(var(--nav-h) + 22p
 /* STAGE */
 .stage{margin-top:10px;border-radius:var(--r-lg);padding:6px;min-height:200px}
 .dropzone{border-color:rgba(255,213,0,.55);min-height:180px}
-.dropzone-icon{background:var(--ac);color:var(--ac-ink);border-radius:14px}
+.dropzone-icon{background:#FFD500;color:#11151d;border-radius:14px}
 .stage-toolbar{margin-top:8px}
 .nudge-bar{border-radius:var(--r-md);padding:5px 8px}
 .nudge-btns button{width:32px;height:32px;border-radius:8px}
@@ -611,7 +610,7 @@ body{font:500 13.5px/1.4 var(--font-sans);padding-bottom:calc(var(--nav-h) + 22p
 .preset-preview-label{color:var(--text-2);margin-top:2px}
 .accordion-box{background:var(--surface-2);border-radius:var(--r-md);padding:10px}
 .preset-plat-card{border-radius:var(--r-md);padding:10px;background:var(--surface-2);border-color:transparent}
-.preset-plat-ico{background:var(--ac);color:var(--ac-ink);border-radius:9px;width:34px;height:34px}
+.preset-plat-ico{background:#12151c;color:#FFD500;border-radius:9px;width:34px;height:34px}
 .edit-strip{border-radius:var(--r-md);background:rgba(255,213,0,.2)}
 .metric-card{border-radius:var(--r-md);background:var(--surface-2)}
 .metric-card b{font-size:24px}
@@ -630,7 +629,7 @@ body{font:500 13.5px/1.4 var(--font-sans);padding-bottom:calc(var(--nav-h) + 22p
 .dock-btn{border-radius:13px;font-size:10px;gap:2px;color:var(--text-3)}
 .dock-btn .nv-ic{width:40px;height:24px;border-radius:9px}
 .dock-btn.on{color:var(--text)}
-.dock-btn.on .nv-ic{background:var(--ac);color:var(--ac-ink)}
+.dock-btn.on .nv-ic{background:#FFD500;color:#11151d}
 .toast{bottom:calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));border-radius:var(--r-md)}
 .save-flash{top:calc(env(safe-area-inset-top) + var(--top-h) + 8px)}
 /* STICKY PRESET: di bawah header, solid, ringkas (tidak menimpa kartu saat belum scroll) */
@@ -669,7 +668,7 @@ body{padding:0}
 .dock-btn .nv-ic{width:auto;height:auto;background:none!important}
 .dock-btn .i{width:17px;height:17px}
 .dock-btn.on,.dock-btn.on:hover{background:var(--text);color:var(--bg)}
-.dock-btn.on .nv-ic{color:var(--ac)}
+.dock-btn.on .nv-ic{color:#FFD500}
 .dock-btn .counter-pill{top:-7px;right:-12px}
 .toast{bottom:20px}.save-flash{top:calc(var(--top-h) + 10px)}
 /* kolom disesuaikan untuk 1366: rail 200 | kanvas | inspektur 320 */
@@ -700,7 +699,7 @@ body{padding:0}
 #manualTools{grid-template-columns:200px minmax(0,1fr) 320px}
 .car-rail{padding:12px}
 .rail-card{border-radius:var(--r-md)}
-.rail-card.on{border-color:var(--text);box-shadow:0 0 0 2px var(--ac)}
+.rail-card.on{border-color:var(--text);box-shadow:0 0 0 2px #FFD500}
 }
 @media(max-width:979px){
 .logo-text span{display:none}
@@ -719,7 +718,7 @@ body{padding:0}
 .plate-mini-col{flex:0 0 auto}
 @media(min-width:980px){#bulkList{column-width:385px}#historyPreviewGrid{column-width:385px}}
 
-/* === SPLIT v2: dock sekarang <a>, bukan <button type="button"> === */
+/* === SPLIT v2: dock sekarang <a>, bukan <button> === */
 a.dock-btn{text-decoration:none}
 a.dock-btn:visited{color:inherit}
 
@@ -1148,7 +1147,7 @@ body.lock{overflow:hidden}
 #panel-csv .dock-nav a.dock-btn{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--mu);font-size:10px;font-weight:700}
 #panel-csv .dock-nav .nv-ic{width:46px;height:28px;border-radius:99px;display:grid;place-items:center}
 #panel-csv .dock-nav .dock-btn.on{color:var(--tx)}
-#panel-csv .dock-nav .dock-btn.on .nv-ic{background:var(--ac);color:var(--ac-ink)}
+#panel-csv .dock-nav .dock-btn.on .nv-ic{background:var(--ac);color:#111}
 #panel-csv .dock-nav .dock-btn .i{width:20px;height:20px}
 
 /* Dock mobile diangkat 10px dari garis navigasi (58px nav + 10px jarak) + jadi floating */
@@ -1216,14 +1215,14 @@ body.lock{overflow:hidden}
 <symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4-4m-4 4-4-4M4 20h16"/></symbol>
 <symbol id="cp" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
 <symbol id="se" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
-
-
+<symbol id="su" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol>
+<symbol id="mo" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol>
 <symbol id="li" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
 <symbol id="gr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
 <symbol id="fi" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
-
+<symbol id="ca" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h10M7 14h6"/></symbol>
 <symbol id="rf" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></symbol>
-
+<symbol id="bk" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
 <symbol id="fl" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 <symbol id="cl" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M8 2v4M16 2v4M3 10h18"/></symbol>
@@ -1268,7 +1267,9 @@ body.lock{overflow:hidden}
         <section class="box">
           <div class="box-head">
             
-            <span class="icon-tile"><svg class="i"><use href="#n-canvas"/></svg></span><div class="grow"><h2>Kanvas Sudut Kendaraan</h2>
+            <span class="icon-tile"><svg class="i"><use href="#i-image"/></svg></span>
+            <div class="grow">
+              <h2>Kanvas Sudut Kendaraan</h2>
               <p>Pilih sisi mobil lalu import foto (maks. 4 foto sekaligus).</p>
             </div>
           </div>
@@ -1357,7 +1358,9 @@ body.lock{overflow:hidden}
       <section class="box" id="templateCard">
         <div class="box-head">
           
-          <span class="icon-tile"><svg class="i"><use href="#n-plate"/></svg></span><div class="grow"><h2>Desain & Data Plat</h2>
+          <span class="icon-tile"><svg class="i"><use href="#i-pencil"/></svg></span>
+          <div class="grow">
+            <h2>Desain & Data Plat</h2>
             <p>Atur nomor, masa berlaku, dan warna standar TNKB.</p>
           </div>
           <button type="button" id="btnRandomPlate" class="icon-act" title="Acak Nomor Plat" aria-label="Acak Nomor Plat"><svg class="i"><use href="#i-shuffle"/></svg></button>
@@ -1418,18 +1421,18 @@ body.lock{overflow:hidden}
           <svg class="i preset-plat-chev"><use href="#i-right"/></svg>
         </button>
         <div id="setupActions">
-          <button type="button" class="btn btn-accent btn-full" id="lockTemplateBtn"><svg class="i"><use href="#i-lock"/></svg>Kunci Nopol Plat Nomor & Foto</button>
+          <button class="btn btn-accent btn-full" id="lockTemplateBtn"><svg class="i"><use href="#i-lock"/></svg>Kunci Nopol Plat Nomor & Foto</button>
         </div>
         <div id="bulkActions" class="btn-pair" hidden>
-          <button type="button" class="btn btn-muted" id="btnPreviewBulk"><svg class="i"><use href="#i-eye"/></svg>Preview</button>
-          <button type="button" class="btn btn-accent" id="addBtn"><svg class="i"><use href="#i-plus"/></svg><span id="addBtnLabel">Tambah ke Bulk</span></button>
+          <button class="btn btn-muted" id="btnPreviewBulk"><svg class="i"><use href="#i-eye"/></svg>Preview</button>
+          <button class="btn btn-accent" id="addBtn"><svg class="i"><use href="#i-plus"/></svg><span id="addBtnLabel">Tambah ke Bulk</span></button>
         </div>
       </section>
     </section>
     <section class="panel" id="panel-preset" data-panel="preset">
 <div class="pz-left">
 <section class="box preset-top-lock">
-  <div class="box-head"><span class="icon-tile"><svg class="i"><use href="#n-tune"/></svg></span><div class="grow"><h2>Preset Kalibrasi Tipografi</h2><p>Tiap warna plat punya setting sendiri, langsung terpakai.</p></div></div>
+  <div class="box-head"><span class="icon-tile"><svg class="i"><use href="#i-plate"/></svg></span><div class="grow"><h2>Preset Kalibrasi Tipografi</h2><p>Tiap warna plat punya setting sendiri, langsung terpakai.</p></div></div>
   <div class="fld">
           <div class="tnkb-bar" id="presetColorRow" aria-label="Pilih warna plat untuk dikalibrasi">
             <button type="button" class="tnkb-pill" data-preset-color="Putih" aria-label="Putih"><i style="background:#fff;color:#111"></i></button>
@@ -1537,7 +1540,8 @@ body.lock{overflow:hidden}
       <section class="box" id="bulkListCard" hidden>
   <div class="bk-top">
     <div class="bk-title">
-      <span class="icon-tile"><svg class="i"><use href="#n-stack"/></svg></span><div class="grow"><h2>Antrean Produksi Bulk</h2><p id="bulkCount" style="font-size:12.5px;color:var(--text-2);margin-top:2px">0 nopol</p></div>
+      <span class="icon-tile"><svg class="i"><use href="#i-layers"/></svg></span>
+      <div class="grow"><h2>Antrean Produksi Bulk</h2><p id="bulkCount" style="font-size:12.5px;color:var(--text-2);margin-top:2px">0 nopol</p></div>
     </div>
     <div class="bk-actions">
       <div class="bk-grp bk-tools">
@@ -1548,8 +1552,8 @@ body.lock{overflow:hidden}
       </div>
       <div class="bk-grp bk-export">
         <button type="button" class="btn btn-muted d-only" id="btnBulkInfo" title="Info warna & tipe" aria-label="Info warna & tipe" style="min-width:44px;padding:0 12px"><svg class="i"><use href="#i-info"/></svg></button>
-        <button type="button" class="btn btn-muted" id="btnExportCsv"><svg class="i"><use href="#i-csv"/></svg>Export CSV</button>
-        <button type="button" class="btn btn-accent" id="btnExportZip"><svg class="i"><use href="#i-package"/></svg><span>Export ZIP</span></button>
+        <button class="btn btn-muted" id="btnExportCsv"><svg class="i"><use href="#i-csv"/></svg>Export CSV</button>
+        <button class="btn btn-accent" id="btnExportZip"><svg class="i"><use href="#i-package"/></svg><span>Export ZIP</span></button>
       </div>
     </div>
     <div class="bk-bar">
@@ -1577,10 +1581,10 @@ body.lock{overflow:hidden}
     <div class="bk-main">
       <div class="queue-list gap-t" id="bulkList"></div>
       <div class="btn-pair gap-t m-only">
-        <button type="button" class="btn btn-muted btn-xs" id="clearBulkBtn"><svg class="i"><use href="#i-trash"/></svg>Kosongkan</button>
-        <button type="button" class="btn btn-muted btn-xs" id="dedupeBulkBtn"><svg class="i"><use href="#i-copy"/></svg>Hapus Duplikat</button>
+        <button class="btn btn-muted btn-xs" id="clearBulkBtn"><svg class="i"><use href="#i-trash"/></svg>Kosongkan</button>
+        <button class="btn btn-muted btn-xs" id="dedupeBulkBtn"><svg class="i"><use href="#i-copy"/></svg>Hapus Duplikat</button>
       </div>
-      <button type="button" id="unlockTemplateBtn" class="btn btn-danger btn-full gap-ts m-only" hidden><svg class="i"><use href="#i-unlock"/></svg>Kosongkan Bulk &amp; Hapus Mobil Ini</button>
+      <button id="unlockTemplateBtn" class="btn btn-danger btn-full gap-ts m-only" hidden><svg class="i"><use href="#i-unlock"/></svg>Kosongkan Bulk &amp; Hapus Mobil Ini</button>
     </div>
     <aside class="bk-side">
       <div class="dock-preview" id="dockPreview">
@@ -1612,9 +1616,10 @@ body.lock{overflow:hidden}
 <div class="hero-wrap" id="dropWrap">
   <section class="hero" id="dropZone">
     <input type="file" id="file" hidden accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
-    <div class="hero-ico"><svg class="i"><use href="#i-csv"/></svg></div><h2>Impor Data Kendaraan</h2>
+    <div class="hero-ico"><svg class="i"><use href="#up"/></svg></div>
+    <h2>Impor Data Kendaraan</h2>
     <p>Tarik &amp; lepas file spreadsheet ke area ini, atau pilih file dari perangkat Anda.</p>
-    <button type="button" class="btn volt" id="pickBtn"><svg class="i"><use href="#fi"/></svg>Pilih File Spreadsheet</button>
+    <button class="btn volt" id="pickBtn"><svg class="i"><use href="#fi"/></svg>Pilih File Spreadsheet</button>
     <div class="fmts"><span>.XLS</span><span>.XLSX</span><span>.CSV</span></div>
     <div class="steps">
       <div><b>1</b><br>Impor File</div>
@@ -1636,7 +1641,7 @@ body.lock{overflow:hidden}
         <b id="fName">-</b>
         <span id="fMeta">0 sheet • 0 KB</span>
       </div>
-      <button type="button" class="btn sec sm" id="colsBtn"><svg class="i"><use href="#cg"/></svg>Kolom</button>
+      <button class="btn sec sm" id="colsBtn"><svg class="i"><use href="#cg"/></svg>Kolom</button>
     </section>
 
     <!-- Ringkasan Status -->
@@ -1646,13 +1651,13 @@ body.lock{overflow:hidden}
           <small>Total Kendaraan</small>
           <b id="sumTotal">0</b>
         </div>
-        <button type="button" class="btn sec sm" id="btnShowStats"><svg class="i"><use href="#st"/></svg>Statistik</button>
+        <button class="btn sec sm" id="btnShowStats"><svg class="i"><use href="#st"/></svg>Statistik</button>
       </div>
       <div class="tiles" id="tiles">
-        <button type="button" class="tile a" data-st="a"><b>0</b><span>Aktif</span></button>
-        <button type="button" class="tile s" data-st="s"><b>0</b><span>Segera</span></button>
-        <button type="button" class="tile e" data-st="e"><b>0</b><span>Kadaluarsa</span></button>
-        <button type="button" class="tile dup" data-st="dup"><b>0</b><span>Duplikat</span></button>
+        <button class="tile a" data-st="a"><b>0</b><span>Aktif</span></button>
+        <button class="tile s" data-st="s"><b>0</b><span>Segera</span></button>
+        <button class="tile e" data-st="e"><b>0</b><span>Kadaluarsa</span></button>
+        <button class="tile dup" data-st="dup"><b>0</b><span>Duplikat</span></button>
       </div>
     </section>
 
@@ -1669,11 +1674,11 @@ body.lock{overflow:hidden}
     <section class="card desk-export">
       <div class="card-hd">
         <h3>Ekspor Data</h3>
-        <button type="button" class="btn ghost sm" id="deskExOptBtn"><svg class="i"><use href="#sl"/></svg>Opsi</button>
+        <button class="btn ghost sm" id="deskExOptBtn"><svg class="i"><use href="#sl"/></svg>Opsi</button>
       </div>
       <div class="desk-export-grid">
-        <button type="button" class="btn sec" id="deskCsvBtn"><svg class="i"><use href="#dl"/></svg>Unduh CSV</button>
-        <button type="button" class="btn volt" id="deskXlsxBtn"><svg class="i"><use href="#dl"/></svg>Unduh XLSX</button>
+        <button class="btn sec" id="deskCsvBtn"><svg class="i"><use href="#dl"/></svg>Unduh CSV</button>
+        <button class="btn volt" id="deskXlsxBtn"><svg class="i"><use href="#dl"/></svg>Unduh XLSX</button>
       </div>
       <div class="desk-export-grid">
         
@@ -1692,7 +1697,7 @@ body.lock{overflow:hidden}
           <input type="search" id="search" style="padding-right:34px" placeholder="Cari nomor plat, tipe mobil, tipe aset, warna...">
           <button type="button" class="s-clear" id="searchClear" hidden aria-label="Hapus pencarian"><svg class="i"><use href="#x"/></svg></button>
         </div>
-        <button type="button" class="fbtn" id="filterBtn" aria-label="Filter dan Urutan">
+        <button class="fbtn" id="filterBtn" aria-label="Filter dan Urutan">
           <svg class="i"><use href="#fl"/></svg>
           <span>Filter</span>
           <em id="fBadge" hidden>0</em>
@@ -1704,8 +1709,8 @@ body.lock{overflow:hidden}
       <div class="tb-sub">
         <div class="count" id="count">0 data ditampilkan</div>
         <div class="seg">
-          <button type="button" id="vTable" class="on" title="Tampilan Tabel" aria-label="Tampilan tabel"><svg class="i"><use href="#li"/></svg><span>Tabel</span></button>
-          <button type="button" id="vCards" title="Tampilan Kartu" aria-label="Tampilan kartu"><svg class="i"><use href="#gr"/></svg><span>Kartu</span></button>
+          <button id="vTable" class="on" title="Tampilan Tabel" aria-label="Tampilan tabel"><svg class="i"><use href="#li"/></svg><span>Tabel</span></button>
+          <button id="vCards" title="Tampilan Kartu" aria-label="Tampilan kartu"><svg class="i"><use href="#gr"/></svg><span>Kartu</span></button>
         </div>
       </div>
     </div>
@@ -1732,7 +1737,7 @@ body.lock{overflow:hidden}
     <!-- Preview Kartu (Default di Mobile) -->
     <div class="list" id="csvList" hidden></div>
 
-    <button type="button" class="btn sec full" id="more" hidden>Tampilkan lebih banyak</button>
+    <button class="btn sec full" id="more" hidden>Tampilkan lebih banyak</button>
     <div class="tip-bar">Klik nomor plat untuk menyalin ke clipboard</div>
   </section>
 
@@ -1741,8 +1746,8 @@ body.lock{overflow:hidden}
 <!-- MOBILE FLOATING DOCK -->
 <div class="dock" id="dock" hidden>
   <div class="dock-in">
-    <button type="button" class="btn sec" id="exBtn" aria-label="Setting"><svg class="i"><use href="#sl"/></svg>Setting</button>
-    <button type="button" class="btn volt" id="dockExportBtn" aria-label="Export"><svg class="i"><use href="#dl"/></svg>Export</button>
+    <button class="btn sec" id="exBtn" aria-label="Setting"><svg class="i"><use href="#sl"/></svg>Setting</button>
+    <button class="btn volt" id="dockExportBtn" aria-label="Export"><svg class="i"><use href="#dl"/></svg>Export</button>
   </div>
 </div>
 
@@ -1755,7 +1760,7 @@ body.lock{overflow:hidden}
     <div class="gr" aria-hidden="true"></div>
     <div class="ph">
       <h2>Pengaturan Kolom</h2>
-      <button type="button" class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
+      <button class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
     </div>
     <div class="pb">
       <div class="g2">
@@ -1785,7 +1790,7 @@ body.lock{overflow:hidden}
           <option value="Month YY">Bulan YY (contoh: Juli 27)</option>
         </select>
       </div>
-      <button type="button" class="btn volt full mt" data-close>Simpan &amp; Terapkan</button>
+      <button class="btn volt full mt" data-close>Simpan &amp; Terapkan</button>
     </div>
   </div>
 </div>
@@ -1799,7 +1804,7 @@ body.lock{overflow:hidden}
       <h2>Filter &amp; Urutan</h2>
       <div class="ph-act">
         <button class="btn ghost sm" id="filterResetAll" type="button" style="color:var(--er);border-color:var(--er-bg)">Reset Semua</button>
-        <button type="button" class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
+        <button class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
       </div>
     </div>
     <div class="pb">
@@ -1871,7 +1876,7 @@ body.lock{overflow:hidden}
         <div class="chk-list" id="fcAset"></div>
       </div>
 
-      <button type="button" class="btn volt full mt" data-close id="btnApplyFilter">Terapkan Filter</button>
+      <button class="btn volt full mt" data-close id="btnApplyFilter">Terapkan Filter</button>
     </div>
     <div class="full-pop" id="fullNamePop" hidden><small id="fullPopLbl">Nama Lengkap</small><span id="fullPopTxt"></span></div>
   </div>
@@ -1884,7 +1889,7 @@ body.lock{overflow:hidden}
     <div class="gr"></div>
     <div class="ph">
       <h2>Setting</h2>
-      <button type="button" class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
+      <button class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
     </div>
     <div class="pb">
       <label class="sw"><span>Sertakan judul kolom</span><input type="checkbox" id="oHead"></label>
@@ -1899,8 +1904,8 @@ body.lock{overflow:hidden}
         </select>
       </div>
       <div class="g2 mt">
-        <button type="button" class="btn sec sm" id="platBtn"><svg class="i"><use href="#cp"/></svg>Salin Plat Saja</button>
-        <button type="button" class="btn sec sm" id="bulkBtn"><svg class="i"><use href="#cp"/></svg>Salin Bulk Studio</button>
+        <button class="btn sec sm" id="platBtn"><svg class="i"><use href="#cp"/></svg>Salin Plat Saja</button>
+        <button class="btn sec sm" id="bulkBtn"><svg class="i"><use href="#cp"/></svg>Salin Bulk Studio</button>
       </div>
       <p style="font-size:11.5px;color:var(--mu);margin:10px 0 0;line-height:1.45">
         Format paste ke Bulk Studio: <b>Nopol, Bulan Tahun, Warna</b> (3 kolom). Aktifkan <i>"Sertakan tipe mobil"</i> untuk menyalin 4 kolom (Nopol, Tipe Mobil, Bulan Tahun, Warna).
@@ -1916,13 +1921,13 @@ body.lock{overflow:hidden}
     <div class="gr"></div>
     <div class="ph">
       <h2>Export</h2>
-      <button type="button" class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
+      <button class="ib" style="background:var(--sf2);color:var(--tx)" data-close aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
     </div>
     <div class="pb">
       <div class="export-menu">
-        <button type="button" class="btn volt full" id="copyBtn" data-close><svg class="i"><use href="#up"/></svg>Isi langsung bulk</button>
-        <button type="button" class="btn full" id="exportBtn" data-close><svg class="i"><use href="#dl"/></svg>Export CSV</button>
-        <button type="button" class="btn volt full" id="xlsxBtn" data-close><svg class="i"><use href="#dl"/></svg>Export XLSX</button>
+        <button class="btn volt full" id="copyBtn" data-close><svg class="i"><use href="#up"/></svg>Isi langsung bulk</button>
+        <button class="btn full" id="exportBtn" data-close><svg class="i"><use href="#dl"/></svg>Export CSV</button>
+        <button class="btn volt full" id="xlsxBtn" data-close><svg class="i"><use href="#dl"/></svg>Export XLSX</button>
       </div>
       <p style="font-size:11.5px;color:var(--mu);margin:12px 0 0;line-height:1.45">
         Opsi di <b>Setting</b> tetap berlaku: judul kolom, tipe mobil, filter aktif, buang duplikat, dan pemisah kolom CSV.
@@ -1938,7 +1943,7 @@ body.lock{overflow:hidden}
     <div class="gr"></div>
     <div class="ph">
       <h2>Statistik Kendaraan</h2>
-      <button type="button" class="ib" style="background:var(--sf2);color:var(--tx)" data-close id="closeStatsBtn" aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
+      <button class="ib" style="background:var(--sf2);color:var(--tx)" data-close id="closeStatsBtn" aria-label="Tutup"><svg class="i"><use href="#x"/></svg></button>
     </div>
     <div class="pb"><div class="stats" id="stats"></div></div>
   </div>
@@ -1948,7 +1953,8 @@ body.lock{overflow:hidden}
       <section class="box" id="savedListCard">
         <div class="vt-top">
           <div class="box-head vt-title">
-            <span class="icon-tile"><svg class="i"><use href="#n-vault"/></svg></span><div class="grow"><h2>Vault Proyek</h2><p>Arsip antrean &amp; template tersimpan.</p></div>
+            <span class="icon-tile"><svg class="i"><use href="#i-vault"/></svg></span>
+            <div class="grow"><h2>Vault Proyek</h2><p>Arsip antrean &amp; template tersimpan.</p></div>
           </div>
           <div class="metrics-grid vt-stats">
             <div class="metric-card"><b id="vaultStatNopol">0</b><span>Total Nopol</span></div>
@@ -1957,8 +1963,8 @@ body.lock{overflow:hidden}
         </div>
         <div class="queue-list" id="list"></div>
         <div class="vt-actions">
-          <button type="button" class="btn btn-accent btn-full" id="btnExportAllVault" hidden><svg class="i"><use href="#i-package"/></svg><span>Export Semua Vault (ZIP)</span></button>
-          <button type="button" class="btn btn-danger" id="clearBtn">Hapus Semua</button>
+          <button class="btn btn-accent btn-full" id="btnExportAllVault" hidden><svg class="i"><use href="#i-package"/></svg><span>Export Semua Vault (ZIP)</span></button>
+          <button class="btn btn-danger" id="clearBtn">Hapus Semua</button>
         </div>
       </section>
     </section>
@@ -1966,7 +1972,9 @@ body.lock{overflow:hidden}
       <div class="set-col">
 <section class="box">
         <div class="box-head">
-          <span class="icon-tile"><svg class="i"><use href="#n-gear"/></svg></span><div class="grow"><h2>Personalisasi Tampilan</h2>
+          <span class="icon-tile"><svg class="i"><use href="#i-sliders"/></svg></span>
+          <div class="grow">
+            <h2>Personalisasi Tampilan</h2>
             <p>Sesuaikan tema dan warna aksen antarmuka.</p>
           </div>
         </div>
@@ -1981,13 +1989,13 @@ body.lock{overflow:hidden}
         <div class="fld" style="margin-bottom:0">
           <span class="fld-lbl">Warna Aksen</span>
           <div style="display:flex; gap:12px; flex-wrap:wrap;" id="accentColors">
-            <button type="button" class="sw" data-accent="amber" style="--c:#f5a300" aria-label="Amber"></button>
-            <button type="button" class="sw" data-accent="emerald" style="--c:#10b981" aria-label="Emerald"></button>
-            <button type="button" class="sw on" data-accent="blue" style="--c:#2f5bea" aria-label="Kobalt"></button>
-            <button type="button" class="sw" data-accent="orange" style="--c:#e8590c" aria-label="Oranye"></button>
-            <button type="button" class="sw" data-accent="pink" style="--c:#d6336c" aria-label="Merah Muda"></button>
-            <button type="button" class="sw" data-accent="purple" style="--c:#7048e8" aria-label="Ungu"></button>
-            <button type="button" class="sw" data-accent="cyan" style="--c:#0e8fb0" aria-label="Biru Laut"></button>
+            <button type="button" class="sw" data-c="amber" style="--c:#f5a300" aria-label="Amber"></button>
+            <button type="button" class="sw" data-c="emerald" style="--c:#10b981" aria-label="Emerald"></button>
+            <button type="button" class="sw on" data-c="blue" style="--c:#2f5bea" aria-label="Kobalt"></button>
+            <button type="button" class="sw" data-c="orange" style="--c:#e8590c" aria-label="Oranye"></button>
+            <button type="button" class="sw" data-c="pink" style="--c:#d6336c" aria-label="Merah Muda"></button>
+            <button type="button" class="sw" data-c="purple" style="--c:#7048e8" aria-label="Ungu"></button>
+            <button type="button" class="sw" data-c="cyan" style="--c:#0e8fb0" aria-label="Biru Laut"></button>
           </div>
         </div>
       </section>
@@ -2064,7 +2072,7 @@ body.lock{overflow:hidden}
   <div class="sheet-panel">
     <div class="sheet-head">
       <h2 id="previewTitle">Preview Hasil</h2>
-      <button type="button" id="closePreviewBtn" class="btn btn-muted btn-xs"><svg class="i"><use href="#i-x"/></svg>Tutup</button>
+      <button id="closePreviewBtn" class="btn btn-muted btn-xs"><svg class="i"><use href="#i-x"/></svg>Tutup</button>
     </div>
     <div id="previewContainer"></div>
   </div>
@@ -2073,7 +2081,7 @@ body.lock{overflow:hidden}
   <div class="sheet-panel small">
     <div class="sheet-head">
       <h2>Tempel Banyak Nopol</h2>
-      <button type="button" id="closePasteBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
+      <button id="closePasteBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <textarea id="pasteArea" class="txt" placeholder="B 3784 ECG <- mengikuti template&#10;R 4 NDY, 05, 92 <- ubah bulan & tahun&#10;S 3 LVI, hitam <- ubah warna plat&#10;S 8233 HQ, 05, 31, kuning <- dari CSV, tipe auto disembunyikan" spellcheck="false" autocapitalize="characters"></textarea>
     <!-- pasteTipeLine dihapus: tipe sudah di pilihan mobil Bulk -->
@@ -2085,14 +2093,14 @@ body.lock{overflow:hidden}
     </div>
     <div class="count-line" id="pasteCount">0 nopol terdeteksi</div>
     <div id="pasteWarnings" class="paste-warnings"></div>
-    <button type="button" class="btn btn-accent btn-full" id="pasteAddBtn"><svg class="i"><use href="#i-plus"/></svg>Tambahkan ke Antrean</button>
+    <button class="btn btn-accent btn-full" id="pasteAddBtn"><svg class="i"><use href="#i-plus"/></svg>Tambahkan ke Antrean</button>
   </div>
 </div>
 <div class="sheet" id="bulkInfoModal" data-sheet>
   <div class="sheet-panel small">
     <div class="sheet-head">
       <h2>Info Antrean</h2>
-      <button type="button" id="closeBulkInfoBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
+      <button id="closeBulkInfoBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <div id="bulkInfoBody" style="font-size:13.5px;line-height:1.5"></div>
   </div>
@@ -2105,7 +2113,7 @@ body.lock{overflow:hidden}
         <button type="button" class="btn btn-muted btn-xs" id="vdLoadBtn"><svg class="i"><use href="#i-redo"/></svg>Muat ke Bulk</button>
         <button type="button" class="btn btn-accent btn-xs" id="vdExportBtn"><svg class="i"><use href="#i-package"/></svg>Export ZIP</button>
       </div>
-      <button type="button" id="closeHistoryPreviewBtn" class="btn btn-muted btn-xs"><svg class="i"><use href="#i-x"/></svg>Tutup</button>
+      <button id="closeHistoryPreviewBtn" class="btn btn-muted btn-xs"><svg class="i"><use href="#i-x"/></svg>Tutup</button>
     </div>
     <div class="vd-body">
       <div class="vd-main"><div id="historyPreviewGrid" class="queue-list"></div></div>
@@ -2125,7 +2133,7 @@ body.lock{overflow:hidden}
   <div class="sheet-panel small">
     <div class="sheet-head">
       <h2>Edit Nopol Vault</h2>
-      <button type="button" id="closeEditVaultBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
+      <button id="closeEditVaultBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <div class="plate-grid-row" style="grid-template-columns: 1fr 52px 52px;">
       <div class="fld">
@@ -2150,8 +2158,8 @@ body.lock{overflow:hidden}
       <input id="editVTipe" class="inp" type="text" maxlength="60" placeholder="Contoh: Toyota Avanza (kosong = tanpa tipe)" autocomplete="off">
     </div>
     <div class="btn-pair gap-t">
-      <button type="button" class="btn btn-muted" id="editVCancelBtn">Batal</button>
-      <button type="button" class="btn btn-accent" id="editVSaveBtn">Simpan Perubahan</button>
+      <button class="btn btn-muted" id="editVCancelBtn">Batal</button>
+      <button class="btn btn-accent" id="editVSaveBtn">Simpan Perubahan</button>
     </div>
   </div>
 </div>
@@ -2163,8 +2171,8 @@ body.lock{overflow:hidden}
       <input type="text" id="renameInput" class="inp" placeholder="Masukkan nama antrean..." maxlength="50" autocomplete="off">
     </div>
     <div class="btn-pair gap-t">
-      <button type="button" class="btn btn-muted" id="renameCancelBtn">Batal</button>
-      <button type="button" class="btn btn-accent" id="renameSaveBtn">Simpan</button>
+      <button class="btn btn-muted" id="renameCancelBtn">Batal</button>
+      <button class="btn btn-accent" id="renameSaveBtn">Simpan</button>
     </div>
   </div>
 </div>
@@ -2172,18 +2180,18 @@ body.lock{overflow:hidden}
   <div class="sheet-panel small">
     <div class="sheet-head">
       <h2>Kirim Masukan</h2>
-      <button type="button" id="closeFeedbackBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
+      <button id="closeFeedbackBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <p class="sheet-text" style="margin-bottom:12px">Laporkan bug atau kirim saran pengembangan aplikasi.</p>
     <div class="fld">
       <textarea id="feedbackArea" class="txt" placeholder="Tuliskan masukan atau kendala yang dialami..." style="min-height:110px"></textarea>
     </div>
-    <button type="button" class="btn btn-accent btn-full" id="sendFeedbackBtn"><svg class="i"><use href="#i-upload"/></svg>Kirim via Email</button>
+    <button class="btn btn-accent btn-full" id="sendFeedbackBtn"><svg class="i"><use href="#i-upload"/></svg>Kirim via Email</button>
   </div>
 </div>
 <div class="sheet" id="exportOptionsModal" data-sheet>
   <div class="sheet-panel small">
-    <div class="sheet-head"><h2>Opsi Export ZIP</h2><button type="button" id="closeExportOptionsBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="sheet-head"><h2>Opsi Export ZIP</h2><button id="closeExportOptionsBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
     <div class="fld">
       <span class="fld-lbl">Kualitas Kompresi JPEG</span>
       <div class="tabs-seg seg3" id="exportQualitySeg">
@@ -2197,7 +2205,7 @@ body.lock{overflow:hidden}
       <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;font-weight:600"><span>Perkiraan Ukuran:</span><span id="expTotalSize">0 MB</span></div>
       <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600"><span>Estimasi Waktu:</span><span id="expTotalTime">0 detik</span></div>
     </div>
-    <button type="button" class="btn btn-accent btn-full gap-t" id="startExportBtn">Mulai Export ZIP</button>
+    <button class="btn btn-accent btn-full gap-t" id="startExportBtn">Mulai Export ZIP</button>
   </div>
 </div>
 <div id="exportOverlay" hidden style="position:fixed;inset:0;z-index:150;background:rgba(6,9,16,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:24px;text-align:center">
@@ -2212,7 +2220,7 @@ body.lock{overflow:hidden}
   <div class="sheet-panel small">
     <div class="sheet-head">
       <h2>Tukar Posisi Sudut</h2>
-      <button type="button" id="closeSwapBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
+      <button id="closeSwapBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <p class="sheet-text" style="margin-bottom:12px">Pilih sudut tujuan untuk menukar gambar dari <b id="swapCurrentViewLabel"></b>.</p>
     <div class="btn-pair" style="flex-direction:column; gap:8px;" id="swapTargetBtns"></div>
@@ -2222,7 +2230,7 @@ body.lock{overflow:hidden}
   <div class="sheet-panel small">
     <div class="sheet-head">
       <h2 id="colorPickerTitle">Pilih Warna</h2>
-      <button type="button" id="closeColorPickerBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
+      <button id="closeColorPickerBtn" class="icon-act" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     <div class="fld">
       <span class="fld-lbl">Pilihan Cepat</span>
@@ -2238,7 +2246,7 @@ body.lock{overflow:hidden}
   <div class="sheet-panel">
     <div class="sheet-head">
       <h2>Pilih Mobil</h2>
-      <button type="button" id="closeCarTplBtn" class="btn btn-muted btn-xs"><svg class="i"><use href="#i-x"/></svg>Tutup</button>
+      <button id="closeCarTplBtn" class="btn btn-muted btn-xs"><svg class="i"><use href="#i-x"/></svg>Tutup</button>
     </div>
     <!-- deskripsi template mobil dihapus -->
     <div class="fld">
@@ -2269,7 +2277,7 @@ body.lock{overflow:hidden}
   <div class="sheet-panel">
     <div class="sheet-head">
       <h2>Draf Import</h2>
-      <button type="button" id="closeCarDraftBtn" class="btn btn-muted btn-xs"><svg class="i"><use href="#i-x"/></svg>Tutup</button>
+      <button id="closeCarDraftBtn" class="btn btn-muted btn-xs"><svg class="i"><use href="#i-x"/></svg>Tutup</button>
     </div>
     <p class="sheet-text" style="margin-bottom:12px">Draf belum jadi Template Mobil. Atur semua mobil sekaligus, atau atur satu-satu.</p>
     <button type="button" class="btn btn-accent btn-full" id="btnLoadAllDrafts">Muat Semua ke Kanvas &amp; Atur Semua</button>
@@ -2283,8 +2291,8 @@ body.lock{overflow:hidden}
     <div class="sheet-head"><h2 id="confirmTitle">Konfirmasi</h2></div>
     <p id="confirmText" class="sheet-text"></p>
     <div class="btn-pair">
-      <button type="button" class="btn btn-muted" id="confirmCancel">Batal</button>
-      <button type="button" class="btn btn-danger" id="confirmOk">Ya, Lanjutkan</button>
+      <button class="btn btn-muted" id="confirmCancel">Batal</button>
+      <button class="btn btn-danger" id="confirmOk">Ya, Lanjutkan</button>
     </div>
   </div>
 </div>
@@ -3531,7 +3539,20 @@ document.addEventListener("keydown", e => {
     
     plEl.style.setProperty("--plate-color", p.warnaTeks);
     
-    plEl.style.setProperty("--plate-img", "url('" + asset.plateUrl + "'), url('./assets/" + asset.plateUrl.replace(/^\.\//, "") + "')");
+    /* FIX nempel: kalau plateUrl sudah dataURL (hasil trim), JANGAN diduplikasi
+       jadi url('dataURL'), url('./assets/dataURL'). Duplikasi bikin nilainya
+       2x lipat + URL kedua invalid, browser gagal parse dan buang nilai baru,
+       jadi plat nempel di warna lama. Plat hitam lolos karena dataURL-nya
+       kecil (ter-kompres), plat putih/kuning/merah gagal karena gede.
+       Untuk file biasa tetap pakai fallback ./assets/ seperti dulu. */
+    const _plateBg = String(asset.plateUrl || "").indexOf("data:") === 0
+      ? "url('" + asset.plateUrl + "')"
+      : "url('" + asset.plateUrl + "'), url('./assets/" + asset.plateUrl.replace(/^\.\//, "") + "')";
+    plEl.style.setProperty("--plate-img", _plateBg);
+    /* Set langsung juga, jangan cuma lewat var(--plate-img). var() di dalam
+       container yang di-scale (preset card) kadang nggak trigger repaint
+       pas nilainya ganti, jadi plat keliatan nempel. */
+    plEl.style.backgroundImage = _plateBg;
     plEl.style.setProperty("--noise-opacity", 0);
     plEl.style.filter = "drop-shadow(0 4px 8px rgba(0,0,0,0.45))" + (st.blur > 0 ? " blur(" + st.blur + "px)" : "");
     setNomorDOM(tEl, p.nomor, st.autofit);
@@ -3554,7 +3575,11 @@ document.addEventListener("keydown", e => {
     const logoEl = plEl.querySelector('.plate-logo');
     if (logoEl) {
       logoEl.style.display = st.showLogo === true ? 'block' : 'none';
-      logoEl.style.setProperty("--logo-img", "url('" + asset.logoUrl + "'), url('./assets/" + asset.logoUrl.replace(/^\.\//, "") + "')");
+      const _logoBg = String(asset.logoUrl || "").indexOf("data:") === 0
+        ? "url('" + asset.logoUrl + "')"
+        : "url('" + asset.logoUrl + "'), url('./assets/" + asset.logoUrl.replace(/^\.\//, "") + "')";
+      logoEl.style.setProperty("--logo-img", _logoBg);
+      logoEl.style.backgroundImage = _logoBg;
       logoEl.style.backgroundColor = "transparent";
       logoEl.style.filter = "none";
       logoEl.style.opacity = "1";
@@ -4193,7 +4218,7 @@ document.addEventListener("keydown", e => {
     var _bt = bulkTemplateData();
     if (!_bt) { strip.innerHTML = ""; return; }
     strip.innerHTML = VIEWS.filter(v => _bt[v] && _bt[v].img).map(v =>
-      `<figure><img src="${esc(_bt[v].img)}" alt="Template ${VIEW_LABEL[v]}"><figcaption>${VIEW_LABEL[v]}</figcaption></figure>`
+      `<figure><img src="${_bt[v].img}" alt="Template ${VIEW_LABEL[v]}"><figcaption>${VIEW_LABEL[v]}</figcaption></figure>`
     ).join("");
   }
   function updateTemplateUI() { updateTemplateUICore(); }
@@ -4451,9 +4476,9 @@ document.addEventListener("keydown", e => {
         <div class="q-side">
         ${tipeAboveHtml(it)}
         <div class="q-actions">
-          <button type="button" class="icon-act" data-act="edit" data-index="${i}" title="Edit" aria-label="Edit ${esc(it.nomor)}">${ico("pencil")}</button>
-          <button type="button" class="icon-act" data-act="dup" data-index="${i}" title="Duplikat" aria-label="Duplikat ${esc(it.nomor)}">${ico("copy")}</button>
-          <button type="button" class="icon-act danger" data-act="del" data-index="${i}" title="Hapus" aria-label="Hapus ${esc(it.nomor)}">${ico("x")}</button>
+          <button class="icon-act" data-act="edit" data-index="${i}" title="Edit" aria-label="Edit ${esc(it.nomor)}">${ico("pencil")}</button>
+          <button class="icon-act" data-act="dup" data-index="${i}" title="Duplikat" aria-label="Duplikat ${esc(it.nomor)}">${ico("copy")}</button>
+          <button class="icon-act danger" data-act="del" data-index="${i}" title="Hapus" aria-label="Hapus ${esc(it.nomor)}">${ico("x")}</button>
         </div>
         </div>
       </div>`).join("");
@@ -4978,15 +5003,15 @@ document.addEventListener("keydown", e => {
           <span class="vault-cover-wrap">${(function(){ const _t = batch.template; const _v = _t && VIEWS.find(function(x){ return _t[x] && _t[x].img; }); return _v ? '<img class="vault-cover" loading="lazy" decoding="async" alt="" src="' + _t[_v].img + '">' : ico("vault"); })()}</span>
           <div class="q-main">
             <div class="q-title"><span>${esc(batch.name || `Antrean #${historyBatches.length - idx}`)}</span>
-              <button type="button" class="icon-act mini" data-act="rename_batch" data-idx="${idx}" title="Ubah nama" aria-label="Ubah nama">${ico("pencil")}</button>
+              <button class="icon-act mini" data-act="rename_batch" data-idx="${idx}" title="Ubah nama" aria-label="Ubah nama">${ico("pencil")}</button>
             </div>
             <div class="q-sub">${count} nopol • ${esc(batch.date || "-")} • ${esc(_tipeLabel)}</div>
           </div>
           <div class="q-actions">
-            <button type="button" class="icon-act" data-act="export_batch" data-idx="${idx}" title="Export ZIP" aria-label="Export ZIP">${ico("package")}<span>Export ZIP</span></button>
-            <button type="button" class="icon-act" data-act="preview_batch" data-idx="${idx}" title="Preview" aria-label="Preview">${ico("eye")}</button>
-            <button type="button" class="icon-act" data-act="load_batch" data-idx="${idx}" title="Muat ke Bulk" aria-label="Muat ke Bulk">${ico("redo")}</button>
-            <button type="button" class="icon-act danger" data-act="del_batch" data-idx="${idx}" title="Hapus" aria-label="Hapus">${ico("x")}</button>
+            <button class="icon-act" data-act="export_batch" data-idx="${idx}" title="Export ZIP" aria-label="Export ZIP">${ico("package")}<span>Export ZIP</span></button>
+            <button class="icon-act" data-act="preview_batch" data-idx="${idx}" title="Preview" aria-label="Preview">${ico("eye")}</button>
+            <button class="icon-act" data-act="load_batch" data-idx="${idx}" title="Muat ke Bulk" aria-label="Muat ke Bulk">${ico("redo")}</button>
+            <button class="icon-act danger" data-act="del_batch" data-idx="${idx}" title="Hapus" aria-label="Hapus">${ico("x")}</button>
           </div>
         </div>`;
     }).join("");
@@ -5087,9 +5112,9 @@ document.addEventListener("keydown", e => {
         <div class="q-side">
         ${tipeAboveHtml(p)}
         <div class="q-actions">
-          <button type="button" class="icon-act" data-vact="preview" data-b="${bIdx}" data-p="${i}" title="Preview" aria-label="Preview">${ico("eye")}</button>
-          <button type="button" class="icon-act" data-vact="edit" data-b="${bIdx}" data-p="${i}" title="Edit" aria-label="Edit">${ico("pencil")}</button>
-          <button type="button" class="icon-act danger" data-vact="del" data-b="${bIdx}" data-p="${i}" title="Hapus" aria-label="Hapus">${ico("x")}</button>
+          <button class="icon-act" data-vact="preview" data-b="${bIdx}" data-p="${i}" title="Preview" aria-label="Preview">${ico("eye")}</button>
+          <button class="icon-act" data-vact="edit" data-b="${bIdx}" data-p="${i}" title="Edit" aria-label="Edit">${ico("pencil")}</button>
+          <button class="icon-act danger" data-vact="del" data-b="${bIdx}" data-p="${i}" title="Hapus" aria-label="Hapus">${ico("x")}</button>
         </div>
         </div>
       </div>
@@ -5098,7 +5123,7 @@ document.addEventListener("keydown", e => {
     try {
       window._vdIdx = bIdx;
       const _vt = batch.template;
-      $("vdTemplateStrip").innerHTML = _vt ? VIEWS.filter(v => _vt[v] && _vt[v].img).map(v => `<figure><img src="${esc(_vt[v].img)}" alt="Template ${VIEW_LABEL[v]}"><figcaption>${VIEW_LABEL[v]}</figcaption></figure>`).join("") : "";
+      $("vdTemplateStrip").innerHTML = _vt ? VIEWS.filter(v => _vt[v] && _vt[v].img).map(v => `<figure><img src="${_vt[v].img}" alt="Template ${VIEW_LABEL[v]}"><figcaption>${VIEW_LABEL[v]}</figcaption></figure>`).join("") : "";
       let _tp = ""; try { _tp = vaultAITipe(batch) || ""; } catch (e) {}
       $("vdMeta").textContent = (batch.plates || []).length + " nopol \u2022 " + (batch.date || "-") + (_tp ? " \u2022 " + _tp : "");
       $("vdPreviewGrid").innerHTML = "";
@@ -6523,6 +6548,8 @@ document.addEventListener("keydown", e => {
     // FIX: multiBar dipindah keluar manualTools, jadi pill tetap terlihat walau kanvas terkunci (manualTools hidden).
     try{ var _mb=$("multiBar"); var _mt=$("manualTools"); if(_mb && _mt && _mb.parentNode===_mt){ _mt.parentNode.insertBefore(_mb,_mt); } }catch(e){}
     const cur = multiCars[multiIndex];
+    try{ const _mt=$("multiTitle"); if(_mt) _mt.textContent=""; }catch(e){}
+    try{ const _ms=$("multiSubtitle"); if(_ms) _ms.textContent=""; }catch(e){}
     $("multiSwitcher").innerHTML = multiCars.map(function(c, i){
       const thumb = multiThumbFor(c);
       const on = i === multiIndex ? " on" : "";
@@ -6829,6 +6856,8 @@ document.addEventListener("keydown", e => {
     if(nextBtn) nextBtn.addEventListener("click", () => { if(multiIndex < multiCars.length - 1) multiLoadIndex(multiIndex + 1); });
     const saveAllBtn = $("btnMultiSaveAll");
     if(saveAllBtn) saveAllBtn.addEventListener("click", async () => { await saveAllMultiTemplates(); });
+    const exitBtn = $("btnMultiExit");
+    if(exitBtn) exitBtn.addEventListener("click", async () => { await exitMultiMode(true); });
   })();
   async function initApp() {
     const storedStart = await lsGet("platBulkStartNum", 1);
@@ -6995,10 +7024,10 @@ document.addEventListener("keydown", e => {
     let styleEl = document.getElementById("accentStyle");
     if (!styleEl) { styleEl = document.createElement("style"); styleEl.id = "accentStyle"; document.head.appendChild(styleEl); }
     styleEl.textContent = css;
-    document.querySelectorAll("#accentColors .sw").forEach(b => b.classList.toggle("on", b.dataset.accent === name));
+    document.querySelectorAll("#accentColors .sw").forEach(b => b.classList.toggle("on", b.dataset.c === name));
     try { localStorage.setItem("platAccent", name); } catch (e) {}
   }
-  document.querySelectorAll("#accentColors .sw").forEach(b => b.addEventListener("click", () => applyAccentColor(b.dataset.accent)));
+  document.querySelectorAll("#accentColors .sw").forEach(b => b.addEventListener("click", () => applyAccentColor(b.dataset.c)));
   let savedAccent = "blue";
   try { savedAccent = localStorage.getItem("platAccent") || "blue"; } catch (e) {}
   applyAccentColor(savedAccent);
@@ -7712,7 +7741,7 @@ function renderTimeline(){
       cls=i<=3?'w1':'';
     }
     on=(MK===(i===0?'L':i-1));
-    h+='<button type="button" class="tb '+cls+(on?' on':'')+'" data-m="'+(i===0?'L':i-1)+'"><b>'+BK[i]+'</b><div class="w"><i style="height:'+Math.round(BK[i]/mx*100)+'%"></i></div><span>'+lab+'</span></button>';
+    h+='<button class="tb '+cls+(on?' on':'')+'" data-m="'+(i===0?'L':i-1)+'"><b>'+BK[i]+'</b><div class="w"><i style="height:'+Math.round(BK[i]/mx*100)+'%"></i></div><span>'+lab+'</span></button>';
   }
   elTl.innerHTML=h;
 }
@@ -7724,14 +7753,14 @@ function mkLabel(){
 
 function renderActive(){
   var h='',n=0,x='<svg class="i"><use href="#x"/></svg>';
-  selTipe.forEach(function(t){h+='<button type="button" class="ac" data-k="t" data-v="'+esc(t)+'"><span>Mobil: '+esc(t)+'</span>'+x+'</button>';n++;});
-  selAset.forEach(function(a){h+='<button type="button" class="ac" data-k="a" data-v="'+esc(a)+'"><span>Aset: '+esc(a)+'</span>'+x+'</button>';n++;});
-  if(selWarna){h+='<button type="button" class="ac" data-k="w"><span>Warna: '+esc(selWarna)+'</span>'+x+'</button>';n++;}
-  if(selTahun){h+='<button type="button" class="ac" data-k="y"><span>Tahun: '+esc(selTahun)+'</span>'+x+'</button>';n++;}
-  if(URGENT){h+='<button type="button" class="ac" data-k="u"><span>Perlu Perhatian</span>'+x+'</button>';n++;}
-  else if(STATUS){h+='<button type="button" class="ac" data-k="s"><span>'+STL[STATUS]+'</span>'+x+'</button>';n++;}
-  if(MK!==null){h+='<button type="button" class="ac" data-k="m"><span>'+mkLabel()+'</span>'+x+'</button>';n++;}
-  if(n)h+='<button type="button" class="ac rs" data-k="all">Reset semua</button>';
+  selTipe.forEach(function(t){h+='<button class="ac" data-k="t" data-v="'+esc(t)+'"><span>Mobil: '+esc(t)+'</span>'+x+'</button>';n++;});
+  selAset.forEach(function(a){h+='<button class="ac" data-k="a" data-v="'+esc(a)+'"><span>Aset: '+esc(a)+'</span>'+x+'</button>';n++;});
+  if(selWarna){h+='<button class="ac" data-k="w"><span>Warna: '+esc(selWarna)+'</span>'+x+'</button>';n++;}
+  if(selTahun){h+='<button class="ac" data-k="y"><span>Tahun: '+esc(selTahun)+'</span>'+x+'</button>';n++;}
+  if(URGENT){h+='<button class="ac" data-k="u"><span>Perlu Perhatian</span>'+x+'</button>';n++;}
+  else if(STATUS){h+='<button class="ac" data-k="s"><span>'+STL[STATUS]+'</span>'+x+'</button>';n++;}
+  if(MK!==null){h+='<button class="ac" data-k="m"><span>'+mkLabel()+'</span>'+x+'</button>';n++;}
+  if(n)h+='<button class="ac rs" data-k="all">Reset semua</button>';
   elActive.innerHTML=h;
   var b=$('fBadge'),fb=$('filterBtn');
   b.hidden=!n;b.textContent=n;
@@ -7774,7 +7803,7 @@ function renderList(){
     if(VIEW==='cards'){
       h+='<div class="it"><div class="r1"><span class="plate" data-c="'+esc(d.plat)+'" style="--h:'+d.hex+';--b:'+d.bd+';--k:'+ink(d.hex)+'">'+(esc(d.plat)||'-')+'</span><span class="bs">'+bad+'</span></div>'+
         '<div class="tp-row"><span class="tp">'+(esc(d.tipe)||'Tipe tidak diisi')+'</span>'+asetBadge+'</div>'+
-        '<div class="r3"><span class="mp"><svg class="i"><use href="#cl"/></svg>'+(esc(d.masa)||'-')+'</span><span class="wc">'+dotc+'</span><button type="button" class="cpb" data-row="'+d.idx+'" aria-label="Salin baris"><svg class="i"><use href="#cp"/></svg></button></div></div>';
+        '<div class="r3"><span class="mp"><svg class="i"><use href="#cl"/></svg>'+(esc(d.masa)||'-')+'</span><span class="wc">'+dotc+'</span><button class="cpb" data-row="'+d.idx+'" aria-label="Salin baris"><svg class="i"><use href="#cp"/></svg></button></div></div>';
     }else{
       t+='<tr><td class="n">'+(i+1)+'</td>'+
         '<td class="p"><span class="t-plate" data-c="'+esc(d.plat)+'" style="--h:'+d.hex+';--b:'+d.bd+';--k:'+ink(d.hex)+'">'+(esc(d.plat)||'-')+'</span></td>'+
@@ -7783,7 +7812,7 @@ function renderList(){
         '<td><b>'+(esc(d.masa)||'-')+'</b></td>'+
         '<td>'+dotc+'</td>'+
         '<td>'+bad+'</td>'+
-        '<td class="t-act"><button type="button" class="cpb" style="margin-left:auto" data-row="'+d.idx+'" title="Salin baris"><svg class="i"><use href="#cp"/></svg></button></td></tr>';
+        '<td class="t-act"><button class="cpb" style="margin-left:auto" data-row="'+d.idx+'" title="Salin baris"><svg class="i"><use href="#cp"/></svg></button></td></tr>';
     }
   }
   if(VIEW==='cards')elList.innerHTML=h;else elTbody.innerHTML=t;
@@ -7841,6 +7870,10 @@ function copyText(txt,msg){
   };
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast(msg);}).catch(fb);
   else fb();
+}
+function copyCsv(){
+  if(!DATA.length){toast('Belum ada data untuk dicopy');return;}
+  copyText(buildCsv().replace(/^\uFEFF/,''),'CSV tersalin ke clipboard');
 }
 function copyBulk(){
   if(!DATA.length){toast('Belum ada data untuk dicopy');return;}
@@ -8191,14 +8224,13 @@ $('vTable').addEventListener('click',function(){setView('table');});
 ['oHead','oTipe','oFil','oDedup','delim'].forEach(function(id){$(id).addEventListener('change',savePrefs);});
 
 document.addEventListener('click',function(e){
-  if(e.target.closest('#accentColors'))return;
-  var r=e.target.closest('#panel-csv [data-row]');
+  var r=e.target.closest('[data-row]');
   if(r){
     var d=DATA[+r.getAttribute('data-row')];
     if(d){var dl=elDelim.value||',';copyText([d.plat,d.masa,d.warna].map(function(v){return csvField(v,dl);}).join(dl),'Baris disalin: '+(d.plat||'-'));}
     return;
   }
-  var p=e.target.closest('#panel-csv [data-c]');
+  var p=e.target.closest('[data-c]');
   if(p&&p.dataset.c)copyText(p.dataset.c,'Disalin: '+p.dataset.c);
 });
 
