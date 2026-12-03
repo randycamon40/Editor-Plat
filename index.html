@@ -4882,9 +4882,12 @@ document.addEventListener("keydown", e => {
     const _rawUpper = e.target.value;
     if(!_rawUpper.trim()){ pasteRawWithTipe = ""; pasteHiddenTipes = {}; }
     else {
-      const _strip = stripTipeForDisplay(_rawUpper);
-      if(_strip.hasTipe){ pasteHiddenTipes = Object.assign({}, pasteHiddenTipes, _strip.tipes); pasteRawWithTipe = reattachTipes(_rawUpper, pasteHiddenTipes); if(_strip.display !== _rawUpper){ e.target.value = _strip.display; } }
-      else { pasteRawWithTipe = reattachTipes(_rawUpper, pasteHiddenTipes); }
+      /* Tipe mobil JANGAN disembunyikan otomatis: yang diketik / ditempel di
+         textarea tetap tampil apa adanya, misal B9999SSS,AVANZA,05.92,KUNING.
+         parsePaste() sudah bisa baca tipe dari kolom ke-2, jadi tidak perlu
+         lagi strip -> simpan hidden -> reattach. Hint textarea tidak diubah. */
+      pasteRawWithTipe = _rawUpper;
+      pasteHiddenTipes = {};
     }
     try { const _ns = Math.min(start, e.target.value.length); e.target.setSelectionRange(_ns, _ns); } catch (err) {}
     const { items, warnings } = parsePaste(pasteRawWithTipe || e.target.value);
