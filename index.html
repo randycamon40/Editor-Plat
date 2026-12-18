@@ -281,6 +281,11 @@ body.modal-open{overflow:hidden}
 .car-tpl-meta{flex:1;min-width:0}.car-tpl-meta b{display:block;font-size:14px}.car-tpl-meta span{font-size:12px;color:var(--text-2)}
 .car-tpl-actions{display:flex;gap:6px;width:100%}.car-tpl-actions .btn{flex:1;min-height:38px}
 .car-tpl-x{width:34px;height:34px;border-radius:10px;border:0;background:var(--bad-bg);color:var(--bad);font-weight:800;font-size:16px;display:grid;place-items:center;flex-shrink:0}
+.catalog-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.catalog-actions .btn{flex:1 1 105px;min-width:0}
+.catalog-item{cursor:pointer}.catalog-item.on{outline:2px solid var(--ac);outline-offset:-2px}.catalog-item.disabled{opacity:.55;cursor:not-allowed}.catalog-item input{width:20px;height:20px;accent-color:var(--ac);flex-shrink:0}
+.catalog-note{padding:10px 12px;border-radius:var(--r-md);background:var(--surface-2);color:var(--text-2);font-size:12.5px;font-weight:650;margin:0 0 12px}.catalog-note.warn{background:var(--warn-bg);color:var(--warn)}
+.catalog-link{border:0;background:none;color:var(--ac);font-weight:800;padding:0}
+#catalogList{max-height:52vh;overflow-y:auto;padding-right:2px}
 .multi-bar{border-radius:var(--r-md);padding:12px;background:var(--surface-2);margin-bottom:12px;border:1px solid rgba(var(--ac-rgb),.45)}
 .multi-bar-top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .multi-bar-top b{font-size:14px}.multi-bar-top span{font-size:12px;color:var(--text-2)}
@@ -1260,6 +1265,11 @@ body.lock{overflow:hidden}
   <div class="multi-bar-top"><b>Tipe Mobil</b><span>Pilih yang mau diedit</span></div>
   <div class="multi-switcher" id="carEditList"></div>
 </div>
+<div class="catalog-actions" aria-label="Katalog mobil">
+  <button type="button" class="btn btn-accent btn-xs" id="btnCatalogPicker"><svg class="i"><use href="#i-image"/></svg>Pilih dari Katalog</button>
+  <button type="button" class="btn btn-muted btn-xs" id="btnOpenShowroom"><svg class="i"><use href="#i-package"/></svg>Buka Katalog</button>
+  <button type="button" class="btn btn-contrast btn-xs" id="btnCatalogSave"><svg class="i"><use href="#i-upload"/></svg>Simpan ke Katalog</button>
+</div>
 <div id="manualTools">
 <aside class="box car-rail" id="carRail" aria-label="Tipe mobil">
   <div class="rail-head"><b>Tipe Mobil</b><span id="carRailCount">0</span></div>
@@ -2238,7 +2248,10 @@ body.lock{overflow:hidden}
       <h2>Pilih Mobil</h2>
       <button type="button" id="closeCarTplBtn" class="btn btn-muted btn-xs"><svg class="i"><use href="#i-x"/></svg>Tutup</button>
     </div>
-    <!-- deskripsi template mobil dihapus -->
+    <div class="btn-pair" style="margin-bottom:12px">
+      <button type="button" class="btn btn-accent btn-xs" id="btnCatalogPickerBulk">Pilih dari Katalog</button>
+      <button type="button" class="btn btn-muted btn-xs" id="btnOpenShowroomBulk">Buka Katalog</button>
+    </div>
     <div class="fld">
       <label for="carTplNameInput" hidden>Nama template dari template aktif</label>
       <div class="car-tpl-row">
@@ -2248,6 +2261,15 @@ body.lock{overflow:hidden}
     </div>
     <div id="carTplList" class="queue-list gap-t"></div>
     <p class="sheet-text" id="carTplEmptyHint" style="margin-top:10px">Belum ada template mobil tersimpan. Kunci template dulu di tab Plat / Kanvas, template otomatis tersimpan di sini.</p>
+  </div>
+</div>
+<div class="sheet" id="catalogModal" data-sheet>
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <h2 id="catalogTitle">Pilih Mobil dari Katalog</h2>
+      <button type="button" class="btn btn-muted btn-xs" onclick="document.getElementById('catalogModal').classList.remove('open');document.body.classList.remove('modal-open')"><svg class="i"><use href="#i-x"/></svg>Tutup</button>
+    </div>
+    <div id="catalogBody"></div>
   </div>
 </div>
 <div class="sheet" id="batchImportModal" data-sheet>
@@ -2905,7 +2927,7 @@ document.addEventListener("keydown", e => {
     return {
       img: null, brand: "", left: "50%", top: "80%", scale: 100, rotate: 0, skewX: 0, skewY: 0,
       noise: 30, blur: 0, radius: 7, borderThickness: 3, nopolSize: 50, tahunSize: 25,
-      tinggi: 100, tahunTinggi: 80, thickness: 0, autofit: true, showLogo: true, nopolY: 4, tahunY: -8.5, showDot: true, showFrame: false, emboss: false, lebarNopol: 85, frameW: 105, frameH: 125, hidden: false, logoX: -2, logoY: -30, logoW: 104, logoH: 150
+      tinggi: 100, tahunTinggi: 80, thickness: 0, autofit: true, showLogo: true, nopolY: 4, tahunY: -8.5, showDot: true, showFrame: false, emboss: false, lebarNopol: 85, frameW: 105, frameH: 125, hidden: false, logoX: -2, logoY: -30, logoW: 104, logoH: 150, calibSource: "", calibChecked: false, calibUpdatedAt: 0, calibAiKey: ""
     };
   }
   function freshState(old, img) {
@@ -3066,6 +3088,8 @@ document.addEventListener("keydown", e => {
     return "";
   }
   function carTplNameForCurrent(){
+    const locked = (typeof catalogLockedNameForAi === "function" ? catalogLockedNameForAi() : "") || "";
+    if(locked) return locked;
     const ai = (typeof getAITipe === "function" ? getAITipe() : "") || "";
     if(ai) return ai;
     const b = (typeof brandFromTemplate === "function" ? brandFromTemplate(templateData) : "") || "";
@@ -3107,10 +3131,15 @@ document.addEventListener("keydown", e => {
     const _pk = $("bulkCarPickerBtn");
     if(_pk){ const _a = carTemplates.find(function(x){ return x.id === bulkCarTplId; }); _pk.textContent = _a ? ("Mobil: " + _a.name) : "Pilih Mobil"; }
     const nameInput = $("carTplNameInput");
-    if(nameInput && document.activeElement !== nameInput){
-      const cur = carTplNameForCurrent();
-      if(cur) nameInput.value = cur;
-      else if(!nameInput.value) nameInput.value = "";
+    if(nameInput){
+      const lockedName = (typeof catalogLockedNameForAi === "function" ? catalogLockedNameForAi() : "") || "";
+      nameInput.disabled = !!lockedName;
+      nameInput.title = lockedName ? "Nama dari katalog terkunci" : "";
+      if(document.activeElement !== nameInput){
+        const cur = carTplNameForCurrent();
+        if(cur) nameInput.value = cur;
+        else if(!nameInput.value) nameInput.value = "";
+      }
     }
   }
   function renderCarTplList(){
@@ -3126,9 +3155,11 @@ document.addEventListener("keydown", e => {
     list.innerHTML = carTemplates.map(function(t){
       const thumb = carTplThumb(t);
       const isActive = t.id === bulkCarTplId;
+      const _isCatalog = !!(t.catalogMeta && t.catalogMeta.catalogId);
+      const _info = (typeof catalogInfoFromData === "function" ? catalogInfoFromData(t.data) : null);
       return '<div class="car-tpl-item" data-car-id="' + esc(t.id) + '">' +
         (thumb ? '<img class="car-tpl-thumb" src="' + thumb + '" alt="">' : '<div class="car-tpl-thumb"></div>') +
-        '<div class="car-tpl-meta"><b>Mobil #' + (carTemplates.indexOf(t)+1) + ' \u2022 ' + esc(t.name) + (isActive ? ' \u2022 Aktif' : '') + '</b><span>' + carTplViewsCount(t) + ' sudut \u2022 ' + esc(t.updatedAt ? new Date(t.updatedAt).toLocaleDateString("id-ID", {day:"numeric", month:"short", year:"numeric"}) : "") + '</span></div>' +
+        '<div class="car-tpl-meta"><b>Mobil #' + (carTemplates.indexOf(t)+1) + ' \u2022 ' + esc(t.name) + (isActive ? ' \u2022 Aktif' : '') + (_isCatalog ? ' \u2022 Katalog' : '') + '</b><span>' + carTplViewsCount(t) + ' sudut \u2022 ' + esc(t.updatedAt ? new Date(t.updatedAt).toLocaleDateString("id-ID", {day:"numeric", month:"short", year:"numeric"}) : "") + (_info ? '<br>' + esc(_info.text) : '') + '</span></div>' +
         '<div class="car-tpl-actions">' +
           '<button type="button" class="btn btn-accent btn-xs" data-car-act="use" data-id="' + esc(t.id) + '">' + (isActive ? 'Dipakai' : 'Pakai') + '</button>' +
           '<button type="button" class="car-tpl-x" data-car-act="del" data-id="' + esc(t.id) + '" title="Hapus template" aria-label="Hapus ' + esc(t.name) + '">\u00d7</button>' +
@@ -3139,6 +3170,17 @@ document.addEventListener("keydown", e => {
     if(!templateData || !VIEWS.some(function(v){ return templateData[v] && templateData[v].img; })) return null;
     const now = Date.now();
     const wantedName = String(nameOverride || carTplNameForCurrent() || "").trim();
+    // 0) Mobil dari katalog: nama terkunci, selalu update entry asal.
+    if(activeCarTplId && !activeDraftId){
+      const cat = carTemplates.find(function(t){ return t.id === activeCarTplId; });
+      if(cat && cat.catalogMeta && cat.catalogMeta.catalogId){
+        VIEWS.forEach(function(v){ if(templateData[v]) templateData[v].brand = cat.name; });
+        cat.data = JSON.parse(JSON.stringify(templateData));
+        cat.updatedAt = now;
+        if(await saveCarTemplates()){ renderCarTplSelect(); renderCarTplList(); }
+        return cat;
+      }
+    }
     // 1) Kalau sedang aktif, update entry itu (jangan duplikat). Nama dipertahankan kecuali user isi nama baru.
     if(activeCarTplId){
       const ex = carTemplates.find(function(t){ return t.id === activeCarTplId; });
@@ -3205,7 +3247,7 @@ document.addEventListener("keydown", e => {
   function syncCanvasTabsFromTemplates(){
     if(!carTemplates || !carTemplates.length){ multiMode = false; multiCars = []; multiIndex = 0; try{ multiRender(); }catch(e){} return; }
     multiCars = carTemplates.map(function(tpl, idx){
-      return { id: tpl.id, draftId: "", name: tpl.name || ("Mobil #" + (idx+1)), photos: [], data: JSON.parse(JSON.stringify(tpl.data || {})), visited: true };
+      return { id: tpl.id, draftId: "", catalogId: (tpl.catalogMeta && tpl.catalogMeta.catalogId) || "", name: tpl.name || ("Mobil #" + (idx+1)), photos: [], data: JSON.parse(JSON.stringify(tpl.data || {})), visited: true };
     });
     var _prevIdx = multiIndex;
     var _ai = multiCars.findIndex(function(c){ return c.id === activeCarTplId; });
@@ -3282,6 +3324,533 @@ document.addEventListener("keydown", e => {
     }catch(e){ carTemplates = []; renderCarTplSelect(); }
   }
 
+  /* ===== KATALOG SHOWROOM (Firebase) =====
+     - Picker hanya mengambil mobil terpilih ke template lokal (maks. 10 template lokal).
+     - Mobil dari katalog menyimpan catalogId; nama dikunci dan tidak ditimpa AI.
+     - Simpan ke katalog: foto hanya di-upload ulang kalau berubah.
+     - Offline: simpan ke katalog diberi warning dan tidak diproses. */
+  let catalogState = { mode: "picker", ready: false, user: null, cars: [], selected: new Set(), query: "", pendingIds: [], busy: false, returnTab: "studio", saveName: "" };
+  function catalogNorm(s){ return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
+  function catalogMetaOf(t){ return (t && t.catalogMeta && t.catalogMeta.catalogId) ? t.catalogMeta : null; }
+  function catalogLocalById(catalogId){ return carTemplates.find(function(t){ const m = catalogMetaOf(t); return m && m.catalogId === catalogId; }) || null; }
+  function catalogLockedNameForAi(){
+    try{
+      if(typeof multiMode !== "undefined" && multiMode && multiCars[multiIndex] && multiCars[multiIndex].catalogId) return multiCars[multiIndex].name || "";
+    }catch(e){}
+    try{ if(typeof activeDraftId !== "undefined" && activeDraftId) return ""; }catch(e){}
+    const t = carTemplates.find(function(x){ return x.id === activeCarTplId; });
+    return catalogMetaOf(t) ? (t.name || "") : "";
+  }
+  function catalogOfflineWarn(action){
+    if(navigator.onLine === false){ showToast("Offline. " + action + " tidak diproses. Sambungkan internet dulu.", true); return true; }
+    return false;
+  }
+  function catalogInfoFromMeta(car){
+    const photos = Array.isArray(car && car.photosMeta) ? car.photosMeta : [];
+    const assigned = VIEWS.filter(function(v){ return photos.some(function(p){ return p && p.side === v; }); });
+    const missing = VIEWS.filter(function(v){ return assigned.indexOf(v) === -1; });
+    const calib = ["depan", "belakang"].filter(function(v){
+      const p = photos.find(function(x){ return x && x.side === v; });
+      return p && !(p.calibration && p.calibration.checked);
+    });
+    const backup = photos.filter(function(p){ return p && !p.side; }).length;
+    let text = "";
+    if(!assigned.length) text = "Belum bisa diambil: sisi foto belum diatur";
+    else {
+      const parts = [];
+      if(missing.length) parts.push("Kurang foto: " + missing.map(function(v){ return VIEW_LABEL[v]; }).join(", "));
+      if(calib.length) parts.push("Kalibrasi belum dicek: " + calib.map(function(v){ return VIEW_LABEL[v]; }).join(", "));
+      if(backup) parts.push(backup + " foto cadangan");
+      text = parts.length ? parts.join(" • ") : "Lengkap • kalibrasi depan/belakang sudah dicek";
+    }
+    return { assigned: assigned, missing: missing, calib: calib, backup: backup, text: text, canTake: assigned.length > 0 };
+  }
+  function catalogInfoFromData(data){
+    const assigned = VIEWS.filter(function(v){ return data && data[v] && data[v].img; });
+    const missing = VIEWS.filter(function(v){ return assigned.indexOf(v) === -1; });
+    const calib = ["depan", "belakang"].filter(function(v){ return data && data[v] && data[v].img && !data[v].calibChecked; });
+    const parts = [];
+    if(missing.length) parts.push("Kurang foto: " + missing.map(function(v){ return VIEW_LABEL[v]; }).join(", "));
+    if(calib.length) parts.push("Kalibrasi belum dicek: " + calib.map(function(v){ return VIEW_LABEL[v]; }).join(", "));
+    return { assigned: assigned, missing: missing, calib: calib, text: parts.length ? parts.join(" • ") : "Lengkap • kalibrasi depan/belakang sudah dicek" };
+  }
+  function catalogLoadScript(src){
+    return new Promise(function(resolve, reject){
+      const old = document.querySelector('script[src="' + src + '"]');
+      if(old){ resolve(); return; }
+      const s = document.createElement("script");
+      s.src = src; s.onload = resolve; s.onerror = function(){ reject(new Error("Gagal memuat Firebase. Cek koneksi internet.")); };
+      document.head.appendChild(s);
+    });
+  }
+  async function catalogEnsureFirebase(){
+    if(catalogState.ready) return true;
+    if(catalogOfflineWarn("Katalog")) throw new Error("Offline");
+    const res = await fetch("./firebase.json", { cache: "no-store" });
+    if(!res.ok) throw new Error("firebase.json tidak ditemukan di folder yang sama.");
+    const cfg = await res.json();
+    if(!cfg || !cfg.apiKey || !cfg.authDomain || !cfg.projectId || !cfg.appId || /ISI_|GANTI_|YOUR_/i.test(JSON.stringify(cfg))) throw new Error("firebase.json belum diisi config Firebase yang benar.");
+    if(!(window.firebase && firebase.auth && firebase.firestore)){
+      await catalogLoadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+      await catalogLoadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js");
+      await catalogLoadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
+    }
+    if(!firebase.apps.length) firebase.initializeApp(cfg);
+    try{ await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); }catch(e){}
+    await new Promise(function(resolve){
+      let done = false;
+      const finish = function(user){ if(done) return; done = true; catalogState.user = user || null; resolve(); };
+      firebase.auth().onAuthStateChanged(function(user){
+        catalogState.user = user || null;
+        if(!done){ finish(user); return; }
+        if($("catalogModal") && $("catalogModal").classList.contains("open")) renderCatalogModal();
+        if(user && catalogState.pendingIds.length) catalogImportPending();
+      });
+      setTimeout(function(){ finish(firebase.auth().currentUser); }, 5000);
+    });
+    catalogState.ready = true;
+    return true;
+  }
+  function catalogCollection(){
+    if(!catalogState.user) throw new Error("Login dulu pakai akun yang sama dengan showroom.");
+    return firebase.firestore().collection("users").doc(catalogState.user.uid).collection("cars");
+  }
+  async function catalogFetchCars(){
+    await catalogEnsureFirebase();
+    if(!catalogState.user) return [];
+    const snap = await catalogCollection().get();
+    catalogState.cars = snap.docs.map(function(d){ return Object.assign({ id: d.id }, d.data() || {}); })
+      .filter(function(c){ return !c.deletedAt; })
+      .sort(function(a, b){ return String(a.name || "").localeCompare(String(b.name || ""), "id"); });
+    return catalogState.cars;
+  }
+  function catalogAuthHtml(){
+    return '<p class="sheet-text">Login pakai akun yang sama dengan showroom. Setelah login, mobil katalog bisa dipilih dan mobil aktif bisa disimpan ke katalog.</p>' +
+      '<div class="fld"><label for="catalogEmail">Email</label><input type="email" id="catalogEmail" class="inp" autocomplete="email" placeholder="email@contoh.com"></div>' +
+      '<div class="fld"><label for="catalogPass">Password</label><input type="password" id="catalogPass" class="inp" autocomplete="current-password" placeholder="Password"></div>' +
+      '<div class="btn-pair"><button type="button" class="btn btn-accent" data-catalog-act="login">Login</button><button type="button" class="btn btn-muted" data-catalog-act="register">Daftar</button></div>';
+  }
+  function catalogListHtml(){
+    const q = catalogNorm(catalogState.query);
+    const cars = catalogState.cars.filter(function(c){ return !q || catalogNorm(c.name).indexOf(q) !== -1; });
+    if(!cars.length) return '<p class="sheet-text">Tidak ada mobil yang cocok.</p>';
+    return cars.map(function(car){
+      const info = catalogInfoFromMeta(car);
+      const local = catalogLocalById(car.id);
+      const sameName = !local && carTemplates.some(function(t){ return catalogNorm(t.name) === catalogNorm(car.name); });
+      const checked = catalogState.selected.has(car.id);
+      return '<label class="car-tpl-item catalog-item' + (checked ? ' on' : '') + (info.canTake ? '' : ' disabled') + '">' +
+        '<input type="checkbox" data-catalog-pick="' + esc(car.id) + '"' + (checked ? ' checked' : '') + (info.canTake ? '' : ' disabled') + '>' +
+        (car.thumbnail ? '<img class="car-tpl-thumb" src="' + esc(car.thumbnail) + '" alt="">' : '<div class="car-tpl-thumb"></div>') +
+        '<div class="car-tpl-meta"><b>' + esc(car.name || "Tanpa nama") + (local ? ' • Sudah di Kanvas' : sameName ? ' • Nama sama di Kanvas' : '') + '</b><span>' + esc(info.text) + '</span></div>' +
+      '</label>';
+    }).join("");
+  }
+  function catalogPickerHtml(){
+    const n = catalogState.selected.size;
+    return '<p class="sheet-text">Pilih mobil yang mau dimasukkan ke Kanvas. Template lokal sekarang <b>' + carTemplates.length + '/' + CAR_TPL_LIMIT + '</b>. Mobil yang sudah ada dari katalog akan di-update, bukan diduplikat. Antrean Bulk lama tidak dihapus.</p>' +
+      (catalogState.pendingIds.length ? '<p class="catalog-note">' + catalogState.pendingIds.length + ' mobil dikirim dari showroom. Login dulu, mobilnya langsung dimasukkan.</p>' : '') +
+      '<div class="fld"><label for="catalogSearch">Cari mobil</label><input type="search" id="catalogSearch" class="inp" placeholder="Cari tipe mobil…" value="' + esc(catalogState.query) + '" autocomplete="off"></div>' +
+      '<div id="catalogList" class="queue-list">' + catalogListHtml() + '</div>' +
+      '<div class="btn-pair gap-ts"><button type="button" class="btn btn-muted" data-catalog-act="refresh">Refresh</button><button type="button" class="btn btn-muted" data-catalog-act="open-showroom">Buka Katalog</button></div>' +
+      '<button type="button" class="btn btn-accent btn-full gap-ts" data-catalog-act="take" id="catalogTakeBtn"' + (n ? '' : ' disabled') + '>Ambil Mobil Terpilih (' + n + ')</button>' +
+      '<p class="sheet-text" style="margin-top:10px">Login sebagai ' + esc(catalogState.user.email || "") + ' • <button type="button" class="catalog-link" data-catalog-act="logout">Logout</button></p>';
+  }
+  function catalogDataImagesMatch(a, b){
+    return VIEWS.every(function(v){ return ((a && a[v] && a[v].img) || "") === ((b && b[v] && b[v].img) || ""); });
+  }
+  function catalogCurrentSource(){
+    try{ if(typeof multiMode !== "undefined" && multiMode) return { error: "Mode Atur Semua aktif. Simpan ke katalog satu-satu setelah Simpan Semua Template / keluar mode ini." }; }catch(e){}
+    const useView = !templateData || editorOpen;
+    const data = useView ? viewData : templateData;
+    if(!data || !VIEWS.some(function(v){ return data[v] && data[v].img; })) return { error: "Belum ada foto mobil aktif untuk disimpan ke katalog." };
+    let entry = null;
+    let draft = false;
+    try{ draft = !!(typeof activeDraftId !== "undefined" && activeDraftId); }catch(e){}
+    if(!draft){
+      const ref = templateData || data;
+      const candidates = carTemplates.filter(function(t){ return catalogDataImagesMatch(t.data, ref); });
+      entry = candidates.find(function(t){ return t.id === activeCarTplId; }) || candidates[0] || (editorOpen ? carTemplates.find(function(t){ return t.id === activeCarTplId; }) : null) || null;
+    }
+    return { data: JSON.parse(JSON.stringify(data)), entry: entry, meta: catalogMetaOf(entry) };
+  }
+  function catalogSaveHtml(){
+    const src = catalogCurrentSource();
+    if(src.error) return '<p class="sheet-text">' + esc(src.error) + '</p>';
+    const info = catalogInfoFromData(src.data);
+    const locked = !!src.meta;
+    if(!catalogState.saveName) catalogState.saveName = locked ? src.entry.name : (brandFromTemplate(src.data) || activeTipeMobil || (src.entry && src.entry.name) || "");
+    return '<p class="sheet-text">' + (locked ? 'Mobil ini berasal dari katalog. Nama terkunci, perubahan kalibrasi akan meng-update mobil yang sama. Foto hanya di-upload ulang kalau berubah.' : 'Nama awal bisa dari AI / brand. Cek dan betulkan dulu sebelum disimpan. Setelah masuk katalog, nama ini terkunci dan tidak ditimpa AI.') + '</p>' +
+      '<div class="fld"><label for="catalogSaveName">Nama mobil di katalog</label><input type="text" id="catalogSaveName" class="inp" maxlength="80" autocomplete="off" value="' + esc(catalogState.saveName) + '"' + (locked ? ' disabled' : '') + ' placeholder="Contoh: Toyota Avanza"></div>' +
+      '<p class="catalog-note">' + esc(info.text) + '</p>' +
+      '<div class="btn-pair"><button type="button" class="btn btn-muted" data-catalog-act="close">Batal</button><button type="button" class="btn btn-accent" data-catalog-act="save">Simpan ke Katalog</button></div>' +
+      '<p class="sheet-text" style="margin-top:10px">Login sebagai ' + esc(catalogState.user.email || "") + ' • <button type="button" class="catalog-link" data-catalog-act="logout">Logout</button></p>';
+  }
+  function renderCatalogModal(){
+    const title = $("catalogTitle"), body = $("catalogBody");
+    if(!title || !body) return;
+    title.textContent = catalogState.mode === "save" ? "Simpan ke Katalog" : "Pilih Mobil dari Katalog";
+    if(navigator.onLine === false){ body.innerHTML = '<p class="catalog-note warn">Offline. Katalog tidak diproses. Sambungkan internet dulu, lalu buka lagi.</p>'; return; }
+    if(!catalogState.ready){ body.innerHTML = '<p class="sheet-text">Menyiapkan katalog…</p>'; return; }
+    if(!catalogState.user){ body.innerHTML = catalogAuthHtml(); return; }
+    body.innerHTML = catalogState.mode === "save" ? catalogSaveHtml() : catalogPickerHtml();
+  }
+  async function openCatalogModal(mode, returnTab){
+    catalogState.mode = mode || "picker";
+    catalogState.returnTab = returnTab || "studio";
+    if(catalogState.mode === "save"){
+      if(catalogOfflineWarn("Simpan ke katalog")) return;
+      const src = catalogCurrentSource();
+      if(src.error){ showToast(src.error, true); return; }
+      catalogState.saveName = "";
+    }
+    openSheet("catalogModal");
+    renderCatalogModal();
+    try{
+      await catalogEnsureFirebase();
+      renderCatalogModal();
+      if(catalogState.user && catalogState.mode === "picker"){
+        if(catalogState.pendingIds.length){ catalogImportPending(); return; }
+        await catalogFetchCars();
+        renderCatalogModal();
+      }
+    }catch(e){ showToast(e.message || "Katalog gagal dibuka", true); renderCatalogModal(); }
+  }
+  async function catalogAuth(action){
+    const email = ($("catalogEmail") && $("catalogEmail").value || "").trim();
+    const pass = $("catalogPass") && $("catalogPass").value || "";
+    if(!email || !pass) return showToast("Email dan password wajib diisi", true);
+    try{
+      await catalogEnsureFirebase();
+      if(action === "login") await firebase.auth().signInWithEmailAndPassword(email, pass);
+      else await firebase.auth().createUserWithEmailAndPassword(email, pass);
+      catalogState.user = firebase.auth().currentUser;
+      showToast("Login katalog berhasil ✓");
+      renderCatalogModal();
+      if(catalogState.pendingIds.length) catalogImportPending();
+      else if(catalogState.mode === "picker"){ await catalogFetchCars(); renderCatalogModal(); }
+    }catch(e){ showToast(e.message || "Login gagal", true); }
+  }
+  async function catalogHashText(s){
+    try{
+      if(crypto.subtle && window.TextEncoder){
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s)));
+        return Array.from(new Uint8Array(buf)).map(function(x){ return x.toString(16).padStart(2, "0"); }).join("").slice(0, 40);
+      }
+    }catch(e){}
+    let h1 = 2166136261, h2 = 42424242;
+    const str = String(s);
+    for(let i = 0; i < str.length; i++){ const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 1597334677); }
+    return ("h" + str.length + "-" + (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16)).slice(0, 40);
+  }
+  function catalogUid(){
+    try{ if(crypto.randomUUID) return crypto.randomUUID(); }catch(e){}
+    return "photo_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
+  }
+  function catalogCalibFields(st){
+    return { left: st.left || "50%", top: st.top || "80%", scale: Number(st.scale) || 100, rotate: Number(st.rotate) || 0, skewX: Number(st.skewX) || 0, skewY: Number(st.skewY) || 0, hidden: !!st.hidden };
+  }
+  function catalogCalibKey(st){ const c = catalogCalibFields(st); return [c.left, c.top, c.scale, c.rotate, c.skewX, c.skewY, c.hidden ? 1 : 0].join("|"); }
+  async function catalogDownloadCar(car, target){
+    const snap = await catalogCollection().doc(car.id).collection("photos").get();
+    const photos = snap.docs.map(function(d){ return Object.assign({ id: d.id }, d.data() || {}); });
+    const data = {}, metaPhotos = {};
+    for(const v of VIEWS){
+      const meta = (car.photosMeta || []).find(function(p){ return p && p.side === v; });
+      const full = photos.find(function(p){ return meta && p.id === meta.id; }) || photos.find(function(p){ return p.side === v; });
+      const base = target && target.data && target.data[v] ? JSON.parse(JSON.stringify(target.data[v])) : defaultState();
+      if(full && full.img){
+        const cal = full.calibration || (meta && meta.calibration) || {};
+        data[v] = Object.assign(base, {
+          img: full.img, brand: car.name || "",
+          left: cal.left || "50%", top: cal.top || "80%", scale: Number(cal.scale) || 100,
+          rotate: Number(cal.rotate) || 0, skewX: Number(cal.skewX) || 0, skewY: Number(cal.skewY) || 0, hidden: !!cal.hidden,
+          calibSource: cal.source || "none", calibChecked: !!cal.checked, calibUpdatedAt: cal.updatedAt || 0, calibAiKey: cal.source === "ai" ? catalogCalibKey(cal) : ""
+        });
+        metaPhotos[v] = { photoId: full.id, fileName: full.fileName || (meta && meta.fileName) || (v + ".jpg"), hash: full.hash || (meta && meta.hash) || "", thumb: full.thumb || (meta && meta.thumb) || "", imgKey: await catalogHashText(full.img), calibration: JSON.parse(JSON.stringify(cal)) };
+      } else {
+        data[v] = Object.assign(base, { img: null, brand: car.name || "", calibSource: "", calibChecked: false, calibUpdatedAt: 0, calibAiKey: "" });
+      }
+    }
+    data._formDefaults = (target && target.data && target.data._formDefaults) || (templateData && templateData._formDefaults) || currentFormItem();
+    data._formDefaults.tipeMobil = car.name || "";
+    data._formDefaults.tipeSource = "ai";
+    return { data: data, meta: { catalogId: car.id, nameLocked: true, version: car.version || 1, updatedAt: car.updatedAt || Date.now(), photos: metaPhotos } };
+  }
+  async function catalogChooseLocalDuplicate(car){
+    if(await askConfirm("Nama Sama di Kanvas", '"' + car.name + '" sudah ada di Kanvas, tapi bukan mobil katalog yang sama. Update template lama dengan foto dari katalog?', "Update Template Lama")) return "update";
+    if(await askConfirm("Buat Salinan?", 'Mobil katalog "' + car.name + '" akan masuk sebagai salinan dengan nama berbeda. Template lama tidak diubah.', "Buat Salinan")) return "copy";
+    return "skip";
+  }
+  async function catalogImportCars(ids){
+    if(catalogState.busy) return false;
+    if(catalogOfflineWarn("Ambil mobil dari katalog")) return false;
+    catalogState.busy = true;
+    try{
+      await catalogEnsureFirebase();
+      if(!catalogState.user){ catalogState.pendingIds = ids.slice(); renderCatalogModal(); showToast("Login dulu, mobil dari showroom langsung dimasukkan setelah login.", true); return false; }
+      const fresh = await catalogFetchCars();
+      const cars = ids.map(function(id){ return fresh.find(function(c){ return c.id === id; }); }).filter(Boolean);
+      if(!cars.length) throw new Error("Mobil dari katalog tidak ditemukan / sudah dihapus.");
+      const plans = [], skipped = [];
+      for(const car of cars){
+        const info = catalogInfoFromMeta(car);
+        if(!info.canTake){ skipped.push(car.name + " (sisi foto belum diatur)"); continue; }
+        const byId = catalogLocalById(car.id);
+        const byName = byId ? null : carTemplates.find(function(t){ return catalogNorm(t.name) === catalogNorm(car.name); });
+        let action = "new", target = null;
+        if(byId){ action = "update"; target = byId; }
+        else if(byName){
+          const choice = await catalogChooseLocalDuplicate(car);
+          if(choice === "skip"){ skipped.push(car.name + " (dilewati)"); continue; }
+          action = choice; target = choice === "update" ? byName : null;
+        }
+        plans.push({ car: car, action: action, target: target });
+      }
+      if(!plans.length){ showToast("Tidak ada mobil yang diambil. " + skipped.join(", "), true); renderCatalogModal(); return false; }
+      const newCount = plans.filter(function(p){ return p.action !== "update"; }).length;
+      if(carTemplates.length + newCount > CAR_TPL_LIMIT){
+        showToast("Template Kanvas " + carTemplates.length + "/" + CAR_TPL_LIMIT + ". Pilihan ini menambah " + newCount + " mobil baru, jadi tidak diproses. Hapus template yang tidak dipakai dulu.", true);
+        renderCatalogModal();
+        return false;
+      }
+      for(const plan of plans){
+        const got = await catalogDownloadCar(plan.car, plan.target);
+        plan.data = got.data; plan.meta = got.meta;
+      }
+      const before = JSON.parse(JSON.stringify(carTemplates));
+      const importedIds = [];
+      try{
+        const now = Date.now();
+        plans.forEach(function(plan){
+          if(plan.action === "update" && plan.target){
+            plan.target.name = plan.car.name || plan.target.name;
+            plan.target.data = plan.data;
+            plan.target.catalogMeta = plan.meta;
+            plan.target.updatedAt = now;
+            importedIds.push(plan.target.id);
+          } else {
+            const entry = {
+              id: "car_" + now + "_" + Math.random().toString(36).slice(2, 8),
+              name: plan.action === "copy" ? carTplUniqueName(plan.car.name || "Mobil Katalog") : (plan.car.name || "Mobil Katalog"),
+              data: plan.data,
+              catalogMeta: plan.action === "copy" ? { sourceCatalogId: plan.car.id } : plan.meta,
+              createdAt: now, updatedAt: now
+            };
+            carTemplates.push(entry);
+            importedIds.push(entry.id);
+          }
+        });
+        if(!(await saveCarTemplates())) throw new Error("Gagal simpan template lokal. Memori penuh?");
+      }catch(e){ carTemplates = before; renderCarTplSelect(); renderCarTplList(); throw e; }
+      catalogState.selected.clear();
+      catalogState.pendingIds = [];
+      renderCarTplSelect(); renderCarTplList();
+      try{ syncCanvasTabsFromTemplates(); }catch(e){}
+      if(importedIds[0]) await applyCarTpl(importedIds[0], { silent: true });
+      closeSheet("catalogModal");
+      setTab(catalogState.returnTab === "bulk" ? "bulk" : "studio");
+      showToast(importedIds.length + " mobil dari katalog masuk Kanvas ✓ Mobil pertama aktif, Bulk lama tidak dihapus." + (skipped.length ? " Dilewati: " + skipped.join(", ") : ""));
+      return true;
+    }catch(e){ showToast(e.message || "Gagal ambil mobil dari katalog", true); renderCatalogModal(); return false; }
+    finally{ catalogState.busy = false; }
+  }
+  async function catalogImportPending(){
+    if(!catalogState.pendingIds.length || catalogState.busy) return;
+    if(navigator.onLine === false || !catalogState.user){ renderCatalogModal(); return; }
+    const ids = catalogState.pendingIds.slice();
+    await catalogImportCars(ids);
+  }
+  function catalogMakeThumb(dataUrl){
+    return new Promise(function(resolve){
+      const img = new Image();
+      img.onload = function(){
+        try{
+          const scale = Math.min(1, 360 / img.naturalWidth, 360 / img.naturalHeight);
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.72));
+        }catch(e){ resolve(dataUrl); }
+      };
+      img.onerror = function(){ resolve(dataUrl); };
+      img.src = dataUrl;
+    });
+  }
+  function catalogCalibrationForSave(st, baseline){
+    const fields = catalogCalibFields(st);
+    const now = Date.now();
+    const changed = !baseline || catalogCalibKey(fields) !== catalogCalibKey(baseline);
+    if(st.calibSource === "ai" && (!st.calibAiKey || st.calibAiKey === catalogCalibKey(fields))){
+      return Object.assign({}, fields, { source: "ai", checked: false, aiStatus: "ai", updatedAt: st.calibUpdatedAt || now });
+    }
+    if(!changed && baseline) return Object.assign({}, fields, { source: baseline.source || "none", checked: !!baseline.checked, aiStatus: baseline.aiStatus || "none", updatedAt: baseline.updatedAt || now });
+    const d = defaultState();
+    if(!baseline && catalogCalibKey(fields) === catalogCalibKey(d)) return Object.assign({}, fields, { source: "none", checked: false, aiStatus: "none", updatedAt: now });
+    return Object.assign({}, fields, { source: "manual", checked: true, aiStatus: "none", updatedAt: now });
+  }
+  async function catalogChooseDuplicate(name){
+    if(await askConfirm("Nama Sudah Ada di Katalog", '"' + name + '" sudah ada di katalog. Update mobil lama? Foto sisi yang sama diganti, foto cadangan lama tetap disimpan.', "Update Mobil Lama")) return "update";
+    if(await askConfirm("Simpan Sebagai Mobil Baru?", 'Nama "' + name + '" akan tetap sama dengan mobil katalog lama.', "Simpan Sebagai Baru")) return "new";
+    return "cancel";
+  }
+  async function catalogSaveCurrent(){
+    if(catalogState.busy) return;
+    if(catalogOfflineWarn("Simpan ke katalog")) return;
+    const src = catalogCurrentSource();
+    if(src.error) return showToast(src.error, true);
+    const nameInput = $("catalogSaveName");
+    const name = src.meta ? src.entry.name : String((nameInput && nameInput.value) || "").trim();
+    if(!name) return showToast("Nama mobil wajib diisi. Cek nama dari AI dulu.", true);
+    catalogState.busy = true;
+    try{
+      await catalogEnsureFirebase();
+      if(!catalogState.user){ renderCatalogModal(); return showToast("Login dulu pakai akun showroom.", true); }
+      if(catalogOfflineWarn("Simpan ke katalog")) return;
+      const cars = await catalogFetchCars();
+      let targetCar = null, targetId = src.meta ? src.meta.catalogId : "";
+      if(targetId){
+        targetCar = cars.find(function(c){ return c.id === targetId; }) || null;
+        if(!targetCar){
+          if(!(await askConfirm("Mobil Asal Tidak Ada", "Mobil asal di katalog sudah dihapus / tidak ditemukan. Simpan sebagai mobil baru dengan nama yang sama?", "Simpan Baru"))) return;
+          targetId = "";
+        }
+      }
+      if(!targetId){
+        const dup = cars.find(function(c){ return catalogNorm(c.name) === catalogNorm(name); });
+        if(dup){
+          const choice = await catalogChooseDuplicate(name);
+          if(choice === "cancel") return;
+          if(choice === "update"){ targetCar = dup; targetId = dup.id; }
+        }
+      }
+      if(!targetId) targetId = catalogUid();
+      let localEntry = src.entry || catalogLocalById(targetId) || null;
+      if(!localEntry && carTemplates.length >= CAR_TPL_LIMIT){
+        if(!(await askConfirm("Template Kanvas Penuh", "Template lokal sudah " + carTemplates.length + "/" + CAR_TPL_LIMIT + ". Mobil tetap bisa disimpan ke katalog, tapi tidak ditambah sebagai template Kanvas. Lanjutkan?", "Tetap Simpan"))) return;
+      }
+      const now = Date.now();
+      const photosMeta = JSON.parse(JSON.stringify((targetCar && targetCar.photosMeta) || []));
+      const metaPhotos = {};
+      const batch = firebase.firestore().batch();
+      const carRef = catalogCollection().doc(targetId);
+      for(const v of VIEWS){
+        const st = src.data[v];
+        const existingIdx = photosMeta.findIndex(function(p){ return p && p.side === v; });
+        const existing = existingIdx >= 0 ? photosMeta[existingIdx] : null;
+        const baselineMeta = src.meta && src.meta.catalogId === targetId && src.meta.photos ? src.meta.photos[v] : null;
+        if(st && st.img){
+          const imgKey = await catalogHashText(st.img);
+          const unchanged = !!(existing && baselineMeta && baselineMeta.photoId === existing.id && baselineMeta.imgKey === imgKey);
+          const calibration = catalogCalibrationForSave(st, (baselineMeta && baselineMeta.calibration) || (existing && existing.calibration) || null);
+          const photoId = (existing && existing.id) || (baselineMeta && baselineMeta.photoId) || catalogUid();
+          const thumb = unchanged && existing.thumb ? existing.thumb : await catalogMakeThumb(st.img);
+          const fileName = (existing && existing.fileName) || (baselineMeta && baselineMeta.fileName) || (v + ".jpg");
+          const hash = unchanged && existing.hash ? existing.hash : imgKey;
+          const createdAt = (existing && existing.createdAt) || now;
+          const metaPhoto = { id: photoId, fileName: fileName, side: v, thumb: thumb, hash: hash, calibration: calibration, createdAt: createdAt };
+          if(existingIdx >= 0) photosMeta[existingIdx] = metaPhoto; else photosMeta.push(metaPhoto);
+          const photoDoc = { id: photoId, fileName: fileName, side: v, thumb: thumb, hash: hash, calibration: calibration, createdAt: createdAt };
+          if(!unchanged) photoDoc.img = st.img;
+          batch.set(carRef.collection("photos").doc(photoId), photoDoc, { merge: true });
+          metaPhotos[v] = { photoId: photoId, fileName: fileName, hash: hash, thumb: thumb, imgKey: imgKey, calibration: JSON.parse(JSON.stringify(calibration)) };
+        } else if(existing){
+          existing.side = null;
+          batch.set(carRef.collection("photos").doc(existing.id), { side: null, calibration: existing.calibration || catalogCalibrationForSave(defaultState(), null) }, { merge: true });
+        }
+      }
+      const thumbMeta = photosMeta.find(function(p){ return p.side === "depan"; }) || photosMeta.find(function(p){ return p.side; }) || photosMeta[0];
+      const version = ((targetCar && targetCar.version) || 0) + 1;
+      batch.set(carRef, {
+        name: name, searchName: catalogNorm(name), nameSource: "gudang",
+        thumbnail: thumbMeta ? thumbMeta.thumb : "", photosMeta: photosMeta,
+        version: version, createdAt: (targetCar && targetCar.createdAt) || now, updatedAt: now, deletedAt: null
+      }, { merge: true });
+      if(catalogOfflineWarn("Simpan ke katalog")) return;
+      await batch.commit();
+      const data = JSON.parse(JSON.stringify(src.data));
+      VIEWS.forEach(function(v){
+        data[v].brand = name;
+        const mp = metaPhotos[v];
+        if(mp){ data[v].calibSource = mp.calibration.source; data[v].calibChecked = !!mp.calibration.checked; data[v].calibUpdatedAt = mp.calibration.updatedAt; data[v].calibAiKey = mp.calibration.source === "ai" ? catalogCalibKey(mp.calibration) : ""; }
+      });
+      data._formDefaults = currentFormItem();
+      data._formDefaults.tipeMobil = name;
+      data._formDefaults.tipeSource = "ai";
+      const meta = { catalogId: targetId, nameLocked: true, version: version, updatedAt: now, photos: metaPhotos };
+      if(!localEntry && carTemplates.length < CAR_TPL_LIMIT){
+        localEntry = { id: "car_" + now + "_" + Math.random().toString(36).slice(2, 8), name: name, data: data, catalogMeta: meta, createdAt: now, updatedAt: now };
+        carTemplates.push(localEntry);
+      } else if(localEntry){
+        localEntry.name = name; localEntry.data = data; localEntry.catalogMeta = meta; localEntry.updatedAt = now;
+      }
+      templateData = JSON.parse(JSON.stringify(data));
+      VIEWS.forEach(function(v){ viewData[v] = Object.assign(defaultState(), data[v] || {}); });
+      if(localEntry){
+        activeCarTplId = localEntry.id; bulkCarTplId = localEntry.id;
+        await persistActiveCarTplId();
+        try{ await lsSet("platBulkCarTplId", bulkCarTplId); }catch(e){}
+      }
+      await saveTemplate();
+      await saveCarTemplates();
+      setActiveTipe(name);
+      editorOpen = false;
+      renderCarTplSelect(); renderCarTplList();
+      try{ syncCanvasTabsFromTemplates(); }catch(e){}
+      try{ loadViewState(); }catch(e){}
+      updateTemplateUI();
+      closeSheet("catalogModal");
+      showToast('"' + name + '" tersimpan ke katalog ✓' + (localEntry ? "" : " Template Kanvas penuh, jadi tidak ditambah ke Kanvas."));
+    }catch(e){ showToast(e.message || "Gagal simpan ke katalog", true); }
+    finally{ catalogState.busy = false; }
+  }
+  function catalogHandlePendingSend(){
+    let ids = [];
+    try{
+      const q = new URLSearchParams(location.search);
+      ids = String(q.get("catalogIds") || "").split(",").map(function(x){ return x.trim(); }).filter(Boolean);
+      if(ids.length){ q.delete("catalogIds"); const qs = q.toString(); history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); }
+    }catch(e){}
+    if(!ids.length){
+      try{ ids = JSON.parse(sessionStorage.getItem("nopolCatalogSendIds") || "[]"); sessionStorage.removeItem("nopolCatalogSendIds"); }catch(e){}
+    }
+    if(Array.isArray(ids) && ids.length){
+      catalogState.pendingIds = ids.slice(0, CAR_TPL_LIMIT);
+      catalogState.selected = new Set(catalogState.pendingIds);
+      openCatalogModal("picker", "studio");
+    }
+  }
+  (function bindCatalogEvents(){
+    const pickBtn = $("btnCatalogPicker"); if(pickBtn) pickBtn.addEventListener("click", function(){ openCatalogModal("picker", "studio"); });
+    const openBtn = $("btnOpenShowroom"); if(openBtn) openBtn.addEventListener("click", async function(){ try{ await persistTransient(); }catch(e){} location.href = "./showroom.html"; });
+    const saveBtn = $("btnCatalogSave"); if(saveBtn) saveBtn.addEventListener("click", function(){ openCatalogModal("save", "studio"); });
+    const pickBulk = $("btnCatalogPickerBulk"); if(pickBulk) pickBulk.addEventListener("click", function(){ closeSheet("carTplModal"); openCatalogModal("picker", "bulk"); });
+    const openBulk = $("btnOpenShowroomBulk"); if(openBulk) openBulk.addEventListener("click", async function(){ try{ await persistTransient(); }catch(e){} location.href = "./showroom.html"; });
+    const body = $("catalogBody"); if(!body) return;
+    body.addEventListener("click", async function(e){
+      const btn = e.target.closest("[data-catalog-act]"); if(!btn) return;
+      const act = btn.dataset.catalogAct;
+      if(act === "close") closeSheet("catalogModal");
+      else if(act === "login" || act === "register") catalogAuth(act);
+      else if(act === "logout"){ try{ await firebase.auth().signOut(); }catch(err){} catalogState.user = null; catalogState.cars = []; catalogState.selected.clear(); renderCatalogModal(); }
+      else if(act === "refresh"){ try{ await catalogFetchCars(); renderCatalogModal(); }catch(err){ showToast(err.message, true); } }
+      else if(act === "open-showroom"){ try{ await persistTransient(); }catch(err){} location.href = "./showroom.html"; }
+      else if(act === "take") catalogImportCars(Array.from(catalogState.selected));
+      else if(act === "save") catalogSaveCurrent();
+    });
+    body.addEventListener("change", function(e){
+      const box = e.target.closest("[data-catalog-pick]"); if(!box) return;
+      if(box.checked) catalogState.selected.add(box.dataset.catalogPick); else catalogState.selected.delete(box.dataset.catalogPick);
+      const item = box.closest(".catalog-item"); if(item) item.classList.toggle("on", box.checked);
+      const take = $("catalogTakeBtn"); if(take){ take.disabled = !catalogState.selected.size; take.textContent = "Ambil Mobil Terpilih (" + catalogState.selected.size + ")"; }
+    });
+    body.addEventListener("input", function(e){
+      if(e.target.id === "catalogSearch"){ catalogState.query = e.target.value; const list = $("catalogList"); if(list) list.innerHTML = catalogListHtml(); }
+      if(e.target.id === "catalogSaveName") catalogState.saveName = e.target.value;
+    });
+    window.addEventListener("online", function(){ if(catalogState.pendingIds.length && catalogState.user) catalogImportPending(); });
+  })();
   function itemTipe(it){ return String((it && (it.tipeMobil || it.tipe)) || "").trim(); }
   function titleCaseTipe(s){ return String(s||"").toLowerCase().replace(/(^|[\s\-])([a-z])/g, function(m,p,c){ return p + c.toUpperCase(); }); }
   function distinctTipes(plates){ const out=[]; (plates||[]).forEach(function(p){ const v=itemTipe(p); if(v && out.indexOf(v)===-1) out.push(v); }); return out; }
@@ -3289,7 +3858,7 @@ document.addEventListener("keydown", e => {
 
   function templateBrand(){ for(const v of VIEWS){ const b=(templateData&&templateData[v]&&templateData[v].brand)||(viewData[v]&&viewData[v].brand); if(b&&String(b).trim().toLowerCase()!=="tidak diketahui") return titleCaseTipe(b); } return ""; }
   function normTipeKey(s){ return String(s||"").trim().toLowerCase().replace(/\s+/g, " "); }
-  function getAITipe(){ const _bt = bulkTpl(); if(_bt && _bt.data){ const _bb = brandFromTemplate(_bt.data); if(_bb) return _bb; } const tb=templateBrand(); if(tb) return tb; if(activeTipeMobil && String(activeTipeMobil).trim() && String(activeTipeMobil).trim().toLowerCase()!=="tidak diketahui") return titleCaseTipe(activeTipeMobil); return ""; }
+  function getAITipe(){ const _bt = bulkTpl(); if(_bt && _bt.catalogMeta && _bt.catalogMeta.catalogId) return _bt.name || ""; if(_bt && _bt.data){ const _bb = brandFromTemplate(_bt.data); if(_bb) return _bb; } const tb=templateBrand(); if(tb) return tb; if(activeTipeMobil && String(activeTipeMobil).trim() && String(activeTipeMobil).trim().toLowerCase()!=="tidak diketahui") return titleCaseTipe(activeTipeMobil); return ""; }
   function brandFromTemplate(tpl){ if(!tpl) return ""; for(const v of VIEWS){ const b=tpl[v] && tpl[v].brand; if(b && String(b).trim() && String(b).trim().toLowerCase()!=="tidak diketahui") return titleCaseTipe(b); } return ""; }
   function vaultNameForPlates(plates){ try { return mostFrequentTipe(plates || []) || ""; } catch (e) { return ""; } }
   function aiVaultNameForPlates(plates){ const ai=getAITipe(); if(ai) return ai; return vaultNameForPlates(plates); }
@@ -4252,7 +4821,7 @@ document.addEventListener("keydown", e => {
       carDrafts = carDrafts.filter(function(x){ return x.id !== _did; });
       if(carDrafts.length !== _before){ try{ await saveCarDrafts(); }catch(e){} try{ renderCarDraftList(); }catch(e){} }
     }
-    setActiveTipe((viewData && viewData[currentView] && viewData[currentView].brand) || "");
+    setActiveTipe(catalogLockedNameForAi() || (viewData && viewData[currentView] && viewData[currentView].brand) || "");
     editorOpen = false;
     activeVaultIndex = -1;
     await lsSet("platActiveVaultIndex", -1);
@@ -4384,7 +4953,7 @@ document.addEventListener("keydown", e => {
       carDrafts = carDrafts.filter(function(x){ return x.id !== _did; });
       if(carDrafts.length !== _before){ try{ await saveCarDrafts(); }catch(e){} try{ renderCarDraftList(); }catch(e){} }
     }
-    setActiveTipe((viewData && viewData[currentView] && viewData[currentView].brand) || "");
+    setActiveTipe(catalogLockedNameForAi() || (viewData && viewData[currentView] && viewData[currentView].brand) || "");
     editorOpen = carTemplates.length > 1;
     activeVaultIndex = -1;
     await lsSet("platActiveVaultIndex", -1);
@@ -5350,7 +5919,15 @@ document.addEventListener("keydown", e => {
   });
   function applyAiBox(r, targetView = currentView) {
     const st = viewData[targetView];
-    if (r.brand && typeof r.brand === "string" && r.brand.trim().toLowerCase() !== "tidak diketahui") {
+    const _lockedName = (typeof catalogLockedNameForAi === "function" ? catalogLockedNameForAi() : "") || "";
+    st.calibSource = "ai"; st.calibChecked = false; st.calibUpdatedAt = Date.now();
+    if(templateData && templateData[targetView]){ templateData[targetView].calibSource = "ai"; templateData[targetView].calibChecked = false; templateData[targetView].calibUpdatedAt = st.calibUpdatedAt; }
+    if(_lockedName){
+      VIEWS.forEach(v => { viewData[v].brand = _lockedName; if(templateData && templateData[v]) templateData[v].brand = _lockedName; });
+      if(targetView === currentView){ $("carBrandText").textContent = _lockedName; $("carBrandText").hidden = false; }
+      setActiveTipe(_lockedName);
+    }
+    if (!_lockedName && r.brand && typeof r.brand === "string" && r.brand.trim().toLowerCase() !== "tidak diketahui") {
       VIEWS.forEach(v => {
         viewData[v].brand = r.brand;
         if (templateData && templateData[v]) templateData[v].brand = r.brand;
@@ -5372,7 +5949,8 @@ document.addEventListener("keydown", e => {
     const missing = v.some(n => !isFinite(n) || n < 0) || v[2] <= v[0] || v[3] <= v[1];
     if (missing) {
       st.hidden = true;
-      if (templateData && templateData[targetView]) templateData[targetView].hidden = true;
+      st.calibAiKey = (typeof catalogCalibKey === "function" ? catalogCalibKey(st) : "");
+      if (templateData && templateData[targetView]){ templateData[targetView].hidden = true; templateData[targetView].calibAiKey = st.calibAiKey; }
       if (targetView === currentView) { hidePlateChk.checked = true; applyPlate(); }
       return false;
     }
@@ -5385,7 +5963,9 @@ document.addEventListener("keydown", e => {
     st.scale = window.innerWidth >= 980 ? clamp(Math.round(frac * REF_W / PLATE_W * 1000) / 10, 10, 200) : clamp(Math.round(frac * REF_W / PLATE_W * 100), 10, 200);
 
 // Perubahan 7: Desktop apply AI ulang setelah layout final
+    st.calibAiKey = (typeof catalogCalibKey === "function" ? catalogCalibKey(st) : "");
     if (templateData && templateData[targetView]) {
+      templateData[targetView].calibAiKey = st.calibAiKey;
       templateData[targetView].left = st.left;
       templateData[targetView].top = st.top;
       templateData[targetView].scale = st.scale;
@@ -6652,15 +7232,19 @@ document.addEventListener("keydown", e => {
     multiCars.forEach(function(c, idx){
       let _ai = "";
       try{ const _d = c.data || {}; for(const _v of VIEWS){ if(_d[_v] && _d[_v].brand){ _ai = String(_d[_v].brand).trim(); break; } } }catch(e){}
-      const base = _ai || multiCleanName(c.name) || ("Mobil Baru " + (idx+1));
-      let ex = carTemplates.find(function(t){ return String(t.name||"").trim().toLowerCase() === base.toLowerCase(); });
+      const exById = c.id ? carTemplates.find(function(t){ return t.id === c.id; }) : null;
+      const lockedName = (exById && exById.catalogMeta && exById.catalogMeta.catalogId) ? exById.name : (c.catalogId ? c.name : "");
+      const base = lockedName || _ai || multiCleanName(c.name) || ("Mobil Baru " + (idx+1));
+      let ex = exById || carTemplates.find(function(t){ return String(t.name||"").trim().toLowerCase() === base.toLowerCase(); });
       if(ex && savedIds.indexOf(ex.id) !== -1) ex = null;
       if(ex){
+        if(lockedName){ ex.name = lockedName; VIEWS.forEach(function(v){ if(c.data && c.data[v]) c.data[v].brand = lockedName; }); }
         ex.data = JSON.parse(JSON.stringify(c.data));
         ex.updatedAt = now;
         savedIds.push(ex.id);
       } else {
-        const entry = { id: "car_" + now + "_" + idx + "_" + Math.random().toString(36).slice(2,6), name: carTplUniqueName(base), data: JSON.parse(JSON.stringify(c.data)), createdAt: now, updatedAt: now };
+        const entry = { id: "car_" + now + "_" + idx + "_" + Math.random().toString(36).slice(2,6), name: lockedName || carTplUniqueName(base), data: JSON.parse(JSON.stringify(c.data)), createdAt: now, updatedAt: now };
+        if(c.catalogId) entry.catalogMeta = { catalogId: c.catalogId, nameLocked: true, photos: {} };
         carTemplates.push(entry);
         savedIds.push(entry.id);
       }
@@ -6723,6 +7307,7 @@ document.addEventListener("keydown", e => {
       const nm = String($("carTplNameInput").value || "").trim();
       // Jika user ganti nama di input dan entry aktif ada, hormati nama baru itu (tolak kalau duplikat).
       const ex = carTemplates.find(function(t){ return t.id === activeCarTplId; });
+      if(ex && ex.catalogMeta && ex.catalogMeta.catalogId && nm && nm !== ex.name) return showToast("Nama mobil katalog terkunci. Ganti nama di showroom.", true);
       if(ex && nm && nm !== ex.name){
         if(carTemplates.some(function(t){ return t.id !== ex.id && String(t.name||"").trim().toLowerCase() === nm.toLowerCase(); })) return showToast("Nama sudah dipakai template lain", true);
         ex.name = nm;
@@ -6896,6 +7481,7 @@ document.addEventListener("keydown", e => {
       if (_t && ["studio", "plat", "preset", "bulk", "csv", "history", "settings"].includes(_t) && _t !== "studio") setTab(_t);
       else { try { document.body.dataset.activeTab = "studio"; } catch (e) {} }
     } catch (e) {}
+    try{ catalogHandlePendingSend(); }catch(e){}
   });
   if ("serviceWorker" in navigator && !window.AndroidBridge) {
     window.addEventListener("load", () => {
