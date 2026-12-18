@@ -427,7 +427,7 @@ async function initFirebase(){
   await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   state.mode="firebase";state.firebaseReady=true;
   firebase.auth().onAuthStateChanged(user=>{state.user=user;subscribeCars();renderAll()});
- }catch(e){console.warn(e);state.mode="local";state.cars=(await idbAll()).map(normalizeCar);setSync("Firebase gagal, lokal");toast("Firebase gagal dimuat, mode lokal dipakai",true);renderAll()}
+ }catch(e){console.warn(e);state.fbError=((e&&e.code)?e.code+" ":"")+((e&&e.message)||String(e));state.mode="local";state.cars=(await idbAll()).map(normalizeCar);setSync("Firebase gagal, lokal");toast("Firebase gagal: "+state.fbError,true);renderAll()}
 }
 function carsCollection(){return firebase.firestore().collection("users").doc(state.user.uid).collection("cars")}
 function subscribeCars(){
@@ -543,7 +543,7 @@ function renderSettings(){
   <div class="kv"><span>Status</span><b>${state.mode==="firebase"?"Firebase aktif":"Mode lokal"}</b></div>
   <div class="kv"><span>Project</span><b>${esc(cfg&&cfg.projectId?cfg.projectId:"Belum diisi")}</b></div>
   <div class="kv"><span>Akun</span><b>${esc(state.user?state.user.email:"Belum login")}</b></div>
-  ${state.mode!=="firebase"?`<p class="muted" style="margin-top:10px">Isi <code>firebase.json</code> di repo, lalu refresh. Selama belum diisi, data tersimpan lokal di perangkat ini.</p>`:""}`;
+  ${state.fbError?`<p class="muted" style="margin-top:10px;word-break:break-word">Error: ${esc(state.fbError)}</p>`:state.mode!=="firebase"?`<p class="muted" style="margin-top:10px">Isi <code>firebase.json</code> di repo, lalu refresh. Selama belum diisi, data tersimpan lokal di perangkat ini.</p>`:""}`;
  if(state.mode!=="firebase"){$("authBox").innerHTML="";return}
  if(state.user){$("authBox").innerHTML=`<div class="btn-row" style="margin-top:12px"><button class="btn btn-muted" type="button" data-action="logout">Logout</button></div>`;return}
  $("authBox").innerHTML=`
