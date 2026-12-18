@@ -3395,7 +3395,7 @@ document.addEventListener("keydown", e => {
     const missing = VIEWS.filter(function(v){ return assigned.indexOf(v) === -1; });
     const calib = ["depan", "belakang"].filter(function(v){
       const p = photos.find(function(x){ return x && x.side === v; });
-      return p && !(p.calibration && p.calibration.checked);
+      return p && !(p.calibration && (p.calibration.checked || p.calibration.aiDone || p.calibration.source === "ai" || p.calibration.source === "manual"));
     });
     const backup = photos.filter(function(p){ return p && !p.side; }).length;
     let text = "";
@@ -3412,7 +3412,7 @@ document.addEventListener("keydown", e => {
   function catalogInfoFromData(data){
     const assigned = VIEWS.filter(function(v){ return data && data[v] && data[v].img; });
     const missing = VIEWS.filter(function(v){ return assigned.indexOf(v) === -1; });
-    const calib = ["depan", "belakang"].filter(function(v){ return data && data[v] && data[v].img && !data[v].calibChecked; });
+    const calib = ["depan", "belakang"].filter(function(v){ return data && data[v] && data[v].img && !data[v].calibChecked && data[v].calibSource !== "ai" && data[v].calibSource !== "manual"; });
     const parts = [];
     if(missing.length) parts.push("Kurang foto: " + missing.map(function(v){ return VIEW_LABEL[v]; }).join(", "));
     if(calib.length) parts.push("Kalibrasi belum dicek: " + calib.map(function(v){ return VIEW_LABEL[v]; }).join(", "));
