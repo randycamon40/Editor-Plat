@@ -325,7 +325,7 @@ function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="toast 
 function defaultCalibration(){return{left:"50%",top:"80%",scale:100,rotate:0,skewX:0,skewY:0,noise:30,blur:0,radius:7,borderThickness:3,nopolSize:50,tahunSize:25,tinggi:100,tahunTinggi:80,thickness:0,autofit:true,showLogo:true,nopolY:4,tahunY:-8.5,showDot:true,showFrame:false,emboss:false,lebarNopol:85,frameW:105,frameH:125,hidden:false,logoX:-2,logoY:-30,logoW:104,logoH:150,source:"none",checked:false,aiStatus:"none",updatedAt:null}}
 function normalizeCar(raw){
  const car=Object.assign({id:uid(),name:"Mobil Baru",nameSource:"gudang",createdAt:Date.now(),updatedAt:Date.now(),deletedAt:null,version:1,photos:[]},raw||{});
- car.photos=(car.photos||car.photosMeta||[]).map(p=>Object.assign({id:uid(),fileName:"foto.jpg",side:null,img:null,thumb:"",hash:"",createdAt:Date.now()},p,{calibration:Object.assign(defaultCalibration(),p.calibration||{})}));
+ car.photos=(Array.isArray(car.photosMeta)?car.photosMeta:(car.photos||[])).map(p=>Object.assign({id:uid(),fileName:"foto.jpg",side:null,img:null,thumb:"",hash:"",createdAt:Date.now()},p,{calibration:Object.assign(defaultCalibration(),p.calibration||{})}));
  delete car.photosMeta;
  return car;
 }
