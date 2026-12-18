@@ -263,7 +263,7 @@ body.progress-lock{overflow:hidden}
     <button class="btn btn-accent btn-xs" id="continueBtn" type="button">Lanjut Kerja</button>
     <button class="btn btn-muted btn-xs" id="selectModeBtn" type="button">Pilih untuk Nopol</button>
     <button class="btn btn-muted btn-xs" id="importZipBtn" type="button">Import ZIP</button>
-    <button class="btn btn-muted btn-xs" id="addCarBtn" type="button">Tambah Mobil</button>
+    <button class="btn btn-muted btn-xs" id="addCarBtn" type="button">Import Foto</button>
     <button class="btn btn-contrast btn-xs" id="aiMassBtn" type="button">AI Massal D/B</button>
    </div>
    <div class="chips" id="filterChips"></div>
@@ -372,7 +372,7 @@ function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="toast 
 function defaultCalibration(){return{left:"50%",top:"80%",scale:100,rotate:0,skewX:0,skewY:0,noise:30,blur:0,radius:7,borderThickness:3,nopolSize:50,tahunSize:25,tinggi:100,tahunTinggi:80,thickness:0,autofit:true,showLogo:true,nopolY:4,tahunY:-8.5,showDot:true,showFrame:false,emboss:false,lebarNopol:85,frameW:105,frameH:125,hidden:false,logoX:-2,logoY:-30,logoW:104,logoH:150,source:"none",checked:false,aiStatus:"none",updatedAt:null}}
 function normalizeCar(raw){
  const car=Object.assign({id:uid(),name:"Mobil Baru",nameSource:"gudang",createdAt:Date.now(),updatedAt:Date.now(),deletedAt:null,version:1,photos:[]},raw||{});
- car.photos=(car.photos||car.photosMeta||[]).map(p=>Object.assign({id:uid(),fileName:"foto.jpg",side:null,img:null,thumb:"",hash:"",createdAt:Date.now()},p,{calibration:Object.assign(defaultCalibration(),p.calibration||{})}));
+ car.photos=((car.photos&&car.photos.length)?car.photos:(car.photosMeta||car.photos||[])).map(p=>Object.assign({id:uid(),fileName:"foto.jpg",side:null,img:null,thumb:"",hash:"",createdAt:Date.now()},p,{calibration:Object.assign(defaultCalibration(),p.calibration||{})}));
  delete car.photosMeta;
  return car;
 }
@@ -511,9 +511,10 @@ async function saveCar(car){
 }
 async function loadCarPhotos(car,force){
  if(!car||state.mode!=="firebase"||!state.user)return car;
- if(!force&&car.photos.every(p=>p.img))return car;
+ if(!force&&car.photos.length&&car.photos.every(p=>p.img))return car;
  const snap=await carsCollection().doc(car.id).collection("photos").get();
  const map=new Map(snap.docs.map(d=>[d.id,d.data()]));
+  snap.docs.forEach(d=>{if(!car.photos.some(p=>p.id===d.id)){const x=d.data();car.photos.push(Object.assign({id:d.id,fileName:"foto.jpg",side:null,img:null,thumb:"",hash:"",createdAt:Date.now()},x,{id:d.id,calibration:Object.assign(defaultCalibration(),x.calibration||{})}))}});
  car.photos.forEach(p=>{const d=map.get(p.id);if(d){p.img=d.img||p.img;p.thumb=d.thumb||p.thumb}});
  return car;
 }
@@ -561,7 +562,7 @@ function renderCatalog(){
  const host=$("catalogHost");
  if(state.mode==="firebase"&&!state.user){host.innerHTML=`<div class="empty"><b>Login dulu</b><p>Masuk dengan akun yang sama di PC dan HP supaya katalognya sama.</p><br><button class="btn btn-accent" type="button" data-action="go-settings">Buka Setelan</button></div>`;return}
  const cars=filteredCars();
- if(!cars.length){host.innerHTML=`<div class="empty"><b>${activeCars().length?"Tidak ada yang cocok":"Katalog masih kosong"}</b><p>${activeCars().length?"Coba ubah pencarian atau filter.":"Import ZIP berisi folder mobil, atau tambah satu mobil manual."}</p><br><div class="btn-row" style="justify-content:center"><button class="btn btn-accent" type="button" data-action="import-zip">Import ZIP</button><button class="btn btn-muted" type="button" data-action="add-car">Tambah Mobil</button></div></div>`;return}
+ if(!cars.length){host.innerHTML=`<div class="empty"><b>${activeCars().length?"Tidak ada yang cocok":"Katalog masih kosong"}</b><p>${activeCars().length?"Coba ubah pencarian atau filter.":"Import ZIP berisi folder mobil, atau tambah satu mobil manual."}</p><br><div class="btn-row" style="justify-content:center"><button class="btn btn-accent" type="button" data-action="import-zip">Import ZIP</button><button class="btn btn-muted" type="button" data-action="add-car">Import Foto</button></div></div>`;return}
  host.innerHTML=`<div class="grid">${cars.map(car=>{const st=carStatus(car),thumb=carThumb(car),info=carMissingInfo(car),selected=state.selectedSend.has(car.id);return `<button type="button" class="car-card${selected?" selected":""}" data-action="${state.selectMode?"toggle-send":"detail"}" data-id="${car.id}">
   ${state.selectMode?`<span class="select-check">${selected?"✓":""}</span>`:""}
   <span class="car-thumb">${thumb?`<img src="${thumb}" alt="${esc(car.name)}" loading="lazy">`:"▦"}</span>
@@ -764,6 +765,28 @@ async function confirmZipImport(){
  }catch(e){console.warn(e);hideProgress();toast("Import berhenti: "+e.message,true);renderAll();closeSheet()}
 }
 /* Tambah manual */
+async function importPhotosDirect(files){
+ if(offlineCatalogWarn("Simpan ke katalog"))return;
+ if(files.length>4&&files.length%4!==0){toast(files.length+" foto dipilih. Kalau lebih dari 4, jumlahnya harus kelipatan 4 supaya tidak kecampur antar mobil. Cek lagi, mungkin ada foto yang kelewat.",true);return}
+ const totalCars=Math.ceil(files.length/4);let doneCars=0,donePhotos=0;
+ showProgress("Import Foto","Menyiapkan foto…",0,false,{done:0,total:files.length});
+ try{
+  for(let gi=0;gi<totalCars;gi++){
+   const photos=[];
+   for(let pi=0;pi<4&&gi*4+pi<files.length;pi++){
+    const file=files[gi*4+pi];
+    updateProgress("Mobil "+(gi+1)+"/"+totalCars+" · foto "+(pi+1)+"/4",donePhotos/files.length*100,{done:donePhotos,total:files.length});
+    photos.push(await processImageBlob(file,file.name));donePhotos++;
+   }
+   const car=normalizeCar({name:"Belum Ada Nama "+(activeCars().filter(c=>/^Belum Ada Nama/.test(c.name)).length+1),nameSource:"gudang",photos});
+   state.cars.unshift(car);photos.forEach(p=>markDirty(car,p.id));
+   await saveCar(car);doneCars++;
+   updateProgress(doneCars+" mobil masuk katalog",donePhotos/files.length*100,{done:donePhotos,total:files.length});
+  }
+  renderAll();hideProgress();closeSheet();
+  toast(doneCars+" mobil masuk katalog. Nama dan sisi diedit belakangan.");
+ }catch(e){console.warn(e);hideProgress();renderAll();toast("Import berhenti: "+e.message,true)}
+}
 function openManualAdd(){
  const restoreName=state.manualPendingName||"";
  if(!state.manualDraft||!restoreName)state.manualDraft={files:[]};
@@ -1477,7 +1500,7 @@ async function handleAction(action,el){
  if(action==="stop-ai"){state.aiCancel=true;if(state.aiAbort)state.aiAbort.abort();toast("Menghentikan AI…");return}
  if(action==="go-settings"){closeSheet();switchView("settings");return}
  if(action==="import-zip"){$("zipInput").click();return}
- if(action==="add-car")return openManualAdd();
+ if(action==="add-car"){state.photoPick={type:"import"};$("photoInput").multiple=true;$("photoInput").click();return}
  if(action==="photo-menu-back"){renderEditor(false);return}
  if(action==="detail")return openDetail(id);
  if(action==="open-editor")return openEditor(id,el.dataset.tab||"");
@@ -1620,7 +1643,7 @@ $("lightboxClose").addEventListener("click",()=>$("lightbox").classList.remove("
 $("searchInput").addEventListener("input",e=>{state.query=e.target.value;renderCatalog()});
 $("sortSelect").addEventListener("change",e=>{state.sort=e.target.value;renderCatalog()});
 $("importZipBtn").addEventListener("click",()=>$("zipInput").click());
-$("addCarBtn").addEventListener("click",openManualAdd);
+$("addCarBtn").addEventListener("click",()=>{state.photoPick={type:"import"};$("photoInput").multiple=true;$("photoInput").click()});
 $("selectModeBtn").addEventListener("click",()=>{state.selectMode=!state.selectMode;if(!state.selectMode)state.selectedSend.clear();renderCatalog()});
 $("cancelSendBtn").addEventListener("click",()=>{state.selectMode=false;state.selectedSend.clear();renderCatalog()});
 $("sendSelectedBtn").addEventListener("click",()=>sendCarsToIndex(Array.from(state.selectedSend)));
@@ -1644,11 +1667,7 @@ $("photoInput").addEventListener("change",async e=>{
  if(!files.length||!state.photoPick)return;
  const pick=state.photoPick;state.photoPick=null;
  try{
-  if(pick.type==="manual"){
-   state.manualDraft.files=files;
-   $("manualPreview").textContent=files.length+" foto dipilih: "+files.map(f=>f.name).join(", ");
-   return;
-  }
+  if(pick.type==="import"){await importPhotosDirect(files);return}
   const car=carById(pick.carId);if(!car)return;
   if(offlineCatalogWarn("Simpan ke katalog"))return;
   showProgress("Memproses Foto",car.name,0,false,{done:0,total:files.length});
