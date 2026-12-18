@@ -2226,6 +2226,20 @@ body.lock{overflow:hidden}
     <div class="btn-pair" style="flex-direction:column; gap:8px;" id="swapTargetBtns"></div>
   </div>
 </div>
+<div class="sheet" id="deleteSheet" data-sheet>
+  <div class="sheet-panel small">
+    <div class="sheet-head">
+      <h2>Hapus</h2>
+      <button type="button" id="closeDeleteBtn" class="icon-act" aria-label="Tutup"[STRIPPED 12 bytes]"i"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="sheet-text" id="deleteSheetText" style="margin-bottom:12px">Pilih yang mau dihapus.</p>
+    <div class="btn-pair" style="flex-direction:column; gap:8px;">
+      <button type="button" class="btn btn-danger" id="deleteSideBtn">Hapus Sisi Ini</button>
+      <button type="button" class="btn btn-danger" id="deleteCarBtn">Hapus Mobil Ini</button>
+      <button type="button" class="btn btn-muted" id="cancelDeleteBtn">Batal</button>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="colorPickerSheet" data-sheet>
   <div class="sheet-panel small">
     <div class="sheet-head">
@@ -2923,17 +2937,17 @@ document.addEventListener("keydown", e => {
       document.documentElement.style.setProperty("--noise-img", "url(" + c.toDataURL("image/png") + ")");
     } catch (e) {}
   })();
-  function defaultState() {
+  function defaultState(view) {
     return {
       img: null, brand: "", left: "50%", top: "80%", scale: 100, rotate: 0, skewX: 0, skewY: 0,
       noise: 30, blur: 0, radius: 7, borderThickness: 3, nopolSize: 50, tahunSize: 25,
-      tinggi: 100, tahunTinggi: 80, thickness: 0, autofit: true, showLogo: true, nopolY: 4, tahunY: -8.5, showDot: true, showFrame: false, emboss: false, lebarNopol: 85, frameW: 105, frameH: 125, hidden: false, logoX: -2, logoY: -30, logoW: 104, logoH: 150, calibSource: "", calibChecked: false, calibUpdatedAt: 0, calibAiKey: ""
+      tinggi: 100, tahunTinggi: 80, thickness: 0, autofit: true, showLogo: true, nopolY: 4, tahunY: -8.5, showDot: true, showFrame: false, emboss: false, lebarNopol: 85, frameW: 105, frameH: 125, hidden: view === "kiri" || view === "kanan", logoX: -2, logoY: -30, logoW: 104, logoH: 150, calibSource: "", calibChecked: false, calibUpdatedAt: 0, calibAiKey: ""
     };
   }
-  function freshState(old, img) {
-    const n = defaultState();
+  function freshState(old, img, view) {
+    const n = defaultState(view);
     if (old) TEXT_KEYS.forEach(k => { if (old[k] !== undefined) n[k] = old[k]; });
-    if (old && old.img) ["left", "top", "scale", "rotate", "skewX", "skewY", "noise", "blur", "radius", "borderThickness", "hidden", "brand"].forEach(k => { if (old[k] !== undefined) n[k] = old[k]; });
+    if (old && old.img) ["left", "top", "scale", "rotate", "skewX", "skewY", "noise", "blur", "radius", "borderThickness", "hidden", "brand", "calibSource", "calibUpdatedAt"].forEach(k => { if (old[k] !== undefined) n[k] = old[k]; });
     n.img = img || null;
     return n;
   }
@@ -3007,7 +3021,7 @@ document.addEventListener("keydown", e => {
     return { n: nFit, y: yFit };
   }
   let viewData = {};
-  VIEWS.forEach(v => viewData[v] = defaultState());
+  VIEWS.forEach(v => viewData[v] = defaultState(v));
   let currentView = "depan";
   let historyBatches = [];
   let bulkItems = [];
@@ -3575,13 +3589,13 @@ document.addEventListener("keydown", e => {
     for(const v of VIEWS){
       const meta = (car.photosMeta || []).find(function(p){ return p && p.side === v; });
       const full = photos.find(function(p){ return meta && p.id === meta.id; }) || photos.find(function(p){ return p.side === v; });
-      const base = target && target.data && target.data[v] ? JSON.parse(JSON.stringify(target.data[v])) : defaultState();
+      const base = target && target.data && target.data[v] ? JSON.parse(JSON.stringify(target.data[v])) : defaultState(v);
       if(full && full.img){
         const cal = full.calibration || (meta && meta.calibration) || {};
         data[v] = Object.assign(base, {
           img: full.img, brand: car.name || "",
           left: cal.left || "50%", top: cal.top || "80%", scale: Number(cal.scale) || 100,
-          rotate: Number(cal.rotate) || 0, skewX: Number(cal.skewX) || 0, skewY: Number(cal.skewY) || 0, hidden: !!cal.hidden,
+          rotate: Number(cal.rotate) || 0, skewX: Number(cal.skewX) || 0, skewY: Number(cal.skewY) || 0, hidden: (v === "kiri" || v === "kanan") && (!cal.source || cal.source === "none") ? true : !!cal.hidden,
           calibSource: cal.source || "none", calibChecked: !!cal.checked, calibUpdatedAt: cal.updatedAt || 0, calibAiKey: cal.source === "ai" ? catalogCalibKey(cal) : ""
         });
         metaPhotos[v] = { photoId: full.id, fileName: full.fileName || (meta && meta.fileName) || (v + ".jpg"), hash: full.hash || (meta && meta.hash) || "", thumb: full.thumb || (meta && meta.thumb) || "", imgKey: await catalogHashText(full.img), calibration: JSON.parse(JSON.stringify(cal)) };
@@ -4383,6 +4397,10 @@ document.addEventListener("keydown", e => {
   function loadViewState() { loadViewStateCore(); }
   function loadViewStateCore() {
     const st = viewData[currentView];
+    if (st.img && (currentView === "kiri" || currentView === "kanan") && (!st.calibSource || st.calibSource === "none") && !st.hidden) {
+      st.hidden = true;
+      if (templateData && templateData[currentView]) { templateData[currentView].hidden = true; scheduleTemplateSave(); }
+    }
     stage.dataset.wallpaper = currentView;
     refreshViewTabs();
     if (st.img) {
@@ -4440,13 +4458,25 @@ document.addEventListener("keydown", e => {
   });
   hidePlateChk.addEventListener("change", async () => {
     const prev = viewData[currentView].hidden;
+    const prevSource = viewData[currentView].calibSource;
     viewData[currentView].hidden = hidePlateChk.checked;
+    viewData[currentView].calibSource = "manual";
+    viewData[currentView].calibUpdatedAt = Date.now();
     if (templateData) {
       const prevTpl = templateData[currentView] ? templateData[currentView].hidden : undefined;
-      if (templateData[currentView]) templateData[currentView].hidden = hidePlateChk.checked;
+      const prevTplSource = templateData[currentView] ? templateData[currentView].calibSource : undefined;
+      if (templateData[currentView]) {
+        templateData[currentView].hidden = hidePlateChk.checked;
+        templateData[currentView].calibSource = "manual";
+        templateData[currentView].calibUpdatedAt = viewData[currentView].calibUpdatedAt;
+      }
       if (!await saveTemplate()) {
         viewData[currentView].hidden = prev;
-        if (templateData[currentView]) templateData[currentView].hidden = prevTpl;
+        viewData[currentView].calibSource = prevSource;
+        if (templateData[currentView]) {
+          templateData[currentView].hidden = prevTpl;
+          templateData[currentView].calibSource = prevTplSource;
+        }
         hidePlateChk.checked = prev;
       }
     }
@@ -4528,7 +4558,7 @@ document.addEventListener("keydown", e => {
     // Perilaku lama untuk 1-4 foto: isi sudut kosong dulu, kalau penuh timpa dari awal.
     if(!photos || !photos.length) return 0;
     if(photos.length === 1){
-      viewData[currentView] = freshState(viewData[currentView], photos[0]);
+      viewData[currentView] = freshState(viewData[currentView], photos[0], currentView);
       loadViewState();
       return 1;
     }
@@ -4538,7 +4568,7 @@ document.addEventListener("keydown", e => {
     photos.forEach(function(data, i){
       if(!data) return;
       const view = targetViews[i % targetViews.length];
-      viewData[view] = freshState(viewData[view], data);
+      viewData[view] = freshState(viewData[view], data, view);
       n++;
     });
     loadViewState();
@@ -4550,7 +4580,7 @@ document.addEventListener("keydown", e => {
     if (files.length === 1) {
       const data = await readImageFile(files[0]);
       if (data) {
-        viewData[currentView] = freshState(viewData[currentView], data);
+        viewData[currentView] = freshState(viewData[currentView], data, currentView);
         loadViewState();
         showToast("Foto dimuat, silakan atur plat \u2713");
       } else {
@@ -4620,12 +4650,81 @@ document.addEventListener("keydown", e => {
     showToast("Posisi gambar ditukar ✓");
   });
   $("closeSwapBtn").addEventListener("click", () => closeSheet("swapSheet"));
-  $("removeImgBtn").addEventListener("click", async () => {
-    const ok = await askConfirm("Hapus Foto?", "Foto pada sudut ini akan dihapus dari kanvas.", "Hapus");
+  $("removeImgBtn").addEventListener("click", () => {
+    $("deleteSheetText").textContent = "Pilih yang mau dihapus. Sisi aktif: " + VIEW_LABEL[currentView] + ".";
+    openSheet("deleteSheet");
+  });
+  $("closeDeleteBtn").addEventListener("click", () => closeSheet("deleteSheet"));
+  $("cancelDeleteBtn").addEventListener("click", () => closeSheet("deleteSheet"));
+  $("deleteSideBtn").addEventListener("click", async () => {
+    const view = currentView;
+    const ok = await askConfirm("Hapus Sisi Ini?", "Foto sisi " + VIEW_LABEL[view] + " akan dihapus dari kanvas.", "Hapus Sisi");
     if (!ok) return;
-    viewData[currentView] = freshState(viewData[currentView], null);
+    closeSheet("deleteSheet");
+    viewData[view] = freshState(viewData[view], null, view);
+    if (templateData && templateData[view]) {
+      templateData[view] = freshState(templateData[view], null, view);
+      scheduleTemplateSave();
+    }
     loadViewState();
-    showToast("Foto sudut ini dihapus");
+    showToast("Foto sisi " + VIEW_LABEL[view] + " dihapus");
+  });
+  $("deleteCarBtn").addEventListener("click", async () => {
+    if (typeof multiMode !== "undefined" && multiMode && multiCars[multiIndex]) {
+      const car = multiCars[multiIndex];
+      const ok = await askConfirm("Hapus Mobil Ini?", "Mobil \"" + multiCleanName(car.name) + "\" akan dihapus dari daftar Atur Semua.", "Hapus Mobil");
+      if (!ok) return;
+      closeSheet("deleteSheet");
+      multiCars.splice(multiIndex, 1);
+      if (!multiCars.length) {
+        multiMode = false;
+        multiIndex = 0;
+        VIEWS.forEach(v => viewData[v] = defaultState(v));
+      } else {
+        multiIndex = Math.min(multiIndex, multiCars.length - 1);
+        const nextCar = multiCars[multiIndex];
+        VIEWS.forEach(v => viewData[v] = Object.assign(defaultState(v), (nextCar.data && nextCar.data[v]) || {}));
+      }
+      currentView = "depan";
+      loadViewState();
+      multiRender();
+      updateTemplateUI();
+      showToast("Mobil dihapus dari Atur Semua");
+      return;
+    }
+    const tpl = carTemplates.find(function(t){ return t.id === activeCarTplId; });
+    if (tpl) {
+      const ok = await deleteCarTemplateById(tpl.id);
+      if (ok) {
+        closeSheet("deleteSheet");
+        loadViewState();
+      }
+      return;
+    }
+    const ok = await askConfirm("Hapus Mobil Ini?", "Semua foto sisi mobil ini akan dikosongkan dari Kanvas.", "Hapus Mobil");
+    if (!ok) return;
+    closeSheet("deleteSheet");
+    if (activeDraftId) {
+      const draftId = activeDraftId;
+      activeDraftId = "";
+      carDrafts = carDrafts.filter(function(d){ return d.id !== draftId; });
+      try { await saveCarDrafts(); renderCarDraftList(); } catch (e) {}
+    }
+    templateData = null;
+    bulkItems = [];
+    editIndex = -1;
+    cancelEditUI();
+    activeCarTplId = "";
+    try { await persistActiveCarTplId(); } catch (e) {}
+    try { await lsRemove(TEMPLATE_STORAGE_KEY); } catch (e) {}
+    try { await lsRemove(BULK_STORAGE_KEY); } catch (e) {}
+    VIEWS.forEach(v => viewData[v] = defaultState(v));
+    currentView = "depan";
+    editorOpen = false;
+    updateTemplateUI();
+    renderBulk();
+    loadViewState();
+    showToast("Mobil ini dihapus dari Kanvas");
   });
   ["dragenter", "dragover"].forEach(n => stage.addEventListener(n, e => { e.preventDefault(); stage.classList.add("dragover"); }));
   ["dragleave", "dragend"].forEach(n => stage.addEventListener(n, e => { e.preventDefault(); stage.classList.remove("dragover"); }));
@@ -7068,7 +7167,7 @@ document.addEventListener("keydown", e => {
     d.photos.forEach(function(photo, i){
       const v = VIEWS[i];
       if(!v) return;
-      viewData[v] = freshState(viewData[v], photo);
+      viewData[v] = freshState(viewData[v], photo, v);
     });
     bulkCarTplId = "";
     try{ await lsSet("platBulkCarTplId", ""); }catch(e){}
@@ -7204,7 +7303,7 @@ document.addEventListener("keydown", e => {
       const data = {};
       VIEWS.forEach(function(v, vi){
         const photo = (c.photos && c.photos[vi]) || null;
-        data[v] = freshState(null, photo);
+        data[v] = freshState(null, photo, v);
       });
       return { id: c.id || ("multi_" + now + "_" + idx), draftId: c.draftId || c.id || "", name: c.name || ("Mobil " + (idx+1)), photos: (c.photos || []).slice(), data: data, visited: idx === 0 };
     });
