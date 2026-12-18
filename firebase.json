@@ -1,8 +1,8 @@
 {
-  apiKey: "AIzaSyBvoHiQt97hhlBICyybj2xWtx3BLjQ63oQ",
-  authDomain: "nopolstudio-katalog.firebaseapp.com",
-  projectId: "nopolstudio-katalog",
-  storageBucket: "nopolstudio-katalog.firebasestorage.app",
-  messagingSenderId: "293724474797",
-  appId: "1:293724474797:web:0ad4aabdfc45df833de524"
+  "apiKey": "AIzaSyBvoHiQt97hhlBICyybj2xWtx3BLjQ63oQ",
+  "authDomain": "nopolstudio-katalog.firebaseapp.com",
+  "projectId": "nopolstudio-katalog",
+  "storageBucket": "nopolstudio-katalog.firebasestorage.app",
+  "messagingSenderId": "293724474797",
+  "appId": "1:293724474797:web:0ad4aabdfc45df833de524"
 }
