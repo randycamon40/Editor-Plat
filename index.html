@@ -3504,13 +3504,30 @@ document.addEventListener("keydown", e => {
       if(src.error){ showToast(src.error, true); return; }
       catalogState.saveName = "";
     }
+    if(catalogState.mode === "picker" && catalogState.pendingIds.length){
+      /* Kiriman dari showroom: jangan buka modal picker dulu.
+         Modal hanya muncul kalau belum login, atau konfirmasi nama sama. */
+      try{
+        await catalogEnsureFirebase();
+        if(catalogState.user){
+          showToast("Mengambil mobil dari showroom…");
+          const ok = await catalogImportPending();
+          if(!ok) catalogState.pendingIds = [];
+          return;
+        }
+      }catch(e){
+        if(!e || e.message !== "Offline") showToast((e && e.message) || "Katalog gagal dibuka", true);
+      }
+      openSheet("catalogModal");
+      renderCatalogModal();
+      return;
+    }
     openSheet("catalogModal");
     renderCatalogModal();
     try{
       await catalogEnsureFirebase();
       renderCatalogModal();
       if(catalogState.user && catalogState.mode === "picker"){
-        if(catalogState.pendingIds.length){ catalogImportPending(); return; }
         await catalogFetchCars();
         renderCatalogModal();
       }
@@ -3648,7 +3665,7 @@ document.addEventListener("keydown", e => {
       renderCarTplSelect(); renderCarTplList();
       try{ syncCanvasTabsFromTemplates(); }catch(e){}
       if(importedIds[0]) await applyCarTpl(importedIds[0], { silent: true });
-      closeSheet("catalogModal");
+      if($("catalogModal").classList.contains("open")) closeSheet("catalogModal");
       setTab(catalogState.returnTab === "bulk" ? "bulk" : "studio");
       showToast(importedIds.length + " mobil dari katalog masuk Kanvas ✓ Mobil pertama aktif, Bulk lama tidak dihapus." + (skipped.length ? " Dilewati: " + skipped.join(", ") : ""));
       return true;
@@ -3656,10 +3673,10 @@ document.addEventListener("keydown", e => {
     finally{ catalogState.busy = false; }
   }
   async function catalogImportPending(){
-    if(!catalogState.pendingIds.length || catalogState.busy) return;
-    if(navigator.onLine === false || !catalogState.user){ renderCatalogModal(); return; }
+    if(!catalogState.pendingIds.length || catalogState.busy) return false;
+    if(navigator.onLine === false || !catalogState.user){ renderCatalogModal(); return false; }
     const ids = catalogState.pendingIds.slice();
-    await catalogImportCars(ids);
+    return await catalogImportCars(ids);
   }
   function catalogMakeThumb(dataUrl){
     return new Promise(function(resolve){
