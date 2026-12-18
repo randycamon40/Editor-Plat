@@ -266,6 +266,19 @@ body.modal-open{overflow:hidden}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .sheet-head h2{font-size:19px}
 .sheet-text{font-size:13.5px;color:var(--text-2);margin-bottom:16px}
+.update-info-btn{width:100%;justify-content:flex-start;margin-bottom:12px;text-align:left}
+.update-info-btn .chev{margin-left:auto}
+.sheet-panel.update-panel{max-width:720px}
+.update-notes{font-size:14px;line-height:1.65;color:var(--text-2)}
+.update-notes h3{font-size:16px;color:var(--text);margin:20px 0 8px}
+.update-notes h3:first-child{margin-top:0}
+.update-notes p{margin:0 0 10px}
+.update-notes ul,.update-notes ol{margin:0 0 12px;padding-left:20px}
+.update-notes li{margin:0 0 7px}
+.update-notes b{color:var(--text)}
+.update-notes pre{margin:10px 0 14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);color:var(--text);font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto;white-space:pre}
+.update-close-bar{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:5;margin:18px -18px calc(-18px - env(safe-area-inset-bottom));padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border)}
+.update-close-bar .btn{width:100%}
 #previewContainer{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 #previewContainer .vcap{font-size:12px;font-weight:800;color:var(--text-2);margin-bottom:5px}
 #previewContainer canvas{width:100%;border-radius:12px;display:block;background:var(--stage-bg)}
@@ -1973,6 +1986,7 @@ body.lock{overflow:hidden}
     </section>
     <section class="panel" id="panel-settings" data-panel="settings">
       <div class="set-col">
+        <button type="button" class="btn btn-muted update-info-btn" id="btnUpdateInfo"[STRIPPED 12 bytes]"i"><use href="[STRIPPED 111 bytes]
 <section class="box">
         <div class="box-head">
           <span class="icon-tile"><svg class="i"><use href="#n-gear"/></svg></span><div class="grow"><h2>Personalisasi Tampilan</h2>
@@ -2187,6 +2201,19 @@ body.lock{overflow:hidden}
       <textarea id="feedbackArea" class="txt" placeholder="Tuliskan masukan atau kendala yang dialami..." style="min-height:110px"></textarea>
     </div>
     <button type="button" class="btn btn-accent btn-full" id="sendFeedbackBtn"><svg class="i"><use href="#i-upload"/></svg>Kirim via Email</button>
+  </div>
+</div>
+<div class="sheet" id="updateInfoModal" data-sheet>
+  <div class="sheet-panel update-panel">
+    <div class="sheet-head">
+      <h2 id="updateInfoTitle">Update Nopol Studio</h2>
+      <button type="button" id="closeUpdateInfoBtn" class="btn btn-muted btn-xs"[STRIPPED 12 bytes]"i"><use href="#i-x"/></svg>Tutup</button>
+    </div>
+    <p class="sheet-text" id="updateInfoNote"></p>
+    <div class="update-notes" id="updateInfoBody"><p>Memuat info update...</p></div>
+    <div class="update-close-bar">
+      <button type="button" class="btn btn-accent" id="closeUpdateInfoBottomBtn">Tutup</button>
+    </div>
   </div>
 </div>
 <div class="sheet" id="exportOptionsModal" data-sheet>
@@ -2763,6 +2790,9 @@ if (typeof XLSX === "undefined") { document.write('<script src="./xlsx.full.min.
     history.pushState({ modal: id }, "");
   }
   function closeSheet(id, fromHistory = false) {
+    if (id === "updateInfoModal" && window.__updateInfoVersion) {
+      try { localStorage.setItem("platUpdateInfoSeen", window.__updateInfoVersion); } catch (e) {}
+    }
     $(id).classList.remove("open");
     if (document.querySelectorAll(".sheet.open").length === 0) {
       document.body.classList.remove("modal-open");
@@ -7598,6 +7628,7 @@ document.addEventListener("keydown", e => {
       else { try { document.body.dataset.activeTab = "studio"; } catch (e) {} }
     } catch (e) {}
     try{ catalogHandlePendingSend(); }catch(e){}
+    setTimeout(() => { try { openUpdateInfo(true); } catch (e) {} }, 600);
   });
   if ("serviceWorker" in navigator && !window.AndroidBridge) {
     window.addEventListener("load", () => {
@@ -7683,6 +7714,53 @@ document.addEventListener("keydown", e => {
     } catch (e) {}
     location.reload();
   });
+  let updateInfoData = null;
+  let updateInfoPromise = null;
+  function loadUpdateInfo() {
+    if (updateInfoData) return Promise.resolve(updateInfoData);
+    if (!updateInfoPromise) {
+      updateInfoPromise = fetch("./info-update.json?t=" + Date.now(), { cache: "no-store" })
+        .then(r => { if (!r.ok) throw new Error("info-update.json tidak ditemukan"); return r.json(); })
+        .then(data => { updateInfoData = data; window.__updateInfoVersion = data.version || ""; return data; })
+        .finally(() => { updateInfoPromise = null; });
+    }
+    return updateInfoPromise;
+  }
+  function renderUpdateInfo(data) {
+    $("updateInfoTitle").textContent = data.title || "Update Nopol Studio";
+    $("updateInfoNote").textContent = data.note || "";
+    $("updateInfoBody").innerHTML = (data.sections || []).map(sec => {
+      const title = sec.title ? `<h3>${esc(sec.title)}</h3>` : "";
+      if (sec.type === "code") return title + `<pre>${esc(sec.code || "")}</pre>`;
+      const items = sec.items || [];
+      if (sec.type === "paragraphs") return title + items.map(x => `<p>${esc(x)}</p>`).join("");
+      const tag = sec.type === "steps" ? "ol" : "ul";
+      return title + `<${tag}>` + items.map(x => typeof x === "string"
+        ? `<li>${esc(x)}</li>`
+        : `<li><b>${esc(x.label || "")}</b>${x.label ? ": " : ""}${esc(x.text || "")}</li>`).join("") + `</${tag}>`;
+    }).join("");
+  }
+  async function openUpdateInfo(fromAuto = false) {
+    if (!fromAuto) {
+      $("updateInfoBody").innerHTML = "<p>Memuat info update...</p>";
+      openSheet("updateInfoModal");
+    }
+    try {
+      const data = await loadUpdateInfo();
+      if (fromAuto) {
+        let seen = "";
+        try { seen = localStorage.getItem("platUpdateInfoSeen") || ""; } catch (e) {}
+        if (!data.version || seen === data.version || document.querySelector(".sheet.open")) return;
+      }
+      renderUpdateInfo(data);
+      if (fromAuto) openSheet("updateInfoModal");
+    } catch (e) {
+      if (!fromAuto) $("updateInfoBody").innerHTML = "<p>Info update belum bisa dimuat. Cek koneksi lalu coba lagi.</p>";
+    }
+  }
+  $("btnUpdateInfo").addEventListener("click", () => openUpdateInfo(false));
+  $("closeUpdateInfoBtn").addEventListener("click", () => closeSheet("updateInfoModal"));
+  $("closeUpdateInfoBottomBtn").addEventListener("click", () => closeSheet("updateInfoModal"));
   $("btnFeedback").addEventListener("click", () => {
     $("feedbackArea").value = "";
     openSheet("feedbackModal");
