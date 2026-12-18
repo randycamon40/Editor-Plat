@@ -1,19 +1,21 @@
 // ==========================================================================
 // Service Worker — Plat Nomor App
-// --------------------------------------------------------------------------
+// [STRIPPED 74 bytes]
 // Aturan update:
 //   • Bump CACHE_VERSION setiap kali update: FE.ttf, icon-*.png,
 //     manifest.webmanifest, atau library CDN (xlsx, jszip, localforage).
-//   • File HTML (index.html, nopol-csv.html) TIDAK perlu bump —
-//     pakai strategi network-first, jadi update langsung kelihatan.
+//   • File HTML (index.html, showroom.html, nopol-csv.html) TIDAK perlu
+//     bump — pakai strategi network-first, jadi update langsung kelihatan.
+//   • firebase.json TIDAK boleh di-cache — selalu network-only.
 // ==========================================================================
 
-const CACHE_VERSION = 'plat-app-v5.3.0';
+const CACHE_VERSION = 'plat-app-v5.3.1';
 
 // Aset same-origin yang di-pre-cache saat install
 const PRECACHE = [
   './',
   './index.html',
+  './showroom.html',
   './nopol-csv.html',
   './manifest.webmanifest',
   './FE.ttf',
@@ -52,6 +54,17 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+
+  // 0) Config Firebase + API Firebase → network-only, jangan pernah di-cache
+  if ((url.origin === self.location.origin && url.pathname.endsWith('/firebase.json')) ||
+      url.hostname === 'firestore.googleapis.com' ||
+      url.hostname === 'identitytoolkit.googleapis.com' ||
+      url.hostname === 'securetoken.googleapis.com' ||
+      url.hostname === 'firebaseinstallations.googleapis.com' ||
+      url.hostname.endsWith('.firebaseio.com')) {
+    e.respondWith(fetch(req));
+    return;
+  }
 
   // 1) HTML / navigasi → network-first, fallback cache
   //    (update HTML langsung kelihatan; offline tetap bisa buka)
