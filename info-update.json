@@ -1,0 +1,95 @@
+{
+  "version": "showroom-katalog-2026-12-19",
+  "title": "Update Nopol Studio",
+  "note": "Info ini juga bisa dibuka lagi kapan saja dari Setelan > Info Update Terbaru.",
+  "sections": [
+    {
+      "title": "Minor Update",
+      "type": "bullets",
+      "items": [
+        "Tombol hapus di Kanvas sekarang bisa digunakan untuk menghapus mobil secara keseluruhan, tidak hanya menghapus foto pada satu sisi.",
+        "Saat import, plat pada sisi kiri dan kanan otomatis disembunyikan. Plat depan dan belakang tetap tampil untuk dikalibrasi. Jika diperlukan, plat kiri atau kanan tetap bisa ditampilkan lagi secara manual."
+      ]
+    },
+    {
+      "title": "Major Update: Showroom Katalog Mobil",
+      "type": "paragraphs",
+      "items": [
+        "Sekarang Nopol Studio mempunyai Showroom sebagai katalog foto mobil yang tersimpan di server. Tujuannya supaya foto mobil cukup diatur sekali. Setelah nama, urutan sisi, dan posisi plat rapi, mobil bisa langsung dipakai lagi di kemudian hari tanpa perlu mengatur ulang."
+      ]
+    },
+    {
+      "title": "Fitur Utamanya",
+      "type": "bullets",
+      "items": [
+        {
+          "label": "Katalog tersinkron",
+          "text": "Login dengan akun yang sama di PC atau HP. Nama mobil, foto empat sisi, urutan sisi, dan kalibrasi plat tersimpan di server."
+        },
+        {
+          "label": "Pencarian katalog",
+          "text": "Mobil bisa dicari berdasarkan nama atau tipe."
+        },
+        {
+          "label": "Import Foto",
+          "text": "Foto bisa dipilih banyak sekaligus dari galeri. Foto diurutkan berdasarkan nama file, lalu setiap empat foto berurutan dijadikan satu mobil. Mobil langsung masuk katalog dan nama, sisi, serta platnya bisa dirapikan belakangan."
+        },
+        {
+          "label": "Import ZIP",
+          "text": "Satu ZIP bisa berisi banyak folder mobil sekaligus. Nama folder otomatis menjadi nama atau tipe mobil, sedangkan nama foto di dalamnya bebas. Sebelum import, akan muncul preview jumlah mobil dan foto yang terdeteksi. Mobil dengan nama yang sudah ada juga bisa dilewati."
+        },
+        {
+          "label": "Atur Sisi",
+          "text": "Foto dapat diseret ke posisi depan, kiri, kanan, dan belakang. Foto juga bisa diganti atau dihapus per sisi."
+        },
+        {
+          "label": "Kalibrasi Plat",
+          "text": "Posisi plat bisa digeser, diatur lebih presisi, diubah ukurannya, atau disembunyikan pada sisi tertentu. Hasilnya bisa dicek melalui menu Preview."
+        },
+        {
+          "label": "AI Vision",
+          "text": "AI dapat membantu mencari posisi plat pada sisi depan dan belakang. AI di katalog tidak menamai tipe mobil, jadi nama tetap berasal dari folder ZIP atau diisi manual. API key tersimpan per perangkat, sehingga setiap PC atau HP perlu mengisi API key sendiri."
+        },
+        {
+          "label": "Antrean Beres-Beres",
+          "text": "Mobil yang belum rapi dikumpulkan di menu Antrean supaya bisa dibereskan bertahap."
+        },
+        {
+          "label": "Tempat Sampah",
+          "text": "Mobil yang terhapus dari katalog masih bisa dikembalikan. Penghapusan permanen tidak bisa dibatalkan."
+        },
+        {
+          "label": "Kirim banyak mobil",
+          "text": "Beberapa mobil bisa dipilih dari katalog lalu dikirim sekaligus ke Nopol Studio."
+        },
+        {
+          "label": "Pilih dari Katalog",
+          "text": "Di Kanvas sekarang ada tombol Pilih dari Katalog, jadi mobil bisa diambil langsung tanpa harus membuka Showroom terlebih dahulu."
+        },
+        {
+          "label": "Simpan ke Katalog",
+          "text": "Mobil baru yang diimpor dan diatur dari Kanvas bisa disimpan ke katalog setelah urutan sisi dan posisi platnya selesai diatur."
+        }
+      ]
+    },
+    {
+      "title": "Cara Pakai",
+      "type": "steps",
+      "items": [
+        "Buka Showroom/Katalog, lalu login menggunakan akun yang sama.",
+        "Pilih Import Foto untuk import langsung dari galeri, atau Import ZIP untuk import banyak mobil sekaligus.",
+        "Buka mobil yang baru masuk, isi nama atau tipe mobil bila belum ada.",
+        "Masuk ke Atur Sisi, lalu seret foto ke posisi depan, kiri, kanan, dan belakang yang benar.",
+        "Masuk ke Kalibrasi untuk mengatur posisi plat depan dan belakang, baik secara manual maupun dibantu AI.",
+        "Cek hasilnya di Preview.",
+        "Saat akan digunakan, buka Kanvas lalu tekan Pilih dari Katalog. Pilih mobil yang dibutuhkan, kemudian ambil mobil tersebut.",
+        "Jika mobil baru diatur langsung dari Kanvas, tekan Simpan ke Katalog agar foto dan kalibrasinya bisa dipakai lagi nanti."
+      ]
+    },
+    {
+      "title": "Format ZIP",
+      "type": "code",
+      "code": "Katalog Mobil.zip\n├─ Avanza Veloz\n│  ├─ foto1.jpg\n│  ├─ foto2.jpg\n│  ├─ foto3.jpg\n│  └─ foto4.jpg\n├─ Innova Reborn\n│  ├─ gambar1.jpg\n│  ├─ gambar2.jpg\n│  ├─ gambar3.jpg\n│  └─ gambar4.jpg\n└─ Fortuner\n   ├─ 1.jpg\n   ├─ 2.jpg\n   ├─ 3.jpg\n   └─ 4.jpg"
+    }
+  ]
+}
