@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#e9ecf1">
+<title>Katalog</title>
+<script>
+try{var _m=localStorage.getItem("platTheme");if(_m==="light"||_m==="dark")document.documentElement.setAttribute("data-theme",_m);var _d=_m==="dark"||(_m!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches);document.querySelector('meta[name="theme-color"]').setAttribute("content",_d?"#0b0d12":"#e9ecf1")}catch(e){}
+</script>
+<style>
+@font-face{font-family:'Plus Jakarta Sans';src:url('./PlusJakartaSans-VariableFont_wght.ttf') format('truetype'),url('../PlusJakartaSans-VariableFont_wght.ttf') format('truetype');font-weight:100 800;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('./SpaceGrotesk-VariableFont_wght.ttf') format('truetype'),url('../SpaceGrotesk-VariableFont_wght.ttf') format('truetype');font-weight:300 700;font-display:swap}
+@font-face{font-family:'FE-Schrift';src:url('./FE.ttf') format('truetype'),url('../FE.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'PlatNomor';src:url('./PlatNomor.ttf') format('truetype'),url('../PlatNomor.ttf') format('truetype');font-weight:400 700;font-display:swap}
+:root{color-scheme:light;--bg:#e9ecf1;--surface:#fff;--surface-2:#f3f5f8;--surface-3:#e0e4ea;--border:#dde1e8;--border-strong:#c3c9d4;--text:#0a0d13;--text-2:#4a5468;--text-3:#8c95a6;--ac:#2f5bea;--ac-rgb:47,91,234;--ac-ink:#fff;--ok:#059669;--ok-bg:rgba(5,150,105,.12);--warn:#b45309;--warn-bg:rgba(245,158,11,.16);--bad:#dc2626;--bad-bg:rgba(220,38,38,.1);--stage-bg:#0d1017;--yel:#FFD500;--font-display:'Space Grotesk',system-ui,sans-serif;--font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;--plate-font:'FE-Schrift','Arial Black',Impact,sans-serif;--r-lg:14px;--r-md:10px;--r-sm:8px;--nav-h:62px;--top-h:54px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#07080b;--surface:#0f1218;--surface-2:#161a22;--surface-3:#212733;--border:#1c212b;--border-strong:#2d3443;--text:#f2f5f9;--text-2:#a5aebe;--text-3:#6c7588;--ok:#34d399;--ok-bg:rgba(52,211,153,.15);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--bad:#f87171;--bad-bg:rgba(248,113,113,.15);--stage-bg:#050608}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#07080b;--surface:#0f1218;--surface-2:#161a22;--surface-3:#212733;--border:#1c212b;--border-strong:#2d3443;--text:#f2f5f9;--text-2:#a5aebe;--text-3:#6c7588;--ok:#34d399;--ok-bg:rgba(52,211,153,.15);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--bad:#f87171;--bad-bg:rgba(248,113,113,.15);--stage-bg:#050608}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+body{background:var(--bg);color:var(--text);font:500 14px/1.45 var(--font-sans);overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-.015em}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.topbar{position:sticky;top:0;z-index:40;height:calc(var(--top-h) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:var(--bg);background-image:linear-gradient(to right,var(--ac) 62%,transparent 38%);background-size:44px 2px;background-repeat:repeat-x;background-position:bottom}
+.topbar-inner{height:var(--top-h);max-width:900px;margin:0 auto;padding:0 14px;display:flex;align-items:center;gap:10px;position:relative}
+.logo-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+.logo-badge{width:34px;height:34px;border-radius:9px;background:var(--ac);color:var(--ac-ink);display:grid;place-items:center;flex-shrink:0;font:800 17px var(--font-display)}
+.logo-text h1{font-size:17px;line-height:1.05;white-space:nowrap}
+.logo-text span{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-top:2px;white-space:nowrap}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.status-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:99px;background:var(--surface);border:1px solid var(--border);font-size:11px;font-weight:800;color:var(--text-2);white-space:nowrap;max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+.status-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--warn);flex-shrink:0}
+.status-pill.ok{color:var(--ok);background:var(--ok-bg);border-color:transparent}.status-pill.ok .dot{background:var(--ok)}
+.icon-act{width:38px;height:38px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface);color:var(--text-2);display:inline-grid;place-items:center;flex-shrink:0}
+.icon-act:active{background:var(--surface-3)}.icon-act.danger{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.workspace{max-width:900px;margin:0 auto;padding:14px 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
+.view{display:none}.view.active{display:block;animation:fi .14s ease-out}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:12px}
+.box-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}.grow{flex:1;min-width:0}
+.box-head h2{font-size:16px;line-height:1.2}.box-head p,.muted{font-size:12.5px;color:var(--text-2)}
+.icon-tile{width:40px;height:40px;border-radius:12px;background:var(--ac);color:var(--ac-ink);display:grid;place-items:center;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 15px;border-radius:var(--r-md);border:1px solid transparent;background:var(--surface-3);color:var(--text);font-size:13.5px;font-weight:800;text-align:center;line-height:1.2}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.45;pointer-events:none}
+.btn-accent{background:var(--ac);color:var(--ac-ink)}.btn-contrast{background:var(--text);color:var(--bg)}
+.btn-muted{background:var(--surface);border-color:var(--border-strong)}.btn-danger{background:var(--bad-bg);color:var(--bad)}
+.btn-xs{min-height:37px;padding:0 11px;font-size:12.5px;border-radius:var(--r-sm)}.btn-full{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}.btn-row .btn{flex:1 1 auto}
+.fld{margin-bottom:12px}.fld>label{display:block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
+.inp,.sel{width:100%;min-height:46px;padding:0 13px;border-radius:var(--r-md);border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:650;outline:0;appearance:none;-webkit-appearance:none}
+.inp:focus,.sel:focus{border-color:var(--ac);background:var(--surface)}
+.sel{background-image:linear-gradient(45deg,transparent 50%,var(--text-3) 50%),linear-gradient(135deg,var(--text-3) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+.toolbar{display:grid;gap:10px;margin-bottom:12px}
+.search-wrap{position:relative}.search-wrap .i{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--text-3)}
+.search-wrap .inp{padding-left:38px;min-height:42px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--border);background:var(--surface);color:var(--text-2);border-radius:99px;padding:8px 12px;font-size:12px;font-weight:800}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 11px;min-width:0}
+.stat b{display:block;font:800 20px/1 var(--font-display)}.stat span{display:block;font-size:10.5px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.car-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;text-align:left;padding:0;width:100%}
+.car-card:active{transform:scale(.99)}
+.car-thumb{aspect-ratio:4/3;background:var(--stage-bg);display:grid;place-items:center;color:#fff;overflow:hidden}
+.car-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.car-meta{padding:10px 11px 11px}
+.car-name{font:800 14px/1.25 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:4px 8px;font-size:10.5px;font-weight:850;background:var(--surface-2);color:var(--text-2);margin-top:7px;max-width:100%}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.dots{display:flex;gap:5px;margin-top:9px}
+.dot-side{flex:1;text-align:center;font-size:9.5px;font-weight:900;color:var(--text-3);border:1px solid var(--border);border-radius:7px;padding:3px 0;background:var(--surface-2)}
+.dot-side.assigned{color:var(--warn);border-color:rgba(245,158,11,.45);background:var(--warn-bg)}
+.dot-side.checked{color:var(--ok);border-color:transparent;background:var(--ok-bg)}
+.dot-side.optional{opacity:.72}
+.empty{border:1.5px dashed var(--border-strong);border-radius:var(--r-lg);padding:34px 18px;text-align:center;color:var(--text-2);background:var(--surface)}
+.empty b{display:block;font:800 17px var(--font-display);color:var(--text);margin-bottom:5px}
+.list{display:grid;gap:9px}
+.row-card{display:flex;gap:11px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:10px}
+.row-thumb{width:74px;aspect-ratio:4/3;border-radius:10px;object-fit:cover;background:var(--stage-bg);flex-shrink:0}
+.row-title{font:800 14px var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding:6px 10px calc(6px + env(safe-area-inset-bottom));display:flex;gap:4px;background:var(--surface);border-top:1px solid var(--border)}
+.dock-btn{flex:1;border:0;background:none;border-radius:12px;color:var(--text-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:800;position:relative}
+.dock-btn.on{background:rgba(var(--ac-rgb),.12);color:var(--text)}.dock-btn.on .i{color:var(--ac)}
+.counter{position:absolute;top:3px;right:calc(50% - 24px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font-size:10px;display:grid;place-items:center}
+.sheet{position:fixed;inset:0;z-index:80;background:rgba(3,5,9,.58);display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.sheet-panel{background:var(--bg);width:100%;max-height:96dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.sheet-panel.small{max-width:560px}.sheet-panel.wide{max-width:900px}
+.sheet-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.sheet-head h2{font-size:19px;line-height:1.15}.sheet-head p{font-size:12.5px;color:var(--text-2);margin-top:3px}
+.tabs{display:flex;gap:3px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:3px;margin-bottom:12px;overflow-x:auto}
+.tabs button{flex:1 0 auto;border:0;background:none;border-radius:9px;padding:9px 12px;font-size:12.5px;font-weight:850;color:var(--text-2);white-space:nowrap}
+.tabs button.on{background:var(--text);color:var(--bg)}
+.side-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.photo-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--stage-bg);cursor:zoom-in}
+.photo-body{padding:9px}.photo-file{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
+.side-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.side-btns button{border:1px solid var(--border);background:var(--surface-2);border-radius:8px;padding:8px 4px;font-size:11.5px;font-weight:850;color:var(--text-2)}
+.side-btns button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.photo-actions{display:flex;gap:6px;margin-top:7px}.photo-actions .btn{flex:1;min-height:34px;padding:0 8px;font-size:11.5px}
+.stage{border-radius:var(--r-lg);background:var(--stage-bg);padding:8px;display:grid;place-items:center;min-height:230px;overflow:hidden;position:relative}
+.image-wrap{position:relative;width:fit-content;max-width:100%;line-height:0}
+.image-wrap .preview{display:block;max-width:100%;max-height:min(58dvh,560px);width:auto;height:auto;border-radius:10px}
+/* Plat contoh: gambar plat putih repo + tulisan S 3 LVI, mengikuti index.html */
+.plate{position:relative;border-radius:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--plate-font);font-weight:900;line-height:1;border:0;box-shadow:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));background-color:transparent;background-image:var(--plate-img,none);background-size:contain;background-position:center;background-repeat:no-repeat;color:var(--plate-color,#000);width:230px;height:75px;flex-shrink:0;overflow:visible;--noise-opacity:0}
+.plate-text{position:relative;display:inline-block;transform-origin:center center;font-family:var(--plate-font);font-size:50px;letter-spacing:1px;word-spacing:12px;white-space:nowrap;margin-bottom:0;font-weight:normal;z-index:2;opacity:.88;transform:translateY(4px) scaleX(.85) scaleY(1)}
+.plate-text.just2{display:flex;justify-content:flex-start;width:calc(206px / .85);word-spacing:0}
+.plate-text.just2 .np:last-child{position:absolute;left:50%;transform:translateX(-50%)}
+.plate-text .np{display:inline-block;margin-right:-1px}
+.plate-year{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:2px;top:3px;transform-origin:center center;font-family:'FE-Schrift',Arial,Helvetica,sans-serif;font-size:25px;font-weight:normal;letter-spacing:1px;white-space:nowrap;margin-top:2px;z-index:2;opacity:.88;height:25px;transform:translateY(-8.5px) scaleY(.8)}
+.plate-overlay{position:absolute;top:80%;left:50%;transform:translate(-50%,-50%);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;z-index:3}
+.plate-overlay:active{cursor:grabbing}
+.ctl{margin-bottom:9px}.ctl label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--text-2);margin-bottom:2px}
+.ctl output{font:800 12px var(--font-display);color:var(--ac);background:rgba(var(--ac-rgb),.1);padding:1px 8px;border-radius:7px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:linear-gradient(to right,var(--ac) var(--p,50%),var(--surface-3) var(--p,50%))}
+input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:var(--surface-3)}
+input[type=range]::-moz-range-progress{height:5px;border-radius:99px;background:var(--ac)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7.5px;border-radius:50%;background:#fff;border:3px solid var(--ac);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--ac)}
+.nudge{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-2);border-radius:var(--r-md);padding:7px 8px 7px 12px;margin:10px 0}
+.nudge span{font-size:11.5px;font-weight:800;color:var(--text-2)}.nudge-btns{display:flex;gap:4px}
+.nudge-btns button{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;font-weight:900}
+.checkline{display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:var(--r-md);padding:11px 12px;font-weight:750;font-size:13px;margin:10px 0}
+.checkline input{width:19px;height:19px;accent-color:var(--ac)}
+.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.preview-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:9px;overflow:hidden}
+.preview-item h3{font-size:13px;margin-bottom:7px}.preview-stage{background:var(--stage-bg);border-radius:10px;padding:5px;display:grid;place-items:center;overflow:hidden}
+.preview-stage .preview{max-height:260px}
+.detail-img{width:100%;max-height:58dvh;object-fit:contain;background:var(--stage-bg);border-radius:var(--r-lg);display:block}
+.progress-wrap{height:9px;background:var(--surface-3);border-radius:99px;overflow:hidden;margin:12px 0}
+.progress-bar{height:100%;width:0;background:var(--ac);border-radius:99px;transition:width .18s}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:140;background:var(--text);color:var(--bg);padding:11px 15px;border-radius:12px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.18s;max-width:min(92vw,560px);text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.28)}
+.toast.show{opacity:1;transform:translate(-50%,0)}.toast.err{background:var(--bad);color:#fff}
+.lightbox{position:fixed;inset:0;z-index:130;background:var(--bg);display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 16px)}
+.lightbox.open{display:flex}.lightbox img{width:100%;flex:1;min-height:0;object-fit:contain;border-radius:14px;background:var(--stage-bg)}
+.import-list{display:grid;gap:8px;max-height:46dvh;overflow-y:auto;padding-right:2px}
+.import-row{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:10px}
+.settings-grid{display:grid;gap:12px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed var(--border);font-size:13px}.kv:last-child{border-bottom:0}.kv b{text-align:right;overflow-wrap:anywhere}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--surface-2);padding:2px 6px;border-radius:6px}
+@media(max-width:430px){.stats{grid-template-columns:repeat(2,1fr)}.logo-text span{display:none}.status-pill{max-width:34vw}.grid{gap:8px}.car-meta{padding:9px}.side-grid{gap:8px}}
+@media(min-width:980px){
+ html,body{height:100%;overflow:hidden}
+ body{display:flex;flex-direction:column}
+ .topbar{position:relative;flex:0 0 auto}
+ .topbar-inner{max-width:none;padding:0 20px}
+ .logo-text span{display:block}
+ .dock-nav{left:50%;right:auto;top:calc(env(safe-area-inset-top) + (var(--top-h) - 38px)/2);bottom:auto;transform:translateX(-50%);width:auto;height:38px;flex-direction:row;align-items:stretch;padding:3px;gap:2px;border:0;border-radius:11px;background:var(--surface-2);z-index:60}
+ .dock-btn{flex:0 0 auto;flex-direction:row;padding:0 14px;gap:7px;border-radius:8px;font-size:12.5px}
+ .dock-btn.on{background:var(--text);color:var(--bg)}.dock-btn.on .i{color:var(--ac)}
+ .counter{top:-7px;right:-7px}
+ .workspace{flex:1 1 auto;min-height:0;width:100%;max-width:1680px;margin:0 auto;padding:16px 20px 18px;overflow:hidden;display:flex;flex-direction:column}
+ .view.active{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:2px;overscroll-behavior:contain}
+ .toolbar{grid-template-columns:minmax(280px,520px) 210px 1fr;align-items:center}
+ .toolbar .btn-row{justify-content:flex-end}.toolbar .btn-row .btn{flex:0 0 auto}
+ .chips{grid-column:1/-1}
+ .stats{grid-template-columns:repeat(4,minmax(150px,240px))}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:14px}
+ .car-card:hover{border-color:var(--border-strong)}
+ .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .sheet{align-items:center;padding:20px}
+ .sheet-panel{border-radius:20px;width:min(920px,94vw);max-height:92dvh;padding:18px}
+ .sheet-panel.editor{width:min(1360px,97vw);height:min(900px,94dvh);display:flex;flex-direction:column;overflow:hidden}
+ .editor-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:2px}
+ .editor-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+ .inspector{position:sticky;top:0}
+ .stage{border-radius:18px;padding:12px}
+ .image-wrap .preview{max-height:calc(100dvh - 330px)}
+ .side-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .toast{bottom:24px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+ <div class="logo-wrap"><div class="logo-badge">K</div><div class="logo-text"><h1>Katalog</h1><span>Showroom Mobil</span></div></div>
+ <div class="top-actions"><span class="status-pill" id="syncPill"><span class="dot"></span><span id="syncText">Memuat</span></span>
+ <button class="icon-act" id="themeBtn" type="button" aria-label="Ganti tema">◐</button>
+ <button class="icon-act" id="accountBtn" type="button" aria-label="Akun dan setelan">⚙</button></div>
+</div></header>
+
+<main class="workspace">
+ <section class="view active" id="view-catalog">
+  <div class="toolbar">
+   <div class="search-wrap"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="inp" id="searchInput" type="search" placeholder="Cari tipe mobil…"></div>
+   <select class="sel" id="sortSelect" aria-label="Urutkan"><option value="unfinished">Belum rapi dulu</option><option value="name">Nama A–Z</option><option value="newest">Terbaru</option><option value="oldest">Terlama</option></select>
+   <div class="btn-row">
+    <button class="btn btn-muted btn-xs" id="importZipBtn" type="button">Import ZIP</button>
+    <button class="btn btn-muted btn-xs" id="addCarBtn" type="button">Tambah Mobil</button>
+    <button class="btn btn-contrast btn-xs" id="aiMassBtn" type="button">AI Massal D/B</button>
+    <button class="btn btn-accent btn-xs" id="continueBtn" type="button">Lanjut Kerja</button>
+   </div>
+   <div class="chips" id="filterChips"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div id="catalogHost"></div>
+ </section>
+
+ <section class="view" id="view-queue">
+  <section class="box"><div class="box-head"><span class="icon-tile">≡</span><div class="grow"><h2>Antrean Beres-Beres</h2><p>Status hanya info. Mobil tetap bisa dipakai walaupun belum rapi.</p></div></div>
+  <div class="btn-row"><button class="btn btn-accent" id="queueContinueBtn" type="button">Lanjut Kerja</button><button class="btn btn-contrast" id="queueAiBtn" type="button">AI Massal Depan/Belakang</button></div></section>
+  <div class="list" id="queueList"></div>
+ </section>
+
+ <section class="view" id="view-trash">
+  <section class="box"><div class="box-head"><span class="icon-tile">⌫</span><div class="grow"><h2>Tempat Sampah</h2><p>Mobil terhapus bisa dikembalikan. Hapus permanen tidak bisa dibatalkan.</p></div></div></section>
+  <div class="list" id="trashList"></div>
+ </section>
+
+ <section class="view" id="view-settings">
+  <div class="settings-grid">
+   <section class="box"><div class="box-head"><span class="icon-tile">☁</span><div class="grow"><h2>Firebase & Akun</h2><p>Config dibaca dari <code>firebase.json</code> di repo yang sama.</p></div></div>
+    <div id="firebaseInfo"></div>
+    <div id="authBox"></div>
+   </section>
+   <section class="box"><div class="box-head"><span class="icon-tile">✦</span><div class="grow"><h2>AI Vision Perangkat Ini</h2><p>API key hanya tersimpan di perangkat ini. AI hanya kalibrasi plat dan mencari sisi depan/belakang.</p></div></div>
+    <div class="fld"><label for="aiProvider">Provider AI</label><select class="sel" id="aiProvider">
+     <option value="gemini">Google Gemini</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic (Claude)</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="zhipu">Z.ai (GLM-4V)</option><option value="ovh">OVHcloud</option>
+    </select></div>
+    <div class="fld"><label for="aiModel">Model Vision</label><select class="sel" id="aiModel"></select></div>
+    <div class="fld"><label for="aiApiKey">API Key</label><input class="inp" id="aiApiKey" type="password" autocomplete="off" placeholder="Masukkan API key perangkat ini"></div>
+    <div class="btn-row"><button class="btn btn-muted" id="testAiBtn" type="button">Tes Koneksi</button><span class="badge" id="aiStatus">Belum dites</span></div>
+   </section>
+   <section class="box"><div class="box-head"><span class="icon-tile">⇩</span><div class="grow"><h2>Backup & Paket</h2><p>Snapshot sesekali untuk pengaman salah hapus atau salah timpa.</p></div></div>
+    <div class="btn-row"><button class="btn btn-muted" id="backupExportBtn" type="button">Export Backup</button><button class="btn btn-muted" id="backupImportBtn" type="button">Import Backup</button></div>
+    <p class="muted" style="margin-top:10px">Export paket per mobil ada di detail mobil. Nama tipe dari katalog ikut terkunci untuk AI di index.</p>
+   </section>
+   <section class="box"><div class="box-head"><span class="icon-tile">▦</span><div class="grow"><h2>Kalibrasi Plat</h2><p>Ukuran acuan sama dengan index: plat 230×75, REF_W 600, skala disimpan 1 desimal.</p></div></div>
+    <div class="kv"><span>AI sisi</span><b>Depan / belakang saja</b></div>
+    <div class="kv"><span>Kiri / kanan</span><b>Manual, opsional</b></div>
+    <div class="kv"><span>Nama tipe</span><b>Folder / manual, bukan AI</b></div>
+   </section>
+  </div>
+ </section>
+</main>
+
+<nav class="dock-nav" aria-label="Navigasi utama">
+ <button class="dock-btn on" type="button" data-view="catalog"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg>Katalog</button>
+ <button class="dock-btn" type="button" data-view="queue"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Antrean<span class="counter" id="queueCounter" hidden>0</span></button>
+ <button class="dock-btn" type="button" data-view="trash"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Sampah</button>
+ <button class="dock-btn" type="button" data-view="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>Setelan</button>
+</nav>
+
+<input type="file" id="zipInput" accept=".zip,application/zip" hidden>
+<input type="file" id="backupInput" accept=".zip,application/zip" hidden>
+<input type="file" id="photoInput" accept="image/*" multiple hidden>
+<div class="sheet" id="sheet"><div class="sheet-panel" id="sheetPanel"></div></div>
+<div class="lightbox" id="lightbox"><div class="sheet-head"><div class="grow"><h2 id="lightboxTitle">Preview</h2></div><button class="icon-act" id="lightboxClose" type="button" aria-label="Tutup">×</button></div><img id="lightboxImg" alt="Preview foto mobil"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const VIEWS=["depan","kiri","kanan","belakang"];
+const VIEW_LABEL={depan:"Depan",kiri:"Kiri",kanan:"Kanan",belakang:"Belakang"};
+const PLATE_W=230,PLATE_H=75,REF_W=600;
+const FILTERS=[["all","Semua"],["side","Perlu Atur Sisi"],["calib","Perlu Kalibrasi D/B"],["ai","Hasil AI Perlu Dicek"],["ready","Rapi Wajib"],["complete","Rapi Lengkap"]];
+const AI_MODELS={
+ gemini:[["gemini-3.8-flash","Gemini 3.8 Flash (Rekomendasi)"],["gemini-3.5-flash-lite","Gemini 3.5 Flash Lite"],["gemini-2.5-flash","Gemini 2.5 Flash"]],
+ openai:[["gpt-4o-mini","GPT-4o Mini"],["gpt-4o","GPT-4o"]],
+ anthropic:[["claude-haiku-5-5","Claude Haiku 5.5 (Cepat)"],["claude-sonnet-5-5","Claude Sonnet 5.5"],["claude-3-haiku-20240307","Claude 3 Haiku"],["claude-3-5-sonnet-20240620","Claude 3.5 Sonnet"]],
+ groq:[["llama-3.2-11b-vision-preview","Llama 3.2 11B Vision"],["llama-3.2-90b-vision-preview","Llama 3.2 90B Vision"]],
+ openrouter:[["meta-llama/llama-3.2-11b-vision-instruct:free","Llama 3.2 11B (Free)"],["qwen/qwen-2-vl-7b-instruct:free","Qwen 2 VL 7B (Free)"],["google/gemini-flash-1.5:free","Gemini Flash 1.5 (Free)"]],
+ zhipu:[["glm-4v-flash","GLM-4V Flash (Free)"],["glm-4v-plus","GLM-4V Plus"]],
+ ovh:[["Qwen2.5-VL-72B-Instruct","Qwen 2.5 VL 72B"],["Mistral-Small-3.2-24B-Instruct-2506","Mistral Small 3.2"]]
+};
+const AI_PLATE_PROMPT='Deteksi plat nomor kendaraan pada gambar ini. Kembalikan HANYA JSON murni tanpa markdown: {"ymin":10,"xmin":20,"ymax":30,"xmax":40}. Kotak harus RAPAT ke tepi luar plat, tanpa bumper, tanpa bayangan, tanpa spasi di luar bingkai. Koordinat skala 0-1000 relatif ke foto utuh. Jika plat tidak ada, isi semua koordinat -1. Jangan deteksi merk atau tipe mobil.';
+const AI_SIDE_PROMPT='Tentukan apakah foto mobil ini tampak DEPAN atau BELAKANG. Jika tampak samping, miring berat, atau tidak yakin, isi side "lainnya". Sekalian deteksi kotak plat nomor secara rapat. Kembalikan HANYA JSON murni tanpa markdown: {"side":"depan","confidence":90,"ymin":10,"xmin":20,"ymax":30,"xmax":40}. side hanya boleh "depan", "belakang", atau "lainnya". confidence 0-100. Koordinat plat skala 0-1000 relatif ke foto utuh. Jika plat tidak ada, isi koordinat -1. Jangan deteksi merk atau tipe mobil. Jangan menebak kiri atau kanan.';
+const state={cars:[],filter:"all",query:"",sort:"unfinished",view:"catalog",mode:"local",firebaseReady:false,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null};
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=> (crypto.randomUUID?crypto.randomUUID():"id-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+const normName=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
+const clone=o=>JSON.parse(JSON.stringify(o));
+let toastTimer=0;
+function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="toast show"+(err?" err":"");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className="toast",3200)}
+function defaultCalibration(){return{left:"50%",top:"80%",scale:100,rotate:0,skewX:0,skewY:0,noise:30,blur:0,radius:7,borderThickness:3,nopolSize:50,tahunSize:25,tinggi:100,tahunTinggi:80,thickness:0,autofit:true,showLogo:true,nopolY:4,tahunY:-8.5,showDot:true,showFrame:false,emboss:false,lebarNopol:85,frameW:105,frameH:125,hidden:false,logoX:-2,logoY:-30,logoW:104,logoH:150,source:"none",checked:false,aiStatus:"none",updatedAt:null}}
+function normalizeCar(raw){
+ const car=Object.assign({id:uid(),name:"Mobil Baru",nameSource:"gudang",createdAt:Date.now(),updatedAt:Date.now(),deletedAt:null,version:1,photos:[]},raw||{});
+ car.photos=(car.photos||car.photosMeta||[]).map(p=>Object.assign({id:uid(),fileName:"foto.jpg",side:null,img:null,thumb:"",hash:"",createdAt:Date.now()},p,{calibration:Object.assign(defaultCalibration(),p.calibration||{})}));
+ delete car.photosMeta;
+ return car;
+}
+function carById(id){return state.cars.find(c=>c.id===id)}
+function photoBySide(car,side){return car.photos.find(p=>p.side===side)}
+function activeCars(){return state.cars.filter(c=>!c.deletedAt)}
+function trashCars(){return state.cars.filter(c=>c.deletedAt)}
+function sideComplete(car){return VIEWS.every(v=>photoBySide(car,v))}
+function calibChecked(car,side){const p=photoBySide(car,side);return !!(p&&p.calibration&&p.calibration.checked)}
+function calibAiUnchecked(car,side){const p=photoBySide(car,side);return !!(p&&p.calibration&&p.calibration.source==="ai"&&!p.calibration.checked)}
+function carStatus(car){
+ const sides=sideComplete(car),db=calibChecked(car,"depan")&&calibChecked(car,"belakang"),lr=calibChecked(car,"kiri")&&calibChecked(car,"kanan");
+ const ai=calibAiUnchecked(car,"depan")||calibAiUnchecked(car,"belakang");
+ if(sides&&db&&lr)return{key:"complete",label:"Rapi Lengkap",cls:"ok",rank:5};
+ if(sides&&db)return{key:"ready",label:"Rapi Wajib",cls:"ok",rank:4};
+ if(ai)return{key:"ai",label:"Hasil AI, Perlu Dicek",cls:"warn",rank:2};
+ if(!sides)return{key:"side",label:"Perlu Atur Sisi",cls:"warn",rank:0};
+ return{key:"calib",label:"Perlu Kalibrasi D/B",cls:"warn",rank:1};
+}
+function matchesFilter(car){
+ const st=carStatus(car);
+ if(state.filter==="all")return true;
+ if(state.filter==="side")return !sideComplete(car);
+ if(state.filter==="calib")return sideComplete(car)&&!(calibChecked(car,"depan")&&calibChecked(car,"belakang"))&&st.key!=="ai";
+ if(state.filter==="ai")return st.key==="ai";
+ if(state.filter==="ready")return st.key==="ready"||st.key==="complete";
+ if(state.filter==="complete")return st.key==="complete";
+ return true;
+}
+function carThumb(car){const p=photoBySide(car,"depan")||car.photos[0];return p?(p.thumb||p.img||""):""}
+function markDirty(car,photoId){if(!state.dirtyPhotos.has(car.id))state.dirtyPhotos.set(car.id,new Set());if(photoId)state.dirtyPhotos.get(car.id).add(photoId)}
+function scheduleSave(car,photoId){markDirty(car,photoId);setSync("Menyimpan…");clearTimeout(state.saveTimers.get(car.id));state.saveTimers.set(car.id,setTimeout(()=>saveCar(car).catch(e=>{console.warn(e);toast("Gagal menyimpan: "+e.message,true);setSync("Gagal simpan")}),450))}
+function setSync(text,ok){$("syncText").textContent=text;$("syncPill").classList.toggle("ok",!!ok)}
+/* IndexedDB lokal */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("showroomDB",1);r.onupgradeneeded=()=>{r.result.createObjectStore("cars",{keyPath:"id"})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbAll(){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction("cars").objectStore("cars").getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}
+async function idbPut(car){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction("cars","readwrite").objectStore("cars").put(clone(car));q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
+async function idbDelete(id){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction("cars","readwrite").objectStore("cars").delete(id);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
+/* Firebase */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("Gagal memuat "+src));document.head.appendChild(s)})}
+async function loadJsZip(){if(window.JSZip)return;try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js")}catch(e){await loadScript("./jszip.min.js")}}
+function validFirebaseConfig(c){return !!(c&&c.apiKey&&c.projectId&&c.appId&&!/ISI_|YOUR_|PLACEHOLDER/i.test(String(c.apiKey)+String(c.projectId)+String(c.appId)))}
+async function initFirebase(){
+ try{
+  const res=await fetch("./firebase.json",{cache:"no-store"});
+  if(!res.ok)throw new Error("firebase.json tidak ditemukan");
+  const cfg=await res.json();
+  state.firebaseConfig=cfg.firebaseConfig||cfg;
+ }catch(e){state.firebaseConfig=null}
+ if(!validFirebaseConfig(state.firebaseConfig)){state.mode="local";state.cars=(await idbAll()).map(normalizeCar);setSync("Mode lokal");renderAll();return}
+ try{
+  const base="https://www.gstatic.com/firebasejs/10.12.2/";
+  await loadScript(base+"firebase-app-compat.js");
+  await loadScript(base+"firebase-auth-compat.js");
+  await loadScript(base+"firebase-firestore-compat.js");
+  if(!firebase.apps.length)firebase.initializeApp(state.firebaseConfig);
+  await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  state.mode="firebase";state.firebaseReady=true;
+  firebase.auth().onAuthStateChanged(user=>{state.user=user;subscribeCars();renderAll()});
+ }catch(e){console.warn(e);state.mode="local";state.cars=(await idbAll()).map(normalizeCar);setSync("Firebase gagal, lokal");toast("Firebase gagal dimuat, mode lokal dipakai",true);renderAll()}
+}
+function carsCollection(){return firebase.firestore().collection("users").doc(state.user.uid).collection("cars")}
+function subscribeCars(){
+ if(state.unsubscribe){state.unsubscribe();state.unsubscribe=null}
+ if(state.mode!=="firebase"||!state.user){state.cars=state.mode==="firebase"?[]:state.cars;setSync(state.mode==="firebase"?"Belum login":"Mode lokal",state.mode!=="firebase");return}
+ setSync("Menyinkronkan…");
+ state.unsubscribe=carsCollection().onSnapshot(snap=>{
+  const remote=snap.docs.map(d=>normalizeCar(Object.assign({id:d.id},d.data())));
+  const localImgs=new Map();
+  state.cars.forEach(c=>c.photos.forEach(p=>{if(p.img)localImgs.set(c.id+":"+p.id,p.img)}));
+  remote.forEach(c=>c.photos.forEach(p=>{const img=localImgs.get(c.id+":"+p.id);if(img)p.img=img}));
+  state.cars=remote;setSync("Tersinkron",true);renderAll();
+  const sel=carById(state.selectedId);
+  if(sel&&$("sheet").classList.contains("open")&&$("sheetPanel").dataset.kind==="editor"&&!state.saveTimers.has(sel.id))renderEditor(false);
+ },err=>{console.warn(err);setSync("Sinkron gagal");toast("Firestore: "+err.message,true)});
+}
+async function saveCar(car){
+ car.updatedAt=Date.now();car.version=(car.version||1)+1;
+ if(state.mode==="local"){await idbPut(car);setSync("Tersimpan lokal",true);return}
+ if(!state.user)throw new Error("Belum login Firebase");
+ const dirty=state.dirtyPhotos.get(car.id)||new Set();
+ const batch=firebase.firestore().batch();
+ const ref=carsCollection().doc(car.id);
+ const photosMeta=car.photos.map(p=>({id:p.id,fileName:p.fileName,side:p.side||null,thumb:p.thumb||"",hash:p.hash||"",createdAt:p.createdAt||Date.now(),calibration:p.calibration}));
+ batch.set(ref,{name:car.name,nameSource:"gudang",searchName:normName(car.name),createdAt:car.createdAt||Date.now(),updatedAt:car.updatedAt,deletedAt:car.deletedAt||null,version:car.version,thumbnail:carThumb(car),photosMeta},{merge:true});
+ car.photos.forEach(p=>{
+  if(dirty.has(p.id)||dirty.size===0){
+   if(p.img)batch.set(ref.collection("photos").doc(p.id),{img:p.img,thumb:p.thumb||"",fileName:p.fileName,side:p.side||null,hash:p.hash||"",calibration:p.calibration,updatedAt:Date.now()},{merge:true});
+  }
+ });
+ await batch.commit();
+ state.dirtyPhotos.delete(car.id);setSync("Tersinkron",true);
+}
+async function loadCarPhotos(car,force){
+ if(!car||state.mode!=="firebase"||!state.user)return car;
+ if(!force&&car.photos.every(p=>p.img))return car;
+ const snap=await carsCollection().doc(car.id).collection("photos").get();
+ const map=new Map(snap.docs.map(d=>[d.id,d.data()]));
+ car.photos.forEach(p=>{const d=map.get(p.id);if(d){p.img=d.img||p.img;p.thumb=d.thumb||p.thumb}});
+ return car;
+}
+async function deleteCarPermanent(car){
+ if(state.mode==="local")await idbDelete(car.id);
+ else{
+  const ref=carsCollection().doc(car.id);
+  const snap=await ref.collection("photos").get();
+  const batch=firebase.firestore().batch();
+  snap.docs.forEach(d=>batch.delete(d.ref));batch.delete(ref);await batch.commit();
+ }
+ state.cars=state.cars.filter(c=>c.id!==car.id);
+}
+</script>
+
+<script>
+"use strict";
+/* Render katalog */
+function renderFilters(){
+ $("filterChips").innerHTML=FILTERS.map(([k,l])=>`<button type="button" class="chip ${state.filter===k?"on":""}" data-filter="${k}">${l}</button>`).join("");
+}
+function renderStats(){
+ const cars=activeCars();
+ const vals=[[cars.length,"Total Mobil"],[cars.filter(c=>!sideComplete(c)).length,"Perlu Sisi"],[cars.filter(c=>carStatus(c).key==="calib"||carStatus(c).key==="ai").length,"Perlu Kalibrasi"],[cars.filter(c=>["ready","complete"].includes(carStatus(c).key)).length,"Rapi Wajib"]];
+ $("stats").innerHTML=vals.map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+ const q=cars.filter(c=>carStatus(c).rank<4).length;
+ $("queueCounter").hidden=!q;$("queueCounter").textContent=q;
+}
+function dotsHtml(car){
+ return `<div class="dots">${VIEWS.map(v=>{const p=photoBySide(car,v);const cls=p?(p.calibration.checked?"checked":"assigned"):"";const opt=(v==="kiri"||v==="kanan")?" optional":"";return `<span class="dot-side ${cls}${opt}">${v==="depan"?"D":v==="kiri"?"Ki":v==="kanan"?"Ka":"B"}</span>`}).join("")}</div>`;
+}
+function filteredCars(){
+ let cars=activeCars().filter(matchesFilter);
+ if(state.query)cars=cars.filter(c=>normName(c.name).includes(normName(state.query)));
+ cars.sort((a,b)=>{
+  if(state.sort==="name")return a.name.localeCompare(b.name,"id");
+  if(state.sort==="newest")return (b.createdAt||0)-(a.createdAt||0);
+  if(state.sort==="oldest")return (a.createdAt||0)-(b.createdAt||0);
+  return carStatus(a).rank-carStatus(b).rank||a.name.localeCompare(b.name,"id");
+ });
+ return cars;
+}
+function renderCatalog(){
+ renderFilters();renderStats();
+ const host=$("catalogHost");
+ if(state.mode==="firebase"&&!state.user){host.innerHTML=`<div class="empty"><b>Login dulu</b><p>Masuk dengan akun yang sama di PC dan HP supaya katalognya sama.</p><br><button class="btn btn-accent" type="button" data-action="go-settings">Buka Setelan</button></div>`;return}
+ const cars=filteredCars();
+ if(!cars.length){host.innerHTML=`<div class="empty"><b>${activeCars().length?"Tidak ada yang cocok":"Katalog masih kosong"}</b><p>${activeCars().length?"Coba ubah pencarian atau filter.":"Import ZIP berisi folder mobil, atau tambah satu mobil manual."}</p><br><div class="btn-row" style="justify-content:center"><button class="btn btn-accent" type="button" data-action="import-zip">Import ZIP</button><button class="btn btn-muted" type="button" data-action="add-car">Tambah Mobil</button></div></div>`;return}
+ host.innerHTML=`<div class="grid">${cars.map(car=>{const st=carStatus(car),thumb=carThumb(car);return `<button type="button" class="car-card" data-action="detail" data-id="${car.id}">
+  <span class="car-thumb">${thumb?`<img src="${thumb}" alt="${esc(car.name)}" loading="lazy">`:"▦"}</span>
+  <span class="car-meta" style="display:block"><span class="car-name" style="display:block">${esc(car.name)}</span><span class="badge ${st.cls}">${st.label}</span>${dotsHtml(car)}</span>
+ </button>`}).join("")}</div>`;
+}
+function rowHtml(car,trash){
+ const st=carStatus(car),thumb=carThumb(car);
+ return `<div class="row-card">${thumb?`<img class="row-thumb" src="${thumb}" alt="">`:`<span class="row-thumb"></span>`}
+ <div class="grow"><div class="row-title">${esc(car.name)}</div><span class="badge ${st.cls}">${trash?"Di sampah":st.label}</span><div class="muted" style="margin-top:5px">${car.photos.length} foto · ${VIEWS.filter(v=>photoBySide(car,v)).length}/4 sisi</div></div>
+ ${trash?`<button class="btn btn-muted btn-xs" type="button" data-action="restore" data-id="${car.id}">Kembalikan</button><button class="btn btn-danger btn-xs" type="button" data-action="delete-permanent" data-id="${car.id}">Hapus</button>`
+ :`<button class="btn btn-accent btn-xs" type="button" data-action="open-editor" data-id="${car.id}">${st.key==="side"?"Atur Sisi":"Kalibrasi"}</button>`}
+ </div>`;
+}
+function renderQueue(){
+ const cars=activeCars().filter(c=>carStatus(c).rank<4).sort((a,b)=>carStatus(a).rank-carStatus(b).rank||a.name.localeCompare(b.name,"id"));
+ $("queueList").innerHTML=cars.length?cars.map(c=>rowHtml(c,false)).join(""):`<div class="empty"><b>Antrean beres</b><p>Semua mobil sudah rapi wajib.</p></div>`;
+}
+function renderTrash(){
+ const cars=trashCars().sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0));
+ $("trashList").innerHTML=cars.length?cars.map(c=>rowHtml(c,true)).join(""):`<div class="empty"><b>Sampah kosong</b><p>Tidak ada mobil terhapus.</p></div>`;
+}
+function renderSettings(){
+ const cfg=state.firebaseConfig;
+ $("firebaseInfo").innerHTML=`
+  <div class="kv"><span>Status</span><b>${state.mode==="firebase"?"Firebase aktif":"Mode lokal"}</b></div>
+  <div class="kv"><span>Project</span><b>${esc(cfg&&cfg.projectId?cfg.projectId:"Belum diisi")}</b></div>
+  <div class="kv"><span>Akun</span><b>${esc(state.user?state.user.email:"Belum login")}</b></div>
+  ${state.mode!=="firebase"?`<p class="muted" style="margin-top:10px">Isi <code>firebase.json</code> di repo, lalu refresh. Selama belum diisi, data tersimpan lokal di perangkat ini.</p>`:""}`;
+ if(state.mode!=="firebase"){$("authBox").innerHTML="";return}
+ if(state.user){$("authBox").innerHTML=`<div class="btn-row" style="margin-top:12px"><button class="btn btn-muted" type="button" data-action="logout">Logout</button></div>`;return}
+ $("authBox").innerHTML=`
+  <div class="fld" style="margin-top:12px"><label for="authEmail">Email</label><input class="inp" id="authEmail" type="email" autocomplete="email" placeholder="email@contoh.com"></div>
+  <div class="fld"><label for="authPass">Password</label><input class="inp" id="authPass" type="password" autocomplete="current-password" placeholder="Password akun"></div>
+  <div class="btn-row"><button class="btn btn-accent" type="button" data-action="login">Login</button><button class="btn btn-muted" type="button" data-action="register">Daftar</button></div>
+  <p class="muted" style="margin-top:9px">Pakai akun yang sama di semua PC dan HP.</p>`;
+}
+function renderAll(){renderCatalog();renderQueue();renderTrash();renderSettings()}
+function switchView(view){
+ state.view=view;
+ document.querySelectorAll(".view").forEach(el=>el.classList.toggle("active",el.id==="view-"+view));
+ document.querySelectorAll(".dock-btn").forEach(el=>el.classList.toggle("on",el.dataset.view===view));
+}
+/* Sheet / modal */
+function openSheet(html,kind,wide){
+ const panel=$("sheetPanel");
+ panel.className="sheet-panel"+(wide?" "+wide:"");
+ panel.dataset.kind=kind||"";
+ panel.innerHTML=html;
+ $("sheet").classList.add("open");
+ panel.scrollTop=0;
+}
+function closeSheet(){$("sheet").classList.remove("open");$("sheetPanel").dataset.kind="";state.selectedId=""}
+function sheetHead(title,sub){return `<div class="sheet-head"><div class="grow"><h2>${esc(title)}</h2>${sub?`<p>${esc(sub)}</p>`:""}</div><button class="icon-act" type="button" data-action="close-sheet" aria-label="Tutup">×</button></div>`}
+let confirmResolve=null;
+function askConfirm(title,msg,okLabel){
+ return new Promise(res=>{
+  confirmResolve=res;
+  openSheet(`${sheetHead(title,msg)}<div class="btn-row"><button class="btn btn-muted" type="button" data-action="confirm-no">Batal</button><button class="btn btn-accent" type="button" data-action="confirm-yes">${esc(okLabel||"Ya")}</button></div>`,"confirm","small");
+ });
+}
+function showProgress(title,msg,pct,canStop){
+ openSheet(`${sheetHead(title,msg)}<div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:${pct||0}%"></div></div><p class="muted" id="progressText">${esc(msg||"")}</p>${canStop?`<div class="btn-row" style="margin-top:14px"><button class="btn btn-danger" type="button" data-action="stop-ai">Stop</button></div>`:""}`,"progress","small");
+}
+function updateProgress(msg,pct){const b=$("progressBar"),t=$("progressText");if(b)b.style.width=clamp(pct||0,0,100)+"%";if(t)t.textContent=msg}
+/* Gambar */
+async function hashBlob(blob){
+ try{
+  if(crypto.subtle){const buf=await blob.arrayBuffer();const h=await crypto.subtle.digest("SHA-256",buf);return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,40)}
+ }catch(e){}
+ return "h"+blob.size+"-"+Math.random().toString(36).slice(2,10);
+}
+function loadBitmap(blob){
+ return new Promise((res,rej)=>{
+  if(window.createImageBitmap){createImageBitmap(blob,{imageOrientation:"from-image"}).then(res).catch(()=>loadBitmapFallback(blob).then(res,rej));return}
+  loadBitmapFallback(blob).then(res,rej);
+ });
+}
+function loadBitmapFallback(blob){
+ return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(blob),img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);res(img)};
+  img.onerror=e=>{URL.revokeObjectURL(url);rej(e)};
+  img.src=url;
+ });
+}
+function drawToDataUrl(src,maxDim,quality){
+ const w0=src.naturalWidth||src.width,h0=src.naturalHeight||src.height;
+ const scale=Math.min(1,maxDim/w0,maxDim/h0);
+ const w=Math.max(1,Math.round(w0*scale)),h=Math.max(1,Math.round(h0*scale));
+ const c=document.createElement("canvas");c.width=w;c.height=h;
+ const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(src,0,0,w,h);
+ return c.toDataURL("image/jpeg",quality);
+}
+async function processImageBlob(blob,fileName){
+ const src=await loadBitmap(blob);
+ let maxDim=1000,quality=.82,img=drawToDataUrl(src,maxDim,quality);
+ while(img.length>820000&&quality>.55){quality-=.07;img=drawToDataUrl(src,maxDim,quality)}
+ while(img.length>920000&&maxDim>680){maxDim-=100;img=drawToDataUrl(src,maxDim,quality)}
+ const thumb=drawToDataUrl(src,360,.72);
+ if(src.close)src.close();
+ return{id:uid(),fileName:fileName||"foto.jpg",side:null,img,thumb,hash:await hashBlob(blob),createdAt:Date.now(),calibration:defaultCalibration()};
+}
+function dataUrlToBlob(dataUrl){
+ const parts=String(dataUrl).split(","),mime=(parts[0].match(/:(.*?);/)||[])[1]||"image/jpeg";
+ const bin=atob(parts[1]||""),arr=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+ return new Blob([arr],{type:mime});
+}
+function downloadBlob(blob,name){
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+}
+function safeFileName(s){return String(s||"mobil").trim().replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g," ").slice(0,80)||"mobil"}
+/* Import ZIP */
+function isImagePath(path){return /\.(jpe?g|png|webp|gif|bmp)$/i.test(path)&&!/(^|\/)__MACOSX\//.test(path)&&!/(^|\/)\./.test(path)}
+async function parseZipCars(file){
+ await loadJsZip();
+ const zip=await JSZip.loadAsync(file);
+ const backupEntry=zip.file("showroom-backup.json");
+ if(backupEntry)return{backup:JSON.parse(await backupEntry.async("string")),zip};
+ const groups=new Map();
+ Object.values(zip.files).forEach(entry=>{
+  if(entry.dir||!isImagePath(entry.name))return;
+  const parts=entry.name.split("/").filter(Boolean);
+  const folder=parts.length>1?parts[parts.length-2]:file.name.replace(/\.zip$/i,"");
+  if(!groups.has(folder))groups.set(folder,[]);
+  groups.get(folder).push(entry);
+ });
+ const cars=Array.from(groups.entries()).map(([name,entries])=>({name:name.trim()||"Mobil Baru",entries:entries.sort((a,b)=>a.name.localeCompare(b.name,"id",{numeric:true}))}));
+ return{cars,zip};
+}
+function duplicateKind(draft){
+ const sameName=activeCars().filter(c=>normName(c.name)===normName(draft.name));
+ if(!sameName.length)return"";
+ return"Nama sama sudah ada";
+}
+async function previewZipImport(file){
+ showProgress("Membaca ZIP","Mencari folder mobil…",15,false);
+ try{
+  const parsed=await parseZipCars(file);
+  if(parsed.backup){await importBackup(parsed.backup,parsed.zip);return}
+  if(!parsed.cars.length){closeSheet();toast("Tidak ada foto mobil di ZIP",true);return}
+  state.importDraft=parsed;
+  openSheet(`${sheetHead("Preview Import ZIP",parsed.cars.length+" mobil terdeteksi. Nama diambil dari folder, AI tidak menamai tipe.")}
+   <label class="checkline"><input type="checkbox" id="skipDupChk" checked><span>Lewati mobil yang namanya sudah ada</span></label>
+   <div class="import-list">${parsed.cars.map((c,i)=>`<div class="import-row"><div class="grow"><div class="row-title">${esc(c.name)}</div><div class="muted">${c.entries.length} foto${c.entries.length!==4?" · perlu dicek":""}${duplicateKind(c)?" · "+duplicateKind(c):""}</div></div><span class="badge ${c.entries.length===4?"ok":"warn"}">${c.entries.length} foto</span></div>`).join("")}</div>
+   <div class="btn-row" style="margin-top:14px"><button class="btn btn-muted" type="button" data-action="close-sheet">Batal</button><button class="btn btn-accent" type="button" data-action="confirm-import">Import</button></div>`,"import","wide");
+ }catch(e){console.warn(e);closeSheet();toast("Gagal membaca ZIP: "+e.message,true)}
+}
+async function confirmZipImport(){
+ const draft=state.importDraft;if(!draft)return;
+ const skipDup=$("skipDupChk")&&$("skipDupChk").checked;
+ let list=draft.cars;
+ if(skipDup)list=list.filter(c=>!activeCars().some(x=>normName(x.name)===normName(c.name)));
+ if(!list.length){toast("Semua mobil dilewati karena nama sudah ada");closeSheet();return}
+ let done=0,firstId="";
+ showProgress("Import Mobil","Menyiapkan foto…",0,false);
+ try{
+  for(const item of list){
+   updateProgress(`Import ${item.name} (${done+1}/${list.length})`,done/list.length*100);
+   const photos=[];
+   for(const entry of item.entries){
+    const blob=await entry.async("blob");
+    photos.push(await processImageBlob(blob,entry.name.split("/").pop()));
+   }
+   const car=normalizeCar({name:item.name,nameSource:"gudang",photos});
+   state.cars.unshift(car);markDirty(car);car.photos.forEach(p=>markDirty(car,p.id));
+   await saveCar(car);
+   if(!firstId)firstId=car.id;
+   done++;
+  }
+  state.importDraft=null;renderAll();
+  toast(done+" mobil masuk katalog");
+  if(firstId)openEditor(firstId,"side");else closeSheet();
+ }catch(e){console.warn(e);toast("Import berhenti: "+e.message,true);renderAll();closeSheet()}
+}
+/* Tambah manual */
+function openManualAdd(){
+ state.manualDraft={files:[]};
+ openSheet(`${sheetHead("Tambah Mobil","Isi nama tipe manual, lalu pilih foto. Sisi diatur setelah ini.")}
+  <div class="fld"><label for="manualName">Nama / Tipe Mobil</label><input class="inp" id="manualName" placeholder="Contoh: Toyota Avanza" autocomplete="off"></div>
+  <button class="btn btn-muted btn-full" type="button" data-action="manual-pick">Pilih Foto</button>
+  <div id="manualPreview" class="muted" style="margin-top:10px">Belum ada foto dipilih.</div>
+  <div class="btn-row" style="margin-top:14px"><button class="btn btn-muted" type="button" data-action="close-sheet">Batal</button><button class="btn btn-accent" type="button" data-action="manual-save">Simpan & Atur Sisi</button></div>`,"manual","small");
+}
+async function saveManualAdd(){
+ const name=($("manualName").value||"").trim();
+ const files=state.manualDraft?state.manualDraft.files:[];
+ if(!name)return toast("Nama tipe mobil wajib diisi",true);
+ if(!files.length)return toast("Pilih foto dulu",true);
+ showProgress("Menyimpan Mobil",name,20,false);
+ try{
+  const photos=[];
+  for(const f of files)photos.push(await processImageBlob(f,f.name));
+  const car=normalizeCar({name,nameSource:"gudang",photos});
+  state.cars.unshift(car);car.photos.forEach(p=>markDirty(car,p.id));
+  await saveCar(car);renderAll();openEditor(car.id,"side");
+ }catch(e){toast("Gagal menyimpan: "+e.message,true);closeSheet()}
+}
+</script>
+
+<script>
+"use strict";
+/* Detail & editor */
+async function openDetail(id){
+ const car=carById(id);if(!car)return;
+ state.selectedId=id;
+ const st=carStatus(car),front=photoBySide(car,"depan")||car.photos[0];
+ openSheet(`${sheetHead(car.name,st.label+" · Status hanya info")}
+  ${front&&(front.thumb||front.img)?`<img class="detail-img" id="detailImg" src="${front.img||front.thumb}" alt="${esc(car.name)}">`:`<div class="empty"><b>Belum ada foto</b></div>`}
+  ${dotsHtml(car)}
+  <div class="btn-row" style="margin-top:14px">
+   <button class="btn btn-accent" type="button" data-action="open-editor" data-id="${car.id}" data-tab="side">Atur Sisi</button>
+   <button class="btn btn-contrast" type="button" data-action="open-editor" data-id="${car.id}" data-tab="calib">Kalibrasi</button>
+   <button class="btn btn-muted" type="button" data-action="open-editor" data-id="${car.id}" data-tab="preview">Lihat Semua Sisi</button>
+  </div>
+  <div class="btn-row" style="margin-top:8px">
+   <button class="btn btn-muted" type="button" data-action="export-car" data-id="${car.id}">Export Paket Mobil</button>
+   <button class="btn btn-danger" type="button" data-action="trash-car" data-id="${car.id}">Hapus ke Sampah</button>
+  </div>`,"detail","wide");
+ if(front&&!front.img&&state.mode==="firebase"){
+  try{await loadCarPhotos(car);const img=$("detailImg");if(img&&front.img)img.src=front.img}catch(e){}
+ }
+}
+async function openEditor(id,tab){
+ const car=carById(id);if(!car)return;
+ state.selectedId=id;state.editorTab=tab||(sideComplete(car)?"calib":"side");
+ if(!photoBySide(car,state.calibSide))state.calibSide=photoBySide(car,"depan")?"depan":(car.photos.find(p=>p.side)||{}).side||"depan";
+ openSheet(`<div class="empty"><b>Memuat foto…</b><p>${esc(car.name)}</p></div>`,"editor","editor");
+ try{await loadCarPhotos(car)}catch(e){toast("Gagal memuat foto: "+e.message,true)}
+ renderEditor(true);
+}
+function editorTabs(car){
+ return `<div class="tabs">
+  <button type="button" data-action="editor-tab" data-tab="side" class="${state.editorTab==="side"?"on":""}">Atur Sisi</button>
+  <button type="button" data-action="editor-tab" data-tab="calib" class="${state.editorTab==="calib"?"on":""}">Kalibrasi</button>
+  <button type="button" data-action="editor-tab" data-tab="preview" class="${state.editorTab==="preview"?"on":""}">Preview</button>
+ </div>`;
+}
+function renderEditor(scrollTop){
+ const car=carById(state.selectedId);if(!car)return;
+ const st=carStatus(car);
+ let body="";
+ if(state.editorTab==="side")body=sideEditorHtml(car);
+ else if(state.editorTab==="calib")body=calibEditorHtml(car);
+ else body=previewHtml(car);
+ openSheet(`
+  <div class="sheet-head"><div class="grow"><h2>${esc(car.name)}</h2><p><span class="badge ${st.cls}">${st.label}</span> <span class="muted">Status hanya info</span></p></div>
+  <button class="icon-act" type="button" data-action="detail" data-id="${car.id}" aria-label="Detail">‹</button>
+  <button class="icon-act" type="button" data-action="close-sheet" aria-label="Tutup">×</button></div>
+  ${editorTabs(car)}
+  <div class="editor-body">${body}</div>`,"editor","editor");
+ if(state.editorTab==="calib")bindCalibration(car);
+ if(state.editorTab==="preview")requestAnimationFrame(()=>fitPreviewPlates());
+ if(scrollTop)$("sheetPanel").scrollTop=0;
+}
+function sideEditorHtml(car){
+ return `<div class="editor-layout"><div>
+  <div class="fld"><label for="carNameInput">Nama / Tipe Mobil</label><input class="inp" id="carNameInput" value="${esc(car.name)}" autocomplete="off"></div>
+  <p class="muted" style="margin-bottom:10px">Pilih sisi tiap foto. Kalau sisi sudah dipakai foto lain, posisinya ditukar. AI hanya membantu mencari depan dan belakang.</p>
+  <div class="side-grid">${car.photos.map(p=>`
+   <div class="photo-card">
+    ${p.img||p.thumb?`<img src="${p.img||p.thumb}" alt="${esc(p.fileName)}" data-action="lightbox" data-src="${p.img||p.thumb}" data-title="${esc(car.name)} · ${p.side?VIEW_LABEL[p.side]:"Belum diatur"}">`:`<div class="car-thumb">▦</div>`}
+    <div class="photo-body"><div class="photo-file">${esc(p.fileName)}</div>
+     <div class="side-btns">${VIEWS.map(v=>`<button type="button" class="${p.side===v?"on":""}" data-action="assign-side" data-photo="${p.id}" data-side="${v}">${VIEW_LABEL[v]}</button>`).join("")}</div>
+     <div class="photo-actions">
+      <button class="btn btn-muted" type="button" data-action="replace-photo" data-photo="${p.id}">Ganti</button>
+      <button class="btn btn-muted" type="button" data-action="clear-side" data-photo="${p.id}">Lepas Sisi</button>
+      <button class="btn btn-danger" type="button" data-action="delete-photo" data-photo="${p.id}">Hapus</button>
+     </div>
+    </div>
+   </div>`).join("")}</div>
+  ${car.photos.length<8?`<button class="btn btn-muted btn-full" type="button" data-action="add-photo" style="margin-top:10px">Tambah Foto Cadangan</button>`:""}
+ </div>
+ <aside class="inspector"><section class="box">
+  <div class="box-head"><span class="icon-tile">✦</span><div class="grow"><h2>AI Depan / Belakang</h2><p>AI tidak menebak kiri/kanan dan tidak menamai tipe.</p></div></div>
+  <button class="btn btn-contrast btn-full" type="button" data-action="ai-scan-sides">AI Cari Depan/Belakang</button>
+  <div class="kv" style="margin-top:10px"><span>Sisi terisi</span><b>${VIEWS.filter(v=>photoBySide(car,v)).length}/4</b></div>
+  <div class="kv"><span>Foto total</span><b>${car.photos.length}</b></div>
+  <div class="btn-row" style="margin-top:12px"><button class="btn btn-muted" type="button" data-action="save-editor">Simpan</button><button class="btn btn-accent" type="button" data-action="save-next">Simpan & Lanjut</button></div>
+ </section></aside></div>`;
+}
+function calibEditorHtml(car){
+ const side=state.calibSide,photo=photoBySide(car,side);
+ const sideTabs=`<div class="tabs">${VIEWS.map(v=>{const p=photoBySide(car,v);return `<button type="button" data-action="calib-side" data-side="${v}" class="${side===v?"on":""}">${VIEW_LABEL[v]}${p?(p.calibration.checked?" ✓":p.calibration.source==="ai"?" · AI":""):" · kosong"}</button>`}).join("")}</div>`;
+ if(!photo)return `${sideTabs}<div class="empty"><b>Sisi ${VIEW_LABEL[side]} belum ada</b><p>Atur sisi dulu.</p><br><button class="btn btn-accent" type="button" data-action="editor-tab" data-tab="side">Atur Sisi</button></div>`;
+ const c=photo.calibration;
+ const aiAllowed=side==="depan"||side==="belakang";
+ return `${sideTabs}<div class="editor-layout"><div>
+  <div class="stage"><div class="image-wrap" id="calibWrap">
+   <img class="preview" id="calibImg" src="${photo.img||photo.thumb}" alt="${esc(car.name)} ${VIEW_LABEL[side]}">
+   <div class="plate plate-overlay" id="calibPlate"><span class="plate-text just2"><span class="np">S</span><span class="np">3 LVI</span></span><span class="plate-year" aria-hidden="true"></span></div>
+  </div></div>
+  <div class="nudge"><span>Geser presisi 0,5%</span><div class="nudge-btns">
+   <button type="button" data-action="nudge" data-dx="-0.5" data-dy="0">←</button>
+   <button type="button" data-action="nudge" data-dx="0" data-dy="-0.5">↑</button>
+   <button type="button" data-action="nudge" data-dx="0" data-dy="0.5">↓</button>
+   <button type="button" data-action="nudge" data-dx="0.5" data-dy="0">→</button>
+   <button type="button" data-action="reset-calib" title="Reset posisi">◎</button>
+  </div></div>
+  <div class="btn-row">
+   ${aiAllowed?`<button class="btn btn-contrast" type="button" data-action="ai-calib-side">AI Sisi Ini</button><button class="btn btn-accent" type="button" data-action="ai-calib-db">AI Depan + Belakang</button>`:`<button class="btn btn-muted" type="button" disabled>AI hanya depan/belakang</button>`}
+   <button class="btn btn-muted" type="button" data-action="undo-calib">Undo</button>
+  </div>
+  <p class="muted" style="margin-top:9px">Seret plat contoh ke posisi plat asli. Skala memakai rumus index yang sama.</p>
+ </div>
+ <aside class="inspector"><section class="box">
+  <div class="box-head"><span class="icon-tile">▦</span><div class="grow"><h2>Kalibrasi ${VIEW_LABEL[side]}</h2><p>${c.source==="ai"&&!c.checked?"Hasil AI, perlu dicek":c.checked?"Sudah dicek":c.aiStatus==="not-found"?"AI tidak menemukan plat":"Manual / belum dicek"}</p></div></div>
+  ${[["scale","Ukuran Plat",10,200,.1,"%"],["rotate","Rotasi",-45,45,.1,"°"],["skewX","Miring Horizontal",-60,60,.1,"°"],["skewY","Miring Vertikal",-60,60,.1,"°"]].map(([k,l,min,max,step,u])=>`
+   <div class="ctl"><label for="sl-${k}"><span>${l}</span><output id="out-${k}"></output></label>
+   <input type="range" id="sl-${k}" data-calib="${k}" data-unit="${u}" min="${min}" max="${max}" step="${step}" value="${Number(c[k])||0}"></div>`).join("")}
+  <label class="checkline"><input type="checkbox" id="hidePlateChk" ${c.hidden?"checked":""}><span>Sembunyikan plat di sisi ini</span></label>
+  <label class="checkline"><input type="checkbox" id="checkedChk" ${c.checked?"checked":""}><span>Sudah dicek</span></label>
+  <button class="btn btn-muted btn-full" type="button" data-action="copy-same-type">Salin dari Mobil Sejenis</button>
+  <div class="btn-row" style="margin-top:10px"><button class="btn btn-muted" type="button" data-action="save-editor">Simpan</button><button class="btn btn-accent" type="button" data-action="checked-next">Sudah Dicek & Lanjut</button></div>
+ </section></aside></div>`;
+}
+function previewHtml(car){
+ return `<div class="preview-grid">${VIEWS.map(v=>{const p=photoBySide(car,v);if(!p)return `<div class="preview-item"><h3>${VIEW_LABEL[v]}</h3><div class="empty" style="padding:24px"><b>Kosong</b></div></div>`;
+ const c=p.calibration;
+ return `<div class="preview-item"><h3>${VIEW_LABEL[v]} ${c.checked?"✓":c.source==="ai"?"· AI":""}</h3>
+ <div class="preview-stage"><div class="image-wrap preview-wrap" data-scale="${c.scale}" data-left="${parseFloat(c.left)||50}" data-top="${parseFloat(c.top)||80}" data-rotate="${c.rotate||0}" data-skewx="${c.skewX||0}" data-skewy="${c.skewY||0}" data-hidden="${c.hidden?1:0}">
+ <img class="preview" src="${p.img||p.thumb}" alt="${esc(car.name)} ${VIEW_LABEL[v]}">
+ <div class="plate plate-overlay preview-plate"><span class="plate-text just2"><span class="np">S</span><span class="np">3 LVI</span></span><span class="plate-year" aria-hidden="true"></span></div>
+ </div></div></div>`}).join("")}</div>
+ <div class="btn-row" style="margin-top:12px"><button class="btn btn-muted" type="button" data-action="export-car" data-id="${car.id}">Export Paket Mobil</button><button class="btn btn-accent" type="button" data-action="save-next">Lanjut Mobil Berikutnya</button></div>`;
+}
+function fitPreviewPlates(){
+ document.querySelectorAll(".preview-wrap").forEach(wrap=>{
+  const plate=wrap.querySelector(".preview-plate");if(!plate)return;
+  const w=wrap.getBoundingClientRect().width||REF_W;
+  const k=(w/REF_W)*((Number(wrap.dataset.scale)||100)/100);
+  plate.style.left=(Number(wrap.dataset.left)||50)+"%";
+  plate.style.top=(Number(wrap.dataset.top)||80)+"%";
+  plate.style.transform=`translate(-50%,-50%) scale(${k}) rotate(${Number(wrap.dataset.rotate)||0}deg) skew(${Number(wrap.dataset.skewx)||0}deg,${Number(wrap.dataset.skewy)||0}deg)`;
+  plate.style.opacity=wrap.dataset.hidden==="1"?"0":"1";
+ });
+}
+function currentCalibPhoto(){const car=carById(state.selectedId);return car?photoBySide(car,state.calibSide):null}
+function pushCalibHistory(photo){
+ photo.calibrationHistory=photo.calibrationHistory||[];
+ photo.calibrationHistory.push(clone(photo.calibration));
+ if(photo.calibrationHistory.length>8)photo.calibrationHistory.shift();
+}
+function applyCalibPlate(){
+ const photo=currentCalibPhoto(),wrap=$("calibWrap"),plate=$("calibPlate");
+ if(!photo||!wrap||!plate)return;
+ const c=photo.calibration,w=wrap.getBoundingClientRect().width||REF_W;
+ const k=(w/REF_W)*((Number(c.scale)||100)/100);
+ plate.style.left=c.left;plate.style.top=c.top;
+ plate.style.transform=`translate(-50%,-50%) scale(${k}) rotate(${c.rotate||0}deg) skew(${c.skewX||0}deg,${c.skewY||0}deg)`;
+ plate.style.opacity=c.hidden?"0":"1";
+ plate.style.pointerEvents=c.hidden?"none":"";
+ document.querySelectorAll("[data-calib]").forEach(input=>{
+  const key=input.dataset.calib,val=Number(c[key])||0;
+  if(document.activeElement!==input)input.value=val;
+  const out=$("out-"+key);if(out)out.textContent=(Math.round(val*10)/10)+input.dataset.unit;
+  input.style.setProperty("--p",((val-Number(input.min))/(Number(input.max)-Number(input.min))*100)+"%");
+ });
+ const hide=$("hidePlateChk"),checked=$("checkedChk");
+ if(hide)hide.checked=!!c.hidden;
+ if(checked)checked.checked=!!c.checked;
+}
+function bindCalibration(car){
+ const photo=currentCalibPhoto();if(!photo)return;
+ const img=$("calibImg"),plate=$("calibPlate"),wrap=$("calibWrap");
+ const apply=()=>requestAnimationFrame(applyCalibPlate);
+ if(img){if(img.complete)apply();else img.addEventListener("load",apply,{once:true})}
+ apply();
+ document.querySelectorAll("[data-calib]").forEach(input=>{
+  input.addEventListener("input",()=>{
+   const c=photo.calibration;
+   if(!input.dataset.historyPushed){pushCalibHistory(photo);input.dataset.historyPushed="1"}
+   c[input.dataset.calib]=Math.round(parseFloat(input.value)*10)/10;
+   c.source="manual";c.checked=false;c.updatedAt=Date.now();
+   applyCalibPlate();scheduleSave(car,photo.id);
+  });
+  input.addEventListener("change",()=>{delete input.dataset.historyPushed;renderEditor(false)});
+ });
+ const hide=$("hidePlateChk"),checked=$("checkedChk");
+ if(hide)hide.addEventListener("change",()=>{pushCalibHistory(photo);photo.calibration.hidden=hide.checked;photo.calibration.source="manual";photo.calibration.checked=false;scheduleSave(car,photo.id);applyCalibPlate()});
+ if(checked)checked.addEventListener("change",()=>{photo.calibration.checked=checked.checked;photo.calibration.updatedAt=Date.now();scheduleSave(car,photo.id);renderAll()});
+ if(plate&&wrap){
+  let dragging=false,startX=0,startY=0,startLeft=50,startTop=80;
+  plate.addEventListener("pointerdown",e=>{
+   e.preventDefault();dragging=true;plate.setPointerCapture(e.pointerId);
+   pushCalibHistory(photo);
+   startX=e.clientX;startY=e.clientY;
+   startLeft=parseFloat(photo.calibration.left)||50;startTop=parseFloat(photo.calibration.top)||80;
+  });
+  plate.addEventListener("pointermove",e=>{
+   if(!dragging)return;
+   const r=wrap.getBoundingClientRect();
+   const nl=clamp(startLeft+((e.clientX-startX)/r.width)*100,0,100);
+   const nt=clamp(startTop+((e.clientY-startY)/r.height)*100,0,100);
+   photo.calibration.left=(Math.round(nl*100)/100)+"%";
+   photo.calibration.top=(Math.round(nt*100)/100)+"%";
+   photo.calibration.source="manual";photo.calibration.checked=false;photo.calibration.updatedAt=Date.now();
+   applyCalibPlate();
+  });
+  const end=()=>{if(!dragging)return;dragging=false;scheduleSave(car,photo.id);renderEditor(false)};
+  plate.addEventListener("pointerup",end);plate.addEventListener("pointercancel",end);
+ }
+}
+window.addEventListener("resize",()=>{applyCalibPlate();fitPreviewPlates()});
+function nextUnfinished(currentId){
+ const cars=activeCars().filter(c=>carStatus(c).rank<4).sort((a,b)=>carStatus(a).rank-carStatus(b).rank||a.name.localeCompare(b.name,"id"));
+ return cars.find(c=>c.id!==currentId)||cars[0]||null;
+}
+async function saveEditorAndNext(markChecked){
+ const car=carById(state.selectedId);if(!car)return;
+ const nameInput=$("carNameInput");
+ if(nameInput&&nameInput.value.trim())car.name=nameInput.value.trim();
+ if(markChecked){
+  const p=currentCalibPhoto();
+  if(p){p.calibration.checked=true;p.calibration.updatedAt=Date.now();markDirty(car,p.id)}
+ }
+ await saveCar(car);renderAll();
+ const next=nextUnfinished(car.id);
+ if(next&&next.id!==car.id)openEditor(next.id,sideComplete(next)?"calib":"side");
+ else if(next)renderEditor(false);
+ else{toast("Semua mobil sudah rapi wajib");closeSheet()}
+}
+</script>
+
+<script>
+"use strict";
+/* AI per perangkat */
+function populateModels(provider,selected){
+ const list=AI_MODELS[provider]||AI_MODELS.gemini;
+ $("aiModel").innerHTML=list.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("");
+ $("aiModel").value=list.some(m=>m[0]===selected)?selected:list[0][0];
+}
+function initAiSettings(){
+ $("aiApiKey").value=localStorage.getItem("aiApiKey")||"";
+ $("aiProvider").value=localStorage.getItem("aiProvider")||"gemini";
+ if(!AI_MODELS[$("aiProvider").value])$("aiProvider").value="gemini";
+ populateModels($("aiProvider").value,localStorage.getItem("aiModel")||"gemini-3.8-flash");
+ $("aiApiKey").addEventListener("input",()=>{try{localStorage.setItem("aiApiKey",$("aiApiKey").value.trim())}catch(e){}});
+ $("aiProvider").addEventListener("change",()=>{try{localStorage.setItem("aiProvider",$("aiProvider").value)}catch(e){}populateModels($("aiProvider").value,"");try{localStorage.setItem("aiModel",$("aiModel").value)}catch(e){}});
+ $("aiModel").addEventListener("change",()=>{try{localStorage.setItem("aiModel",$("aiModel").value)}catch(e){}});
+}
+function aiSettings(){
+ const provider=$("aiProvider").value,model=$("aiModel").value,key=$("aiApiKey").value.trim();
+ if(!key&&provider!=="ovh")throw new Error("Isi API key dulu di Setelan");
+ return{provider,model,key};
+}
+async function fetchJson(url,opts){
+ let res;
+ try{res=await fetch(url,Object.assign({},opts,{signal:state.aiAbort?state.aiAbort.signal:undefined}))}
+ catch(e){if(e&&e.name==="AbortError")throw new Error("Dibatalkan");throw new Error("Koneksi gagal. Periksa internet atau izin CORS.")}
+ let data=null;try{data=await res.json()}catch(e){data={}}
+ return{res,data};
+}
+async function geminiCall(model,key,prompt,image,json){
+ for(let i=0;i<2;i++){
+  if(state.aiCancel)throw new Error("Dibatalkan");
+  const parts=[{text:prompt}];
+  if(image)parts.push({inline_data:{mime_type:"image/jpeg",data:image.split(",")[1]}});
+  const body={contents:[{parts}]};
+  if(json)body.generationConfig={responseMimeType:"application/json"};
+  const{res,data}=await fetchJson(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!data.error&&res.ok){const c=data.candidates&&data.candidates[0];return((c&&c.content&&c.content.parts)||[]).map(x=>x.text||"").join("")}
+  const code=(data.error&&data.error.code)||res.status;
+  if(code===503&&i<1){await sleep(2000);continue}
+  const err=new Error((data.error&&data.error.message)||("HTTP "+res.status));err.code=code;throw err;
+ }
+}
+async function askAI(prompt,image,test){
+ const{provider,model,key}=aiSettings();
+ if(provider==="gemini"){
+  if(test)return geminiCall(model,key,prompt,null,false);
+  try{return await geminiCall(model,key,prompt,image,true)}
+  catch(err){
+   if(model!=="gemini-2.5-flash"&&(err.code===503||err.code===404||/high demand/i.test(err.message)))return geminiCall("gemini-2.5-flash",key,prompt,image,true);
+   throw err;
+  }
+ }
+ if(["openai","groq","openrouter","zhipu","ovh"].includes(provider)){
+  const content=[{type:"text",text:prompt}];
+  if(image)content.push({type:"image_url",image_url:{url:image}});
+  const body={model,messages:[{role:"user",content}]};
+  if(test)body.max_tokens=5;
+  else if(["openai","groq","openrouter"].includes(provider))body.response_format={type:"json_object"};
+  const urls={openai:"https://api.openai.com/v1/chat/completions",groq:"https://api.groq.com/openai/v1/chat/completions",openrouter:"https://openrouter.ai/api/v1/chat/completions",zhipu:"https://open.bigmodel.cn/api/paas/v4/chat/completions",ovh:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions"};
+  const headers={"Content-Type":"application/json"};
+  if(key)headers.Authorization="Bearer "+key;
+  const{res,data}=await fetchJson(urls[provider],{method:"POST",headers,body:JSON.stringify(body)});
+  if(!res.ok||data.error)throw new Error((data.error&&(data.error.message||data.error.detail))||("HTTP "+res.status));
+  return(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
+ }
+ const content=[];
+ if(image)content.push({type:"image",source:{type:"base64",media_type:"image/jpeg",data:image.split(",")[1]}});
+ content.push({type:"text",text:prompt});
+ const{res,data}=await fetchJson("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model,max_tokens:test?8:300,messages:[{role:"user",content}]})});
+ if(!res.ok||data.error)throw new Error((data.error&&data.error.message)||("HTTP "+res.status));
+ return(data.content||[]).map(c=>c.text||"").join("");
+}
+function parseAiJson(text){
+ const m=String(text||"").match(/\{[\s\S]*\}/);
+ if(!m)throw new Error("Respons AI tidak valid");
+ return JSON.parse(m[0]);
+}
+function applyAiBoxToPhoto(photo,r){
+ const v=[Number(r.ymin),Number(r.xmin),Number(r.ymax),Number(r.xmax)];
+ const missing=v.some(n=>!isFinite(n)||n<0)||v[2]<=v[0]||v[3]<=v[1];
+ pushCalibHistory(photo);
+ if(missing){
+  photo.calibration.aiStatus="not-found";photo.calibration.checked=false;photo.calibration.updatedAt=Date.now();
+  return false;
+ }
+ const[ymin,xmin,ymax,xmax]=v;
+ const c=photo.calibration;
+ c.left=(Math.round(((xmin+xmax)/20)*100)/100)+"%";
+ c.top=(Math.round(((ymin+ymax)/20)*100)/100)+"%";
+ const frac=(xmax-xmin)/1000;
+ c.scale=clamp(Math.round(frac*REF_W/PLATE_W*1000)/10,10,200);
+ c.hidden=false;c.source="ai";c.checked=false;c.aiStatus="done";c.updatedAt=Date.now();
+ return true;
+}
+async function aiCalibratePhoto(car,photo){
+ await loadCarPhotos(car);
+ if(!photo.img)throw new Error("Foto belum termuat");
+ state.aiAbort=new AbortController();
+ try{
+  const text=await askAI(AI_PLATE_PROMPT,photo.img,false);
+  if(state.aiCancel)throw new Error("Dibatalkan");
+  return applyAiBoxToPhoto(photo,parseAiJson(text));
+ }finally{state.aiAbort=null}
+}
+async function aiScanFrontBack(car){
+ await loadCarPhotos(car);
+ const targets=car.photos.filter(p=>p.img&&(!p.side||p.side==="depan"||p.side==="belakang"));
+ const candidates={depan:[],belakang:[]};
+ for(const photo of targets){
+  if(state.aiCancel)break;
+  state.aiAbort=new AbortController();
+  try{
+   const r=parseAiJson(await askAI(AI_SIDE_PROMPT,photo.img,false));
+   const side=String(r.side||"").toLowerCase(),conf=Number(r.confidence)||0;
+   if((side==="depan"||side==="belakang")&&conf>=55)candidates[side].push({photo,r,conf});
+  }catch(e){if(state.aiCancel||/Dibatalkan/.test(e.message))throw e;console.warn("AI scan skip",e)}
+  finally{state.aiAbort=null}
+ }
+ let assigned=0;
+ ["depan","belakang"].forEach(side=>{
+  const best=candidates[side].sort((a,b)=>b.conf-a.conf)[0];
+  if(!best)return;
+  const old=photoBySide(car,side);
+  if(old&&old.id!==best.photo.id)old.side=null;
+  best.photo.side=side;
+  applyAiBoxToPhoto(best.photo,best.r);
+  markDirty(car,best.photo.id);assigned++;
+ });
+ car.photos.forEach(p=>markDirty(car,p.id));
+ return assigned;
+}
+async function runAiForCar(car,force){
+ let changed=0;
+ await loadCarPhotos(car);
+ if(!photoBySide(car,"depan")||!photoBySide(car,"belakang")){
+  changed+=await aiScanFrontBack(car);
+ }
+ for(const side of["depan","belakang"]){
+  if(state.aiCancel)break;
+  const photo=photoBySide(car,side);
+  if(!photo)continue;
+  if(photo.calibration.checked&&!force)continue;
+  if(photo.calibration.source==="ai"&&!photo.calibration.checked&&!force)continue;
+  const ok=await aiCalibratePhoto(car,photo);
+  markDirty(car,photo.id);changed+=ok?1:0;
+ }
+ await saveCar(car);
+ return changed;
+}
+async function aiMass(){
+ const cars=activeCars().filter(c=>carStatus(c).rank<4);
+ if(!cars.length)return toast("Tidak ada antrean AI");
+ try{aiSettings()}catch(e){toast(e.message,true);switchView("settings");return}
+ state.aiCancel=false;
+ let done=0,changed=0;
+ showProgress("AI Massal Depan/Belakang","Menyiapkan antrean…",0,true);
+ try{
+  for(const car of cars){
+   if(state.aiCancel)break;
+   updateProgress(`${car.name} (${done+1}/${cars.length})`,done/cars.length*100);
+   try{changed+=await runAiForCar(car,false)}catch(e){if(state.aiCancel)break;console.warn("AI massal skip",car.name,e)}
+   done++;renderAll();
+  }
+  toast(state.aiCancel?`AI dihentikan, ${done} mobil sempat diproses`:`AI selesai, ${done} mobil diproses`);
+ }finally{state.aiAbort=null;closeSheet();renderAll()}
+}
+/* Export / backup */
+function carPackageData(car){
+ const views={};
+ VIEWS.forEach(v=>{
+  const p=photoBySide(car,v);
+  views[v]=p?Object.assign({},p.calibration,{img:p.img,brand:car.name,side:v,fileName:p.fileName}):null;
+ });
+ return{type:"showroom-car",version:1,id:car.id,name:car.name,nameSource:"gudang",nameLockedFromAi:true,exportedAt:new Date().toISOString(),views,photos:car.photos.map(p=>({id:p.id,fileName:p.fileName,side:p.side,hash:p.hash,calibration:p.calibration}))};
+}
+async function exportCar(id){
+ const car=carById(id);if(!car)return;
+ showProgress("Export Paket",car.name,20,false);
+ try{
+  await loadJsZip();await loadCarPhotos(car);
+  const zip=new JSZip(),folder=zip.folder(safeFileName(car.name));
+  folder.file("metadata.json",JSON.stringify(carPackageData(car),null,2));
+  car.photos.forEach((p,i)=>{
+   if(p.img)folder.file((p.side||("cadangan-"+(i+1)))+".jpg",dataUrlToBlob(p.img));
+  });
+  const blob=await zip.generateAsync({type:"blob"});
+  downloadBlob(blob,safeFileName(car.name)+".zip");
+  closeSheet();toast("Paket mobil diexport");
+ }catch(e){toast("Export gagal: "+e.message,true);closeSheet()}
+}
+async function exportBackup(){
+ const cars=state.cars.slice();
+ if(!cars.length)return toast("Belum ada data untuk dibackup",true);
+ showProgress("Export Backup","Menyiapkan semua mobil…",0,false);
+ try{
+  await loadJsZip();
+  const zip=new JSZip(),meta={type:"showroom-backup",version:1,exportedAt:new Date().toISOString(),cars:[]};
+  let i=0;
+  for(const car of cars){
+   updateProgress(car.name,i/cars.length*100);i++;
+   await loadCarPhotos(car);
+   const folder=zip.folder(car.id);
+   const item=clone(car);
+   item.photos.forEach((p,idx)=>{
+    const file="photo-"+idx+".jpg";
+    if(p.img)folder.file(file,dataUrlToBlob(p.img));
+    p.imgFile=file;delete p.img;delete p.calibrationHistory;
+   });
+   meta.cars.push(item);
+  }
+  zip.file("showroom-backup.json",JSON.stringify(meta,null,2));
+  const blob=await zip.generateAsync({type:"blob"});
+  downloadBlob(blob,"showroom-backup-"+new Date().toISOString().slice(0,10)+".zip");
+  closeSheet();toast("Backup diexport");
+ }catch(e){toast("Backup gagal: "+e.message,true);closeSheet()}
+}
+async function importBackup(meta,zip){
+ if(!meta||!Array.isArray(meta.cars))throw new Error("Format backup tidak valid");
+ showProgress("Import Backup",meta.cars.length+" mobil",0,false);
+ let done=0;
+ for(const raw of meta.cars){
+  updateProgress(raw.name||"Mobil",done/meta.cars.length*100);
+  const car=normalizeCar(raw);
+  for(let i=0;i<car.photos.length;i++){
+   const p=car.photos[i],file=raw.photos&&raw.photos[i]&&raw.photos[i].imgFile;
+   const entry=file?zip.file(car.id+"/"+file):null;
+   if(entry){
+    const blob=await entry.async("blob");
+    p.img=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)});
+   }
+  }
+  const existing=carById(car.id);
+  if(existing)state.cars[state.cars.indexOf(existing)]=car;else state.cars.unshift(car);
+  car.photos.forEach(p=>markDirty(car,p.id));
+  await saveCar(car);done++;
+ }
+ renderAll();closeSheet();toast(done+" mobil dari backup diimport");
+}
+/* Plate asset index: plat putih repo, trim sama seperti index.html */
+const PLATE_PUTIH_URL="./plat_putih.png";
+function trimTransparent(img){
+ try{
+  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+  if(!w||!h)return null;
+  const c=document.createElement("canvas");c.width=w;c.height=h;
+  const ctx=c.getContext("2d");ctx.drawImage(img,0,0);
+  const data=ctx.getImageData(0,0,w,h).data;
+  let minX=w,minY=h,maxX=-1,maxY=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   if(data[(y*w+x)*4+3]>40){
+    if(x<minX)minX=x;if(x>maxX)maxX=x;
+    if(y<minY)minY=y;if(y>maxY)maxY=y;
+   }
+  }
+  if(maxX<0)return c;
+  const out=document.createElement("canvas");
+  out.width=maxX-minX+1;out.height=maxY-minY+1;
+  out.getContext("2d").drawImage(c,minX,minY,out.width,out.height,0,0,out.width,out.height);
+  return out;
+ }catch(e){return null}
+}
+function trimPlatePng(img){
+ try{
+  const base=trimTransparent(img);
+  if(!base)return null;
+  const w=base.width,h=base.height;
+  const data=base.getContext("2d").getImageData(0,0,w,h).data;
+  const isWhite=(x,y)=>{
+   const i=(y*w+x)*4,a=data[i+3];
+   if(a<=10)return true;
+   return data[i]>=242&&data[i+1]>=242&&data[i+2]>=242;
+  };
+  const rowWhite=(y,x0,x1)=>{
+   let white=0,total=0;
+   for(let x=x0;x<=x1;x++){total++;if(isWhite(x,y))white++}
+   return total>0&&white/total>=0.97;
+  };
+  const colWhite=(x,y0,y1)=>{
+   let white=0,total=0;
+   for(let y=y0;y<=y1;y++){total++;if(isWhite(x,y))white++}
+   return total>0&&white/total>=0.97;
+  };
+  let minX=0,minY=0,maxX=w-1,maxY=h-1;
+  while(minY<maxY&&rowWhite(minY,minX,maxX))minY++;
+  while(maxY>minY&&rowWhite(maxY,minX,maxX))maxY--;
+  while(minX<maxX&&colWhite(minX,minY,maxY))minX++;
+  while(maxX>minX&&colWhite(maxX,minY,maxY))maxX--;
+  if((maxX-minX+1)<w*0.5||(maxY-minY+1)<h*0.5)return base;
+  if(minX===0&&minY===0&&maxX===w-1&&maxY===h-1)return base;
+  const RIM=5;
+  minX=Math.max(0,minX-RIM);minY=Math.max(0,minY-RIM);
+  maxX=Math.min(w-1,maxX+RIM);maxY=Math.min(h-1,maxY+RIM);
+  const out=document.createElement("canvas");
+  out.width=maxX-minX+1;out.height=maxY-minY+1;
+  out.getContext("2d").drawImage(base,minX,minY,out.width,out.height,0,0,out.width,out.height);
+  return out;
+ }catch(e){return null}
+}
+function trimPlateAsset(){
+ document.documentElement.style.setProperty("--plate-img","url('./plat_putih.png'), url('./assets/plat_putih.png')");
+ const done=img=>{
+  if(!img)return;
+  const trimmed=trimPlatePng(img)||trimTransparent(img);
+  if(trimmed)document.documentElement.style.setProperty("--plate-img","url('"+trimmed.toDataURL("image/png")+"')");
+ };
+ const img=new Image();
+ img.onload=()=>done(img);
+ img.onerror=()=>{
+  const alt=new Image();
+  alt.onload=()=>done(alt);
+  alt.onerror=()=>{};
+  alt.src="./assets/plat_putih.png";
+ };
+ img.src=PLATE_PUTIH_URL;
+}
+</script>
+
+<script>
+"use strict";
+/* Aksi UI */
+let confirmReturnEditor=false;
+const _askConfirm=askConfirm;
+askConfirm=function(title,msg,okLabel){
+ confirmReturnEditor=$("sheetPanel").dataset.kind==="editor";
+ return _askConfirm(title,msg,okLabel);
+};
+async function handleAction(action,el){
+ const id=el.dataset.id||state.selectedId;
+ const car=carById(id)||carById(state.selectedId);
+ if(action==="close-sheet")return closeSheet();
+ if(action==="confirm-yes"||action==="confirm-no"){
+  const yes=action==="confirm-yes";
+  if(confirmResolve)confirmResolve(yes);
+  confirmResolve=null;
+  if(!yes&&confirmReturnEditor)renderEditor(false);
+  else if(!yes)closeSheet();
+  return;
+ }
+ if(action==="stop-ai"){state.aiCancel=true;if(state.aiAbort)state.aiAbort.abort();toast("Menghentikan AI…");return}
+ if(action==="go-settings"){closeSheet();switchView("settings");return}
+ if(action==="import-zip"){$("zipInput").click();return}
+ if(action==="add-car")return openManualAdd();
+ if(action==="detail")return openDetail(id);
+ if(action==="open-editor")return openEditor(id,el.dataset.tab||"");
+ if(action==="editor-tab"){state.editorTab=el.dataset.tab;renderEditor(true);return}
+ if(action==="calib-side"){state.calibSide=el.dataset.side;renderEditor(false);return}
+ if(action==="confirm-import")return confirmZipImport();
+ if(action==="manual-pick"){state.photoPick={type:"manual"};$("photoInput").multiple=true;$("photoInput").click();return}
+ if(action==="manual-save")return saveManualAdd();
+ if(action==="lightbox"){
+  $("lightboxTitle").textContent=el.dataset.title||"Preview";
+  $("lightboxImg").src=el.dataset.src;
+  $("lightbox").classList.add("open");return;
+ }
+ if(action==="login"||action==="register"){
+  const email=$("authEmail").value.trim(),pass=$("authPass").value;
+  if(!email||!pass)return toast("Email dan password wajib diisi",true);
+  try{
+   if(action==="login")await firebase.auth().signInWithEmailAndPassword(email,pass);
+   else await firebase.auth().createUserWithEmailAndPassword(email,pass);
+   toast("Login berhasil");
+  }catch(e){toast(e.message,true)}
+  return;
+ }
+ if(action==="logout"){await firebase.auth().signOut();toast("Logout");return}
+ if(!car)return;
+ if(action==="restore"){car.deletedAt=null;scheduleSave(car);renderAll();toast("Mobil dikembalikan");return}
+ if(action==="trash-car"){
+  if(await askConfirm("Hapus ke Sampah?",car.name+" bisa dikembalikan dari menu Sampah.","Hapus")){
+   car.deletedAt=Date.now();await saveCar(car);renderAll();closeSheet();toast("Dipindah ke sampah");
+  }
+  return;
+ }
+ if(action==="delete-permanent"){
+  if(await askConfirm("Hapus Permanen?",car.name+" dan semua fotonya akan hilang permanen.","Hapus Permanen")){
+   await deleteCarPermanent(car);renderAll();closeSheet();toast("Dihapus permanen");
+  }
+  return;
+ }
+ if(action==="export-car")return exportCar(car.id);
+ if(action==="assign-side"){
+  const photo=car.photos.find(p=>p.id===el.dataset.photo),side=el.dataset.side;
+  if(!photo)return;
+  const old=photoBySide(car,side);
+  if(old&&old.id!==photo.id)old.side=photo.side||null;
+  photo.side=side;
+  car.photos.forEach(p=>markDirty(car,p.id));
+  scheduleSave(car);renderAll();renderEditor(false);return;
+ }
+ if(action==="clear-side"){
+  const photo=car.photos.find(p=>p.id===el.dataset.photo);
+  if(photo){photo.side=null;scheduleSave(car,photo.id);renderAll();renderEditor(false)}
+  return;
+ }
+ if(action==="delete-photo"){
+  const photo=car.photos.find(p=>p.id===el.dataset.photo);
+  if(!photo)return;
+  if(await askConfirm("Hapus Foto?","Foto "+photo.fileName+" akan dihapus dari mobil ini.","Hapus Foto")){
+   car.photos=car.photos.filter(p=>p.id!==photo.id);
+   if(state.mode==="firebase"&&state.user){
+    try{await carsCollection().doc(car.id).collection("photos").doc(photo.id).delete()}catch(e){}
+   }
+   await saveCar(car);renderAll();renderEditor(false);
+  }
+  return;
+ }
+ if(action==="replace-photo"){state.photoPick={type:"replace",carId:car.id,photoId:el.dataset.photo};$("photoInput").multiple=false;$("photoInput").click();return}
+ if(action==="add-photo"){state.photoPick={type:"add",carId:car.id};$("photoInput").multiple=true;$("photoInput").click();return}
+ if(action==="save-editor"){
+  const nameInput=$("carNameInput");
+  if(nameInput&&nameInput.value.trim())car.name=nameInput.value.trim();
+  await saveCar(car);renderAll();toast("Tersimpan");return;
+ }
+ if(action==="save-next")return saveEditorAndNext(false);
+ if(action==="checked-next")return saveEditorAndNext(true);
+ if(action==="nudge"){
+  const photo=currentCalibPhoto();if(!photo)return;
+  pushCalibHistory(photo);
+  const c=photo.calibration;
+  c.left=(Math.round(clamp((parseFloat(c.left)||50)+Number(el.dataset.dx),0,100)*100)/100)+"%";
+  c.top=(Math.round(clamp((parseFloat(c.top)||80)+Number(el.dataset.dy),0,100)*100)/100)+"%";
+  c.source="manual";c.checked=false;c.updatedAt=Date.now();
+  scheduleSave(car,photo.id);applyCalibPlate();return;
+ }
+ if(action==="reset-calib"){
+  const photo=currentCalibPhoto();if(!photo)return;
+  pushCalibHistory(photo);
+  Object.assign(photo.calibration,{left:"50%",top:"80%",scale:100,rotate:0,skewX:0,skewY:0,hidden:false,source:"manual",checked:false,aiStatus:"none",updatedAt:Date.now()});
+  scheduleSave(car,photo.id);renderEditor(false);return;
+ }
+ if(action==="undo-calib"){
+  const photo=currentCalibPhoto();if(!photo||!photo.calibrationHistory||!photo.calibrationHistory.length)return toast("Belum ada riwayat kalibrasi");
+  photo.calibration=photo.calibrationHistory.pop();
+  scheduleSave(car,photo.id);renderEditor(false);toast("Kalibrasi dikembalikan");return;
+ }
+ if(action==="copy-same-type"){
+  const photo=currentCalibPhoto();if(!photo)return;
+  const other=activeCars().find(c=>c.id!==car.id&&normName(c.name)===normName(car.name)&&photoBySide(c,state.calibSide)&&photoBySide(c,state.calibSide).calibration.checked);
+  if(!other)return toast("Belum ada mobil sejenis yang kalibrasinya sudah dicek",true);
+  pushCalibHistory(photo);
+  photo.calibration=Object.assign(clone(photoBySide(other,state.calibSide).calibration),{source:"copy",checked:false,aiStatus:"none",updatedAt:Date.now()});
+  scheduleSave(car,photo.id);renderEditor(false);toast("Kalibrasi disalin, tetap perlu dicek");return;
+ }
+ if(action==="ai-scan-sides"){
+  try{aiSettings()}catch(e){toast(e.message,true);closeSheet();switchView("settings");return}
+  state.aiCancel=false;
+  showProgress("AI Cari Depan/Belakang",car.name,35,true);
+  try{
+   const n=await aiScanFrontBack(car);
+   await saveCar(car);renderAll();openEditor(car.id,"side");
+   toast(n?n+" sisi depan/belakang ditemukan AI":"AI belum yakin menentukan depan/belakang",!n);
+  }catch(e){toast("AI gagal: "+e.message,true);openEditor(car.id,"side")}
+  return;
+ }
+ if(action==="ai-calib-side"||action==="ai-calib-db"){
+  try{aiSettings()}catch(e){toast(e.message,true);closeSheet();switchView("settings");return}
+  const sides=action==="ai-calib-side"?[state.calibSide]:["depan","belakang"];
+  const checkedSides=sides.filter(s=>calibChecked(car,s));
+  if(checkedSides.length&&!(await askConfirm("Timpa Kalibrasi?",checkedSides.map(s=>VIEW_LABEL[s]).join(" dan ")+" sudah dicek. Hasil AI akan menimpa dan harus dicek lagi.","Timpa"))){renderEditor(false);return}
+  state.aiCancel=false;
+  showProgress("AI Kalibrasi Plat",car.name,30,true);
+  try{
+   let ok=0;
+   for(const side of sides){
+    if(state.aiCancel)break;
+    const photo=photoBySide(car,side);
+    if(!photo)continue;
+    updateProgress(VIEW_LABEL[side]+" · "+car.name,side==="depan"?45:80);
+    if(await aiCalibratePhoto(car,photo))ok++;
+    markDirty(car,photo.id);
+   }
+   await saveCar(car);renderAll();openEditor(car.id,"calib");
+   toast(state.aiCancel?"AI dihentikan":ok?"Kalibrasi AI selesai, perlu dicek":"AI tidak menemukan plat",!ok&&!state.aiCancel);
+  }catch(e){toast("AI gagal: "+e.message,true);openEditor(car.id,"calib")}
+  return;
+ }
+}
+document.addEventListener("click",e=>{
+ const filter=e.target.closest("[data-filter]");
+ if(filter){state.filter=filter.dataset.filter;renderCatalog();return}
+ const nav=e.target.closest(".dock-btn[data-view]");
+ if(nav){switchView(nav.dataset.view);return}
+ const el=e.target.closest("[data-action]");
+ if(el){e.preventDefault();handleAction(el.dataset.action,el).catch(err=>{console.warn(err);toast(err.message,true)})}
+});
+document.addEventListener("input",e=>{
+ if(e.target.id==="carNameInput"){
+  const car=carById(state.selectedId);
+  if(car&&e.target.value.trim()){car.name=e.target.value.trim();scheduleSave(car);renderCatalog();renderQueue()}
+ }
+});
+$("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
+$("lightboxClose").addEventListener("click",()=>$("lightbox").classList.remove("open"));
+$("searchInput").addEventListener("input",e=>{state.query=e.target.value;renderCatalog()});
+$("sortSelect").addEventListener("change",e=>{state.sort=e.target.value;renderCatalog()});
+$("importZipBtn").addEventListener("click",()=>$("zipInput").click());
+$("addCarBtn").addEventListener("click",openManualAdd);
+$("aiMassBtn").addEventListener("click",aiMass);
+$("queueAiBtn").addEventListener("click",aiMass);
+function continueWork(){
+ const next=nextUnfinished("");
+ if(!next)return toast("Semua mobil sudah rapi wajib");
+ openEditor(next.id,sideComplete(next)?"calib":"side");
+}
+$("continueBtn").addEventListener("click",continueWork);
+$("queueContinueBtn").addEventListener("click",continueWork);
+$("zipInput").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)previewZipImport(f)});
+$("backupInput").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)previewZipImport(f)});
+$("backupExportBtn").addEventListener("click",exportBackup);
+$("backupImportBtn").addEventListener("click",()=>$("backupInput").click());
+$("photoInput").addEventListener("change",async e=>{
+ const files=Array.from(e.target.files||[]);e.target.value="";
+ if(!files.length||!state.photoPick)return;
+ const pick=state.photoPick;state.photoPick=null;
+ try{
+  if(pick.type==="manual"){
+   state.manualDraft.files=files;
+   $("manualPreview").textContent=files.length+" foto dipilih: "+files.map(f=>f.name).join(", ");
+   return;
+  }
+  const car=carById(pick.carId);if(!car)return;
+  showProgress("Memproses Foto",car.name,30,false);
+  if(pick.type==="replace"){
+   const old=car.photos.find(p=>p.id===pick.photoId);
+   const fresh=await processImageBlob(files[0],files[0].name);
+   if(old){
+    old.fileName=fresh.fileName;old.img=fresh.img;old.thumb=fresh.thumb;old.hash=fresh.hash;
+    old.calibration.checked=false;old.calibration.source="perlu-cek";old.calibration.aiStatus="none";
+    markDirty(car,old.id);
+   }
+  }else if(pick.type==="add"){
+   for(const f of files){const p=await processImageBlob(f,f.name);car.photos.push(p);markDirty(car,p.id)}
+  }
+  await saveCar(car);renderAll();openEditor(car.id,"side");toast("Foto diperbarui");
+ }catch(err){toast("Gagal memproses foto: "+err.message,true);closeSheet()}
+});
+$("testAiBtn").addEventListener("click",async()=>{
+ const badge=$("aiStatus");badge.textContent="Mengetes…";badge.className="badge warn";
+ state.aiCancel=false;state.aiAbort=new AbortController();
+ try{await askAI("Hello",null,true);badge.textContent="Terhubung ✓";badge.className="badge ok"}
+ catch(e){badge.textContent="Gagal";badge.className="badge bad";toast(e.message,true)}
+ finally{state.aiAbort=null}
+});
+$("themeBtn").addEventListener("click",()=>{
+ const cur=document.documentElement.getAttribute("data-theme");
+ const dark=cur==="dark"||(!cur&&matchMedia("(prefers-color-scheme:dark)").matches);
+ const next=dark?"light":"dark";
+ document.documentElement.setAttribute("data-theme",next);
+ try{localStorage.setItem("platTheme",next)}catch(e){}
+ document.querySelector('meta[name="theme-color"]').setAttribute("content",next==="dark"?"#0b0d12":"#e9ecf1");
+});
+$("accountBtn").addEventListener("click",()=>switchView("settings"));
+initAiSettings();
+trimPlateAsset();
+renderAll();
+initFirebase();
+</script>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
+</html>
