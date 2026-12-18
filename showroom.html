@@ -45,7 +45,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 h1,h2,h3{font-family:var(--font-display);letter-spacing:-.015em}
 .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.topbar{position:sticky;top:0;z-index:40;height:calc(var(--top-h) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:var(--bg);border-bottom:1px solid var(--border)}
+.topbar{position:sticky;top:0;z-index:40;height:calc(var(--top-h) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:var(--bg);background-image:linear-gradient(to right,var(--ac) 62%,transparent 38%);background-size:44px 2px;background-repeat:repeat-x;background-position:bottom}
 .topbar-inner{height:var(--top-h);max-width:900px;margin:0 auto;padding:0 14px;display:flex;align-items:center;gap:10px;position:relative}
 .logo-wrap{display:flex;align-items:center;gap:10px;min-width:0}
 .logo-badge{width:34px;height:34px;border-radius:9px;background:var(--ac);color:var(--ac-ink);display:grid;place-items:center;flex-shrink:0;font:800 17px var(--font-display)}
@@ -57,10 +57,6 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.015em}
 .status-pill.ok{color:var(--ok);background:var(--ok-bg);border-color:transparent}.status-pill.ok .dot{background:var(--ok)}
 .icon-act{width:38px;height:38px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface);color:var(--text-2);display:inline-grid;place-items:center;flex-shrink:0}
 .icon-act:active{background:var(--surface-3)}.icon-act.danger{background:var(--bad-bg);color:var(--bad);border-color:transparent}
-.back-label{display:none}
-.back-index-btn{min-height:37px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:850;text-decoration:none;white-space:nowrap}
-.back-index-btn:active{background:var(--surface-3);transform:scale(.98)}
-@media(min-width:1200px){.back-label{display:inline}}
 .workspace{max-width:900px;margin:0 auto;padding:14px 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
 .view{display:none}.view.active{display:block;animation:fi .14s ease-out}
 @keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
@@ -127,22 +123,14 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.015em}
 .tabs{display:flex;gap:3px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:3px;margin-bottom:12px;overflow-x:auto}
 .tabs button{flex:1 0 auto;border:0;background:none;border-radius:9px;padding:9px 12px;font-size:12.5px;font-weight:850;color:var(--text-2);white-space:nowrap}
 .tabs button.on{background:var(--text);color:var(--bg)}
-.side-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.photo-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
-.photo-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--stage-bg);cursor:zoom-in}
-.photo-body{padding:9px}.photo-file{font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
-.side-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.side-btns button{border:1px solid var(--border);background:var(--surface-2);border-radius:8px;padding:8px 4px;font-size:11.5px;font-weight:850;color:var(--text-2)}
-.side-btns button.on{background:var(--ac);border-color:var(--ac);color:#fff}
-.photo-actions{display:flex;gap:6px;margin-top:7px}.photo-actions .btn{flex:1;min-height:34px;padding:0 8px;font-size:11.5px}
 .stage{border-radius:var(--r-lg);background:var(--stage-bg);padding:8px;display:grid;place-items:center;min-height:230px;overflow:hidden;position:relative}
 .image-wrap{position:relative;width:fit-content;max-width:100%;line-height:0}
 .image-wrap .preview{display:block;max-width:100%;max-height:min(58dvh,560px);width:auto;height:auto;border-radius:10px}
 /* Plat contoh: gambar plat putih repo + tulisan S 3 LVI, mengikuti index.html */
 .plate{position:relative;border-radius:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--plate-font);font-weight:900;line-height:1;border:0;box-shadow:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));background-color:transparent;background-image:var(--plate-img,none);background-size:contain;background-position:center;background-repeat:no-repeat;color:var(--plate-color,#000);width:230px;height:75px;flex-shrink:0;overflow:visible;--noise-opacity:0}
 .plate-text{position:relative;display:inline-block;transform-origin:center center;font-family:var(--plate-font);font-size:50px;letter-spacing:1px;word-spacing:12px;white-space:nowrap;margin-bottom:0;font-weight:normal;z-index:2;opacity:.88;transform:translateY(4px) scaleX(.85) scaleY(1)}
-.plate-text.just2{display:flex;justify-content:flex-start;width:calc(206px / .85);word-spacing:0}
-.plate-text.just2 .np:last-child{position:absolute;left:50%;transform:translateX(-50%)}
+.plate-text.just2{display:flex;justify-content:center;align-items:center;gap:17px;width:100%;word-spacing:0}
+.plate-text.just2 .np{position:static;transform:none}
 .plate-text .np{display:inline-block;margin-right:-1px}
 .plate-year{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:2px;top:3px;transform-origin:center center;font-family:'FE-Schrift',Arial,Helvetica,sans-serif;font-size:25px;font-weight:normal;letter-spacing:1px;white-space:nowrap;margin-top:2px;z-index:2;opacity:.88;height:25px;transform:translateY(-8.5px) scaleY(.8)}
 .plate-overlay{position:absolute;top:80%;left:50%;transform:translate(-50%,-50%);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;z-index:3}
@@ -155,9 +143,6 @@ input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:var
 input[type=range]::-moz-range-progress{height:5px;border-radius:99px;background:var(--ac)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7.5px;border-radius:50%;background:#fff;border:3px solid var(--ac);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--ac)}
-.nudge{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-2);border-radius:var(--r-md);padding:7px 8px 7px 12px;margin:10px 0}
-.nudge span{font-size:11.5px;font-weight:800;color:var(--text-2)}.nudge-btns{display:flex;gap:4px}
-.nudge-btns button{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;font-weight:900}
 .checkline{display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:var(--r-md);padding:11px 12px;font-weight:750;font-size:13px;margin:10px 0}
 .checkline input{width:19px;height:19px;accent-color:var(--ac)}
 .preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -176,7 +161,57 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .settings-grid{display:grid;gap:12px}
 .kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed var(--border);font-size:13px}.kv:last-child{border-bottom:0}.kv b{text-align:right;overflow-wrap:anywhere}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:var(--surface-2);padding:2px 6px;border-radius:6px}
-@media(max-width:430px){.stats{grid-template-columns:repeat(2,1fr)}.logo-text span{display:none}.status-pill{max-width:34vw}.grid{gap:8px}.car-meta{padding:9px}.side-grid{gap:8px}}
+
+/* Katalog mobile ringkas: info di atas, search di bawahnya */
+.toolbar{grid-template-columns:minmax(0,1fr) 112px}
+.toolbar .btn-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.toolbar .btn-row .btn{min-height:38px;padding:0 6px;font-size:11.5px}
+.toolbar .btn-row .btn:nth-child(1),.toolbar .btn-row .btn:nth-child(2){grid-column:span 3;min-height:42px;font-size:12.5px}
+.toolbar .btn-row .btn:nth-child(n+3){grid-column:span 2}
+.toolbar .chips{grid-column:1/-1}
+.sheet-panel{-webkit-overflow-scrolling:touch}
+.stage img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+/* Atur Sisi: 4 slot horizontal, foto di-drag */
+.side-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:4px 0 12px}
+.side-slot{min-width:0}
+.side-slot-photo{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--stage-bg);border:2px solid var(--border);display:grid;place-items:center;color:var(--text-3);font-size:11px;font-weight:800}
+.side-slot-photo img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;pointer-events:none}
+.side-slot.drop-hot .side-slot-photo{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.25)}
+.side-slot-label{text-align:center;font-size:12px;font-weight:850;padding:6px 0 2px;color:var(--text)}
+.side-slot-label .ok{color:var(--ok)}
+.slot-dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--warn);border:2px solid #fff}
+.drag-photo{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.drag-photo.drag-src{opacity:.35}
+.drag-clone{position:fixed;z-index:300;border-radius:12px;object-fit:cover;pointer-events:none;box-shadow:0 16px 38px rgba(0,0,0,.4);opacity:.94}
+.backup-zone{border:1.5px dashed var(--border-strong);border-radius:var(--r-lg);padding:10px;margin-bottom:12px}
+.backup-zone.drop-hot{border-color:var(--ac);background:rgba(var(--ac-rgb),.07)}
+.backup-zone h3{font-size:12.5px;margin-bottom:8px}
+.backup-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.backup-item{flex:0 0 96px}
+.backup-item .side-slot-photo{aspect-ratio:4/3}
+.backup-item span{display:block;text-align:center;font-size:11px;font-weight:800;color:var(--text-2);padding-top:5px}
+/* Kalibrasi sederhana */
+.calib-simple{max-width:820px;margin:0 auto}
+.calib-toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.calib-toggles .checkline{margin:0;justify-content:center}
+.calib-size{margin:8px 2px 2px}
+.calib-actions{margin-top:10px}
+.calib-actions .btn{flex:1 1 auto}
+.calib-save{margin-top:8px}
+/* Progress full-screen */
+body.progress-lock{overflow:hidden}
+.progress-overlay{position:fixed;inset:0;z-index:260;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(3,5,9,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);touch-action:none;overscroll-behavior:contain}
+.progress-overlay.open{display:flex}
+.progress-card{width:min(420px,100%);background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:22px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.progress-card h2{font-size:19px;margin-bottom:5px}
+.progress-card .progress-msg{font-size:13px;color:var(--text-2);min-height:19px;overflow-wrap:anywhere}
+.progress-pct{font:800 44px/1.1 var(--font-display);margin:12px 0 2px}
+.progress-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.progress-counts div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 6px}
+.progress-counts b{display:block;font:800 20px/1 var(--font-display)}
+.progress-counts span{display:block;font-size:10.5px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+.progress-stop{margin-top:16px;width:100%}
+@media(max-width:430px){.stats{grid-template-columns:repeat(4,1fr);gap:6px}.stat{padding:8px 7px}.stat b{font-size:17px}.stat span{font-size:8.5px;letter-spacing:0}.logo-text span{display:none}.status-pill{max-width:34vw}.grid{gap:8px}.car-meta{padding:9px}}
 @media(min-width:980px){
  html,body{height:100%;overflow:hidden}
  body{display:flex;flex-direction:column}
@@ -189,10 +224,10 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;back
  .counter{top:-7px;right:-7px}
  .workspace{flex:1 1 auto;min-height:0;width:100%;max-width:1680px;margin:0 auto;padding:16px 20px 18px;overflow:hidden;display:flex;flex-direction:column}
  .view.active{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:2px;overscroll-behavior:contain}
- .toolbar{grid-template-columns:minmax(280px,1fr) 210px;align-items:center}
- .toolbar .btn-row{grid-column:1/-1;justify-content:flex-start;flex-wrap:nowrap}.toolbar .btn-row .btn{flex:0 0 auto}
+ .toolbar{grid-template-columns:minmax(280px,520px) 210px 1fr;align-items:center}
+ .toolbar .btn-row{display:flex;grid-column:auto;justify-content:flex-end}.toolbar .btn-row .btn{flex:0 0 auto}
  .chips{grid-column:1/-1}
- .stats{grid-template-columns:repeat(4,1fr)} .empty .btn-row .btn{flex:0 1 220px}
+ .stats{grid-template-columns:repeat(4,minmax(150px,240px))}
  .grid{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:14px}
  .car-card:hover{border-color:var(--border-strong)}
  .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
@@ -204,7 +239,6 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;back
  .inspector{position:sticky;top:0}
  .stage{border-radius:18px;padding:12px}
  .image-wrap .preview{max-height:calc(100dvh - 330px)}
- .side-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
  .preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .toast{bottom:24px}
 }
@@ -213,28 +247,27 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;back
 </head>
 <body>
 <header class="topbar"><div class="topbar-inner">
- <div class="logo-wrap"><div class="logo-badge">K</div><div class="logo-text"><h1>Katalog</h1><span>Showroom Mobil</span></div></div><a class="back-index-btn" href="./index.html" aria-label="Kembali ke Nopol Studio">← <span class="back-label">Kembali ke Nopol Studio</span></a>
+ <div class="logo-wrap"><div class="logo-badge">K</div><div class="logo-text"><h1>Katalog</h1><span>Showroom Mobil</span></div></div>
  <div class="top-actions"><span class="status-pill" id="syncPill"><span class="dot"></span><span id="syncText">Memuat</span></span>
  <button class="icon-act" id="themeBtn" type="button" aria-label="Ganti tema">◐</button>
  <button class="icon-act" id="accountBtn" type="button" aria-label="Akun dan setelan">⚙</button></div>
 </div></header>
 
-
 <main class="workspace">
  <section class="view active" id="view-catalog">
+  <div class="stats" id="stats"></div>
   <div class="toolbar">
    <div class="search-wrap"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="inp" id="searchInput" type="search" placeholder="Cari tipe mobil…"></div>
-   <select class="sel" id="sortSelect" aria-label="Urutkan"><option value="unfinished">Belum rapi dulu</option><option value="name">Nama A–Z</option><option value="newest">Terbaru</option><option value="oldest">Terlama</option></select>
+   <select class="sel" id="sortSelect" aria-label="Urutkan"><option value="unfinished">Belum rapi</option><option value="name">Nama A–Z</option><option value="newest">Terbaru</option><option value="oldest">Terlama</option></select>
    <div class="btn-row">
+    <button class="btn btn-accent btn-xs" id="continueBtn" type="button">Lanjut Kerja</button>
+    <button class="btn btn-muted btn-xs" id="selectModeBtn" type="button">Pilih untuk Nopol</button>
     <button class="btn btn-muted btn-xs" id="importZipBtn" type="button">Import ZIP</button>
     <button class="btn btn-muted btn-xs" id="addCarBtn" type="button">Tambah Mobil</button>
-    <button class="btn btn-muted btn-xs" id="selectModeBtn" type="button">Pilih untuk Nopol</button>
     <button class="btn btn-contrast btn-xs" id="aiMassBtn" type="button">AI Massal D/B</button>
-    <button class="btn btn-accent btn-xs" id="continueBtn" type="button">Lanjut Kerja</button>
    </div>
    <div class="chips" id="filterChips"></div>
   </div>
-  <div class="stats" id="stats"></div>
   <div id="catalogHost"></div>
   <div class="send-bar" id="sendBar" hidden>
    <b id="sendBarText">Pilih mobil untuk dikirim ke Nopol Studio</b>
@@ -293,6 +326,20 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;back
 <input type="file" id="photoInput" accept="image/*" multiple hidden>
 <div class="sheet" id="sheet"><div class="sheet-panel" id="sheetPanel"></div></div>
 <div class="lightbox" id="lightbox"><div class="sheet-head"><div class="grow"><h2 id="lightboxTitle">Preview</h2></div><button class="icon-act" id="lightboxClose" type="button" aria-label="Tutup">×</button></div><img id="lightboxImg" alt="Preview foto mobil"></div>
+<div class="progress-overlay" id="progressOverlay" role="alertdialog" aria-modal="true" aria-labelledby="progressTitle">
+ <div class="progress-card">
+  <h2 id="progressTitle">Memproses</h2>
+  <p class="progress-msg" id="progressText"></p>
+  <div class="progress-pct" id="progressPct">0%</div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="progress-counts">
+   <div><b id="progressDone">0</b><span>Selesai</span></div>
+   <div><b id="progressLeft">0</b><span>Belum</span></div>
+   <div><b id="progressTotal">0</b><span>Total</span></div>
+  </div>
+  <button class="btn btn-danger progress-stop" id="progressStopBtn" type="button" data-action="stop-ai" hidden>Stop</button>
+ </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -325,7 +372,7 @@ function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="toast 
 function defaultCalibration(){return{left:"50%",top:"80%",scale:100,rotate:0,skewX:0,skewY:0,noise:30,blur:0,radius:7,borderThickness:3,nopolSize:50,tahunSize:25,tinggi:100,tahunTinggi:80,thickness:0,autofit:true,showLogo:true,nopolY:4,tahunY:-8.5,showDot:true,showFrame:false,emboss:false,lebarNopol:85,frameW:105,frameH:125,hidden:false,logoX:-2,logoY:-30,logoW:104,logoH:150,source:"none",checked:false,aiStatus:"none",updatedAt:null}}
 function normalizeCar(raw){
  const car=Object.assign({id:uid(),name:"Mobil Baru",nameSource:"gudang",createdAt:Date.now(),updatedAt:Date.now(),deletedAt:null,version:1,photos:[]},raw||{});
- car.photos=(Array.isArray(car.photosMeta)?car.photosMeta:(car.photos||[])).map(p=>Object.assign({id:uid(),fileName:"foto.jpg",side:null,img:null,thumb:"",hash:"",createdAt:Date.now()},p,{calibration:Object.assign(defaultCalibration(),p.calibration||{})}));
+ car.photos=(car.photos||car.photosMeta||[]).map(p=>Object.assign({id:uid(),fileName:"foto.jpg",side:null,img:null,thumb:"",hash:"",createdAt:Date.now()},p,{calibration:Object.assign(defaultCalibration(),p.calibration||{})}));
  delete car.photosMeta;
  return car;
 }
@@ -427,7 +474,7 @@ async function initFirebase(){
   await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   state.mode="firebase";state.firebaseReady=true;
   firebase.auth().onAuthStateChanged(user=>{state.user=user;subscribeCars();renderAll()});
- }catch(e){console.warn(e);state.fbError=((e&&e.code)?e.code+" ":"")+((e&&e.message)||String(e));state.mode="local";state.cars=(await idbAll()).map(normalizeCar);setSync("Firebase gagal, lokal");toast("Firebase gagal: "+state.fbError,true);renderAll()}
+ }catch(e){console.warn(e);state.mode="local";state.cars=(await idbAll()).map(normalizeCar);setSync("Firebase gagal, lokal");toast("Firebase gagal dimuat, mode lokal dipakai",true);renderAll()}
 }
 function carsCollection(){return firebase.firestore().collection("users").doc(state.user.uid).collection("cars")}
 function subscribeCars(){
@@ -490,7 +537,7 @@ function renderFilters(){
 }
 function renderStats(){
  const cars=activeCars();
- const vals=[[cars.length,"Total Mobil"],[cars.filter(c=>!sideComplete(c)).length,"Perlu Sisi"],[cars.filter(c=>carStatus(c).key==="calib"||carStatus(c).key==="ai").length,"Perlu Kalibrasi"],[cars.filter(c=>["ready","complete"].includes(carStatus(c).key)).length,"Rapi Wajib"]];
+ const vals=[[cars.length,"Total"],[cars.filter(c=>!sideComplete(c)).length,"Perlu Sisi"],[cars.filter(c=>carStatus(c).key==="calib"||carStatus(c).key==="ai").length,"Kalibrasi"],[cars.filter(c=>["ready","complete"].includes(carStatus(c).key)).length,"Rapi"]];
  $("stats").innerHTML=vals.map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
  const q=cars.filter(c=>carStatus(c).rank<4).length;
  $("queueCounter").hidden=!q;$("queueCounter").textContent=q;
@@ -543,7 +590,7 @@ function renderSettings(){
   <div class="kv"><span>Status</span><b>${state.mode==="firebase"?"Firebase aktif":"Mode lokal"}</b></div>
   <div class="kv"><span>Project</span><b>${esc(cfg&&cfg.projectId?cfg.projectId:"Belum diisi")}</b></div>
   <div class="kv"><span>Akun</span><b>${esc(state.user?state.user.email:"Belum login")}</b></div>
-  ${state.fbError?`<p class="muted" style="margin-top:10px;word-break:break-word">Error: ${esc(state.fbError)}</p>`:state.mode!=="firebase"?`<p class="muted" style="margin-top:10px">Isi <code>firebase.json</code> di repo, lalu refresh. Selama belum diisi, data tersimpan lokal di perangkat ini.</p>`:""}`;
+  ${state.mode!=="firebase"?`<p class="muted" style="margin-top:10px">Isi <code>firebase.json</code> di repo, lalu refresh. Selama belum diisi, data tersimpan lokal di perangkat ini.</p>`:""}`;
  if(state.mode!=="firebase"){$("authBox").innerHTML="";return}
  if(state.user){$("authBox").innerHTML=`<div class="btn-row" style="margin-top:12px"><button class="btn btn-muted" type="button" data-action="logout">Logout</button></div>`;return}
  $("authBox").innerHTML=`
@@ -559,13 +606,14 @@ function switchView(view){
  document.querySelectorAll(".dock-btn").forEach(el=>el.classList.toggle("on",el.dataset.view===view));
 }
 /* Sheet / modal */
-function openSheet(html,kind,wide){
+function openSheet(html,kind,wide,keepScroll){
  const panel=$("sheetPanel");
+ const oldScroll=panel.scrollTop;
  panel.className="sheet-panel"+(wide?" "+wide:"");
  panel.dataset.kind=kind||"";
  panel.innerHTML=html;
  $("sheet").classList.add("open");
- panel.scrollTop=0;
+ panel.scrollTop=keepScroll?oldScroll:0;
 }
 function closeSheet(){$("sheet").classList.remove("open");$("sheetPanel").dataset.kind="";state.selectedId=""}
 function sheetHead(title,sub){return `<div class="sheet-head"><div class="grow"><h2>${esc(title)}</h2>${sub?`<p>${esc(sub)}</p>`:""}</div><button class="icon-act" type="button" data-action="close-sheet" aria-label="Tutup">×</button></div>`}
@@ -576,10 +624,29 @@ function askConfirm(title,msg,okLabel){
   openSheet(`${sheetHead(title,msg)}<div class="btn-row"><button class="btn btn-muted" type="button" data-action="confirm-no">Batal</button><button class="btn btn-accent" type="button" data-action="confirm-yes">${esc(okLabel||"Ya")}</button></div>`,"confirm","small");
  });
 }
-function showProgress(title,msg,pct,canStop){
- openSheet(`${sheetHead(title,msg)}<div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:${pct||0}%"></div></div><p class="muted" id="progressText">${esc(msg||"")}</p>${canStop?`<div class="btn-row" style="margin-top:14px"><button class="btn btn-danger" type="button" data-action="stop-ai">Stop</button></div>`:""}`,"progress","small");
+function showProgress(title,msg,pct,canStop,counts){
+ $("progressTitle").textContent=title||"Memproses";
+ $("progressStopBtn").hidden=!canStop;
+ $("progressOverlay").classList.add("open");
+ document.body.classList.add("progress-lock");
+ updateProgress(msg,pct,counts);
 }
-function updateProgress(msg,pct){const b=$("progressBar"),t=$("progressText");if(b)b.style.width=clamp(pct||0,0,100)+"%";if(t)t.textContent=msg}
+function updateProgress(msg,pct,counts){
+ const p=clamp(Math.round(pct||0),0,100);
+ $("progressBar").style.width=p+"%";
+ $("progressPct").textContent=p+"%";
+ if(msg!=null)$("progressText").textContent=msg;
+ if(counts&&counts.total!=null){
+  const total=Math.max(0,counts.total|0),done=clamp(counts.done|0,0,total);
+  $("progressDone").textContent=done;
+  $("progressLeft").textContent=total-done;
+  $("progressTotal").textContent=total;
+ }
+}
+function hideProgress(){
+ $("progressOverlay").classList.remove("open");
+ document.body.classList.remove("progress-lock");
+}
 /* Gambar */
 async function hashBlob(blob){
  try{
@@ -653,17 +720,18 @@ function duplicateKind(draft){
  return"Nama sama sudah ada";
 }
 async function previewZipImport(file){
- showProgress("Membaca ZIP","Mencari folder mobil…",15,false);
+ showProgress("Membaca ZIP","Mencari folder mobil…",15,false,{done:0,total:0});
  try{
   const parsed=await parseZipCars(file);
   if(parsed.backup){await importBackup(parsed.backup,parsed.zip);return}
-  if(!parsed.cars.length){closeSheet();toast("Tidak ada foto mobil di ZIP",true);return}
+  if(!parsed.cars.length){hideProgress();toast("Tidak ada foto mobil di ZIP",true);return}
   state.importDraft=parsed;
+  hideProgress();
   openSheet(`${sheetHead("Preview Import ZIP",parsed.cars.length+" mobil terdeteksi. Nama diambil dari folder, AI tidak menamai tipe.")}
    <label class="checkline"><input type="checkbox" id="skipDupChk" checked><span>Lewati mobil yang namanya sudah ada</span></label>
    <div class="import-list">${parsed.cars.map((c,i)=>`<div class="import-row"><div class="grow"><div class="row-title">${esc(c.name)}</div><div class="muted">${c.entries.length} foto${c.entries.length!==4?" · perlu dicek":""}${duplicateKind(c)?" · "+duplicateKind(c):""}</div></div><span class="badge ${c.entries.length===4?"ok":"warn"}">${c.entries.length} foto</span></div>`).join("")}</div>
    <div class="btn-row" style="margin-top:14px"><button class="btn btn-muted" type="button" data-action="close-sheet">Batal</button><button class="btn btn-accent" type="button" data-action="confirm-import">Import</button></div>`,"import","wide");
- }catch(e){console.warn(e);closeSheet();toast("Gagal membaca ZIP: "+e.message,true)}
+ }catch(e){console.warn(e);hideProgress();toast("Gagal membaca ZIP: "+e.message,true)}
 }
 async function confirmZipImport(){
  if(offlineCatalogWarn("Simpan ke katalog"))return;
@@ -673,12 +741,13 @@ async function confirmZipImport(){
  if(skipDup)list=list.filter(c=>!activeCars().some(x=>normName(x.name)===normName(c.name)));
  if(!list.length){toast("Semua mobil dilewati karena nama sudah ada");closeSheet();return}
  let done=0,firstId="";
- showProgress("Import Mobil","Menyiapkan foto…",0,false);
+ showProgress("Import Mobil","Menyiapkan foto…",0,false,{done:0,total:list.length});
  try{
   for(const item of list){
-   updateProgress(`Import ${item.name} (${done+1}/${list.length})`,done/list.length*100);
    const photos=[];
-   for(const entry of item.entries){
+   for(let pi=0;pi<item.entries.length;pi++){
+    const entry=item.entries[pi];
+    updateProgress(`Import ${item.name} · foto ${pi+1}/${item.entries.length}`,(done+pi/item.entries.length)/list.length*100,{done,total:list.length});
     const blob=await entry.async("blob");
     photos.push(await processImageBlob(blob,entry.name.split("/").pop()));
    }
@@ -687,11 +756,12 @@ async function confirmZipImport(){
    await saveCar(car);
    if(!firstId)firstId=car.id;
    done++;
+   updateProgress(item.name+" selesai",done/list.length*100,{done,total:list.length});
   }
-  state.importDraft=null;renderAll();
+  state.importDraft=null;renderAll();hideProgress();
   toast(done+" mobil masuk katalog");
   if(firstId)openEditor(firstId,"side");else closeSheet();
- }catch(e){console.warn(e);toast("Import berhenti: "+e.message,true);renderAll();closeSheet()}
+ }catch(e){console.warn(e);hideProgress();toast("Import berhenti: "+e.message,true);renderAll();closeSheet()}
 }
 /* Tambah manual */
 function openManualAdd(){
@@ -718,10 +788,14 @@ async function saveManualAdd(mode){
    <div class="btn-row"><button class="btn btn-muted" type="button" data-action="manual-dup-cancel">Batal</button><button class="btn btn-muted" type="button" data-action="manual-dup-new">Simpan Sebagai Baru</button><button class="btn btn-accent" type="button" data-action="manual-dup-update">Update Mobil Lama</button></div>`,"manual-duplicate","small");
   return;
  }
- showProgress("Menyimpan Mobil",name,20,false);
+ showProgress("Menyimpan Mobil",name,0,false,{done:0,total:files.length});
  try{
   const photos=[];
-  for(const f of files)photos.push(await processImageBlob(f,f.name));
+  for(let fi=0;fi<files.length;fi++){
+   updateProgress(name+" · foto "+(fi+1)+"/"+files.length,fi/files.length*100,{done:fi,total:files.length});
+   photos.push(await processImageBlob(files[fi],files[fi].name));
+  }
+  updateProgress("Menyimpan ke katalog…",100,{done:files.length,total:files.length});
   let car;
   if(mode==="update"&&dup){
    car=dup;
@@ -733,8 +807,8 @@ async function saveManualAdd(mode){
   photos.forEach(p=>markDirty(car,p.id));
   await saveCar(car);
   state.manualDraft=null;state.manualPendingName="";
-  renderAll();openEditor(car.id,"side");
- }catch(e){toast("Gagal menyimpan: "+e.message,true);closeSheet()}
+  renderAll();hideProgress();openEditor(car.id,"side");
+ }catch(e){hideProgress();toast("Gagal menyimpan: "+e.message,true)}
 }
 </script>
 
@@ -790,36 +864,135 @@ function renderEditor(scrollTop){
   <button class="icon-act" type="button" data-action="detail" data-id="${car.id}" aria-label="Detail">‹</button>
   <button class="icon-act" type="button" data-action="close-sheet" aria-label="Tutup">×</button></div>
   ${editorTabs(car)}
-  <div class="editor-body">${body}</div>`,"editor","editor");
+  <div class="editor-body">${body}</div>`,"editor","editor",!scrollTop);
+ if(state.editorTab==="side")bindSideDrag(car);
  if(state.editorTab==="calib")bindCalibration(car);
  if(state.editorTab==="preview")requestAnimationFrame(()=>fitPreviewPlates());
- if(scrollTop)$("sheetPanel").scrollTop=0;
+}
+function sideSlotPhotos(car){
+ const slots=VIEWS.map(v=>{const p=photoBySide(car,v);return p?{photo:p,provisional:false}:null});
+ const used=new Set(slots.filter(Boolean).map(x=>x.photo.id));
+ const queue=car.photos.filter(p=>!used.has(p.id));
+ for(let i=0;i<slots.length&&queue.length;i++){
+  if(!slots[i])slots[i]={photo:queue.shift(),provisional:true};
+ }
+ return slots;
+}
+function materializeSideSlots(car,excludeId){
+ sideSlotPhotos(car).forEach((slot,i)=>{
+  if(slot&&slot.provisional&&slot.photo.id!==excludeId)slot.photo.side=VIEWS[i];
+ });
 }
 function sideEditorHtml(car){
+ const slots=sideSlotPhotos(car);
+ const used=new Set(slots.filter(Boolean).map(x=>x.photo.id));
+ const backup=car.photos.filter(p=>!used.has(p.id));
+ const slotHtml=VIEWS.map((v,i)=>{
+  const slot=slots[i],p=slot?slot.photo:null;
+  return `<div class="side-slot" data-slot-side="${v}">
+   <div class="side-slot-photo${p?" drag-photo":""}"${p?` data-photo-id="${p.id}"`:""}>
+    ${p?(p.img||p.thumb?`<img src="${p.img||p.thumb}" alt="${esc(p.fileName)}" draggable="false">`:"▦"):"Kosong"}
+    ${slot&&slot.provisional?`<span class="slot-dot" title="Belum disimpan"></span>`:""}
+   </div>
+   <div class="side-slot-label">${VIEW_LABEL[v]}${p&&p.calibration.checked?` <span class="ok">✓</span>`:""}</div>
+  </div>`;
+ }).join("");
  return `<div class="editor-layout"><div>
   <div class="fld"><label for="carNameInput">Nama / Tipe Mobil</label><input class="inp" id="carNameInput" value="${esc(car.name)}" autocomplete="off"></div>
-  <p class="muted" style="margin-bottom:10px">Pilih sisi tiap foto. Kalau sisi sudah dipakai foto lain, posisinya ditukar. AI hanya membantu mencari depan dan belakang.</p>
-  <div class="side-grid">${car.photos.map(p=>`
-   <div class="photo-card">
-    ${p.img||p.thumb?`<img src="${p.img||p.thumb}" alt="${esc(p.fileName)}" data-action="lightbox" data-src="${p.img||p.thumb}" data-title="${esc(car.name)} · ${p.side?VIEW_LABEL[p.side]:"Belum diatur"}">`:`<div class="car-thumb">▦</div>`}
-    <div class="photo-body"><div class="photo-file">${esc(p.fileName)}</div>
-     <div class="side-btns">${VIEWS.map(v=>`<button type="button" class="${p.side===v?"on":""}" data-action="assign-side" data-photo="${p.id}" data-side="${v}">${VIEW_LABEL[v]}</button>`).join("")}</div>
-     <div class="photo-actions">
-      <button class="btn btn-muted" type="button" data-action="replace-photo" data-photo="${p.id}">Ganti</button>
-      <button class="btn btn-muted" type="button" data-action="clear-side" data-photo="${p.id}">Lepas Sisi</button>
-      <button class="btn btn-danger" type="button" data-action="delete-photo" data-photo="${p.id}">Hapus</button>
-     </div>
-    </div>
-   </div>`).join("")}</div>
-  ${car.photos.length<8?`<button class="btn btn-muted btn-full" type="button" data-action="add-photo" style="margin-top:10px">Tambah Foto Cadangan</button>`:""}
+  <p class="muted" style="margin-bottom:10px">Seret foto ke posisi yang benar. Ketuk foto untuk ganti atau hapus. Titik kuning artinya posisi belum disimpan.</p>
+  <div class="side-slots">${slotHtml}</div>
+  ${backup.length?`<div class="backup-zone" data-backup-zone="1"><h3>Foto Cadangan</h3><div class="backup-row">${backup.map(p=>`
+   <div class="backup-item"><div class="side-slot-photo drag-photo" data-photo-id="${p.id}">${p.img||p.thumb?`<img src="${p.img||p.thumb}" alt="${esc(p.fileName)}" draggable="false">`:"▦"}</div><span>Cadangan</span></div>`).join("")}</div></div>`:""}
+  ${car.photos.length<8?`<button class="btn btn-muted btn-xs" type="button" data-action="add-photo">Tambah Foto Cadangan</button>`:""}
  </div>
  <aside class="inspector"><section class="box">
-  <div class="box-head"><span class="icon-tile">✦</span><div class="grow"><h2>AI Depan / Belakang</h2><p>AI tidak menebak kiri/kanan dan tidak menamai tipe.</p></div></div>
-  <button class="btn btn-contrast btn-full" type="button" data-action="ai-scan-sides">AI Cari Depan/Belakang</button>
-  <div class="kv" style="margin-top:10px"><span>Sisi terisi</span><b>${VIEWS.filter(v=>photoBySide(car,v)).length}/4</b></div>
+  <div class="kv"><span>Sisi terisi</span><b>${VIEWS.filter(v=>photoBySide(car,v)).length}/4</b></div>
   <div class="kv"><span>Foto total</span><b>${car.photos.length}</b></div>
   <div class="btn-row" style="margin-top:12px"><button class="btn btn-muted" type="button" data-action="save-editor">Simpan</button><button class="btn btn-accent" type="button" data-action="save-next">Simpan & Lanjut</button></div>
  </section></aside></div>`;
+}
+function openPhotoMenu(car,photoId){
+ const p=car.photos.find(x=>x.id===photoId);if(!p)return;
+ const slotIndex=sideSlotPhotos(car).findIndex(x=>x&&x.photo.id===photoId);
+ const label=p.side?VIEW_LABEL[p.side]:(slotIndex>=0?VIEW_LABEL[VIEWS[slotIndex]]+" (belum disimpan)":"Cadangan");
+ openSheet(`${sheetHead(label,p.fileName)}
+  ${p.img||p.thumb?`<img class="detail-img" src="${p.img||p.thumb}" alt="${esc(p.fileName)}">`:""}
+  <div class="btn-row" style="margin-top:12px">
+   <button class="btn btn-muted" type="button" data-action="lightbox" data-src="${p.img||p.thumb}" data-title="${esc(car.name)} · ${esc(label)}">Lihat Besar</button>
+   <button class="btn btn-muted" type="button" data-action="replace-photo" data-photo="${p.id}">Ganti Foto</button>
+  </div>
+  <div class="btn-row" style="margin-top:8px">
+   ${p.side?`<button class="btn btn-muted" type="button" data-action="clear-side" data-photo="${p.id}">Lepas Sisi</button>`:""}
+   <button class="btn btn-danger" type="button" data-action="delete-photo" data-photo="${p.id}">Hapus Foto</button>
+   <button class="btn btn-muted" type="button" data-action="photo-menu-back">Kembali</button>
+  </div>`,"photo-menu","small");
+}
+function bindSideDrag(car){
+ document.querySelectorAll(".drag-photo").forEach(el=>{
+  el.addEventListener("pointerdown",e=>{
+   if(e.button!=null&&e.button>0)return;
+   const photoId=el.dataset.photoId;
+   const startX=e.clientX,startY=e.clientY;
+   const rect=el.getBoundingClientRect();
+   let dragging=false,clone=null,hot=null;
+   const clearHot=()=>{if(hot){hot.classList.remove("drop-hot");hot=null}};
+   const move=ev=>{
+    if(!dragging&&Math.hypot(ev.clientX-startX,ev.clientY-startY)<10)return;
+    if(!dragging){
+     dragging=true;
+     el.classList.add("drag-src");
+     const img=el.querySelector("img");
+     if(img){
+      clone=img.cloneNode();
+      clone.className="drag-clone";
+      clone.style.width=rect.width+"px";
+      clone.style.height=rect.height+"px";
+      document.body.appendChild(clone);
+     }
+    }
+    if(clone){
+     clone.style.left=(ev.clientX-rect.width/2)+"px";
+     clone.style.top=(ev.clientY-rect.height/2)+"px";
+    }
+    clearHot();
+    document.querySelectorAll(".side-slot,[data-backup-zone]").forEach(zone=>{
+     const r=zone.getBoundingClientRect();
+     if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom)hot=zone;
+    });
+    if(hot)hot.classList.add("drop-hot");
+   };
+   const up=()=>{
+    window.removeEventListener("pointermove",move);
+    window.removeEventListener("pointerup",up);
+    window.removeEventListener("pointercancel",up);
+    el.classList.remove("drag-src");
+    if(clone)clone.remove();
+    const target=hot;clearHot();
+    if(!dragging){openPhotoMenu(car,photoId);return}
+    if(!target)return;
+    const dragged=car.photos.find(p=>p.id===photoId);if(!dragged)return;
+    if(target.dataset.backupZone){
+     if(!dragged.side&&!sideSlotPhotos(car).some(x=>x&&x.photo.id===photoId))return;
+     materializeSideSlots(car,photoId);
+     dragged.side=null;
+    }else{
+     const targetSide=target.dataset.slotSide;
+     const sourceSlot=el.closest(".side-slot");
+     if(sourceSlot&&sourceSlot.dataset.slotSide===targetSide)return;
+     materializeSideSlots(car);
+     const occupant=photoBySide(car,targetSide);
+     const oldSide=dragged.side||null;
+     if(occupant&&occupant.id!==dragged.id)occupant.side=oldSide;
+     dragged.side=targetSide;
+    }
+    car.photos.forEach(p=>markDirty(car,p.id));
+    scheduleSave(car);renderAll();renderEditor(false);
+   };
+   window.addEventListener("pointermove",move);
+   window.addEventListener("pointerup",up);
+   window.addEventListener("pointercancel",up);
+  });
+ });
 }
 function calibEditorHtml(car){
  const side=state.calibSide,photo=photoBySide(car,side);
@@ -827,34 +1000,30 @@ function calibEditorHtml(car){
  if(!photo)return `${sideTabs}<div class="empty"><b>Sisi ${VIEW_LABEL[side]} belum ada</b><p>Atur sisi dulu.</p><br><button class="btn btn-accent" type="button" data-action="editor-tab" data-tab="side">Atur Sisi</button></div>`;
  const c=photo.calibration;
  const aiAllowed=side==="depan"||side==="belakang";
- return `${sideTabs}<div class="editor-layout"><div>
+ const status=c.source==="ai"&&!c.checked?"Hasil AI, perlu dicek":c.checked?"Sudah dicek":c.aiStatus==="not-found"?"AI tidak menemukan plat":"Manual / belum dicek";
+ return `${sideTabs}<div class="calib-simple">
   <div class="stage"><div class="image-wrap" id="calibWrap">
-   <img class="preview" id="calibImg" src="${photo.img||photo.thumb}" alt="${esc(car.name)} ${VIEW_LABEL[side]}">
-   <div class="plate plate-overlay" id="calibPlate"><span class="plate-text just2"><span class="np">S</span><span class="np">3 LVI</span></span><span class="plate-year" aria-hidden="true"></span></div>
+   <img class="preview" id="calibImg" src="${photo.img||photo.thumb}" alt="${esc(car.name)} ${VIEW_LABEL[side]}" draggable="false">
+   <div class="plate plate-overlay" id="calibPlate"><span class="plate-text just2"><span class="np">S</span><span class="np">3</span><span class="np">LVI</span></span><span class="plate-year" aria-hidden="true"></span></div>
   </div></div>
-  <div class="nudge"><span>Geser presisi 0,5%</span><div class="nudge-btns">
-   <button type="button" data-action="nudge" data-dx="-0.5" data-dy="0">←</button>
-   <button type="button" data-action="nudge" data-dx="0" data-dy="-0.5">↑</button>
-   <button type="button" data-action="nudge" data-dx="0" data-dy="0.5">↓</button>
-   <button type="button" data-action="nudge" data-dx="0.5" data-dy="0">→</button>
-   <button type="button" data-action="reset-calib" title="Reset posisi">◎</button>
-  </div></div>
-  <div class="btn-row">
-   ${aiAllowed?`<button class="btn btn-contrast" type="button" data-action="ai-calib-side">AI Sisi Ini</button><button class="btn btn-accent" type="button" data-action="ai-calib-db">AI Depan + Belakang</button>`:`<button class="btn btn-muted" type="button" disabled>AI hanya depan/belakang</button>`}
-   <button class="btn btn-muted" type="button" data-action="undo-calib">Undo</button>
+  <div class="calib-toggles">
+   <label class="checkline"><input type="checkbox" id="hidePlateChk" ${c.hidden?"checked":""}><span>Sembunyikan plat</span></label>
+   <label class="checkline"><input type="checkbox" id="checkedChk" ${c.checked?"checked":""}><span>Sudah dicek</span></label>
   </div>
-  <p class="muted" style="margin-top:9px">Seret plat contoh ke posisi plat asli. Skala memakai rumus index yang sama.</p>
- </div>
- <aside class="inspector"><section class="box">
-  <div class="box-head"><span class="icon-tile">▦</span><div class="grow"><h2>Kalibrasi ${VIEW_LABEL[side]}</h2><p>${c.source==="ai"&&!c.checked?"Hasil AI, perlu dicek":c.checked?"Sudah dicek":c.aiStatus==="not-found"?"AI tidak menemukan plat":"Manual / belum dicek"}</p></div></div>
-  ${[["scale","Ukuran Plat",10,200,.1,"%"],["rotate","Rotasi",-45,45,.1,"°"],["skewX","Miring Horizontal",-60,60,.1,"°"],["skewY","Miring Vertikal",-60,60,.1,"°"]].map(([k,l,min,max,step,u])=>`
-   <div class="ctl"><label for="sl-${k}"><span>${l}</span><output id="out-${k}"></output></label>
-   <input type="range" id="sl-${k}" data-calib="${k}" data-unit="${u}" min="${min}" max="${max}" step="${step}" value="${Number(c[k])||0}"></div>`).join("")}
-  <label class="checkline"><input type="checkbox" id="hidePlateChk" ${c.hidden?"checked":""}><span>Sembunyikan plat di sisi ini</span></label>
-  <label class="checkline"><input type="checkbox" id="checkedChk" ${c.checked?"checked":""}><span>Sudah dicek</span></label>
-  <button class="btn btn-muted btn-full" type="button" data-action="copy-same-type">Salin dari Mobil Sejenis</button>
-  <div class="btn-row" style="margin-top:10px"><button class="btn btn-muted" type="button" data-action="save-editor">Simpan</button><button class="btn btn-accent" type="button" data-action="checked-next">Sudah Dicek & Lanjut</button></div>
- </section></aside></div>`;
+  <div class="ctl calib-size"><label for="sl-scale"><span>Ukuran Plat</span><output id="out-scale"></output></label>
+   <input type="range" id="sl-scale" data-calib="scale" data-unit="%" min="10" max="200" step="0.1" value="${Number(c.scale)||100}"></div>
+  <p class="muted">Seret plat contoh ke posisi plat asli. <b>${status}</b></p>
+  <div class="btn-row calib-actions">
+   ${aiAllowed?`<button class="btn btn-contrast btn-xs" type="button" data-action="ai-calib-side">AI Sisi Ini</button>`:""}
+   <button class="btn btn-muted btn-xs" type="button" data-action="undo-calib">Undo</button>
+   <button class="btn btn-muted btn-xs" type="button" data-action="reset-calib">Reset</button>
+   <button class="btn btn-muted btn-xs" type="button" data-action="copy-same-type">Salin Sejenis</button>
+  </div>
+  <div class="btn-row calib-save">
+   <button class="btn btn-muted" type="button" data-action="save-editor">Simpan</button>
+   <button class="btn btn-accent" type="button" data-action="checked-next">Sudah Dicek & Lanjut</button>
+  </div>
+ </div>`;
 }
 function previewHtml(car){
  return `<div class="preview-grid">${VIEWS.map(v=>{const p=photoBySide(car,v);if(!p)return `<div class="preview-item"><h3>${VIEW_LABEL[v]}</h3><div class="empty" style="padding:24px"><b>Kosong</b></div></div>`;
@@ -862,7 +1031,7 @@ function previewHtml(car){
  return `<div class="preview-item"><h3>${VIEW_LABEL[v]} ${c.checked?"✓":c.source==="ai"?"· AI":""}</h3>
  <div class="preview-stage"><div class="image-wrap preview-wrap" data-scale="${c.scale}" data-left="${parseFloat(c.left)||50}" data-top="${parseFloat(c.top)||80}" data-rotate="${c.rotate||0}" data-skewx="${c.skewX||0}" data-skewy="${c.skewY||0}" data-hidden="${c.hidden?1:0}">
  <img class="preview" src="${p.img||p.thumb}" alt="${esc(car.name)} ${VIEW_LABEL[v]}">
- <div class="plate plate-overlay preview-plate"><span class="plate-text just2"><span class="np">S</span><span class="np">3 LVI</span></span><span class="plate-year" aria-hidden="true"></span></div>
+ <div class="plate plate-overlay preview-plate"><span class="plate-text just2"><span class="np">S</span><span class="np">3</span><span class="np">LVI</span></span><span class="plate-year" aria-hidden="true"></span></div>
  </div></div></div>`}).join("")}</div>
  <div class="btn-row" style="margin-top:12px"><button class="btn btn-muted" type="button" data-action="export-car" data-id="${car.id}">Export Paket Mobil</button><button class="btn btn-accent" type="button" data-action="save-next">Lanjut Mobil Berikutnya</button></div>`;
 }
@@ -951,6 +1120,7 @@ function nextUnfinished(currentId){
 async function saveEditorAndNext(markChecked){
  if(offlineCatalogWarn("Simpan ke katalog"))return;
  const car=carById(state.selectedId);if(!car)return;
+ if(state.editorTab==="side")materializeSideSlots(car);
  const nameInput=$("carNameInput");
  if(nameInput&&nameInput.value.trim())car.name=nameInput.value.trim();
  if(markChecked){
@@ -1121,16 +1291,16 @@ async function aiMass(){
  try{aiSettings()}catch(e){toast(e.message,true);switchView("settings");return}
  state.aiCancel=false;
  let done=0,changed=0;
- showProgress("AI Massal Depan/Belakang","Menyiapkan antrean…",0,true);
+ showProgress("AI Massal Depan/Belakang","Menyiapkan antrean…",0,true,{done:0,total:cars.length});
  try{
   for(const car of cars){
    if(state.aiCancel)break;
-   updateProgress(`${car.name} (${done+1}/${cars.length})`,done/cars.length*100);
+   updateProgress(car.name,done/cars.length*100,{done,total:cars.length});
    try{changed+=await runAiForCar(car,false)}catch(e){if(state.aiCancel)break;console.warn("AI massal skip",car.name,e)}
-   done++;renderAll();
+   done++;updateProgress(car.name+" selesai",done/cars.length*100,{done,total:cars.length});renderAll();
   }
   toast(state.aiCancel?`AI dihentikan, ${done} mobil sempat diproses`:`AI selesai, ${done} mobil diproses`);
- }finally{state.aiAbort=null;closeSheet();renderAll()}
+ }finally{state.aiAbort=null;hideProgress();renderAll()}
 }
 /* Export / backup */
 function carPackageData(car){
@@ -1143,7 +1313,7 @@ function carPackageData(car){
 }
 async function exportCar(id){
  const car=carById(id);if(!car)return;
- showProgress("Export Paket",car.name,20,false);
+ showProgress("Export Paket",car.name,20,false,{done:0,total:1});
  try{
   await loadJsZip();await loadCarPhotos(car);
   const zip=new JSZip(),folder=zip.folder(safeFileName(car.name));
@@ -1153,19 +1323,19 @@ async function exportCar(id){
   });
   const blob=await zip.generateAsync({type:"blob"});
   downloadBlob(blob,safeFileName(car.name)+".zip");
-  closeSheet();toast("Paket mobil diexport");
- }catch(e){toast("Export gagal: "+e.message,true);closeSheet()}
+  updateProgress(car.name,100,{done:1,total:1});hideProgress();closeSheet();toast("Paket mobil diexport");
+ }catch(e){hideProgress();toast("Export gagal: "+e.message,true)}
 }
 async function exportBackup(){
  const cars=state.cars.slice();
  if(!cars.length)return toast("Belum ada data untuk dibackup",true);
- showProgress("Export Backup","Menyiapkan semua mobil…",0,false);
+ showProgress("Export Backup","Menyiapkan semua mobil…",0,false,{done:0,total:cars.length});
  try{
   await loadJsZip();
   const zip=new JSZip(),meta={type:"showroom-backup",version:1,exportedAt:new Date().toISOString(),cars:[]};
   let i=0;
   for(const car of cars){
-   updateProgress(car.name,i/cars.length*100);i++;
+   updateProgress(car.name,i/cars.length*100,{done:i,total:cars.length});i++;
    await loadCarPhotos(car);
    const folder=zip.folder(car.id);
    const item=clone(car);
@@ -1179,15 +1349,15 @@ async function exportBackup(){
   zip.file("showroom-backup.json",JSON.stringify(meta,null,2));
   const blob=await zip.generateAsync({type:"blob"});
   downloadBlob(blob,"showroom-backup-"+new Date().toISOString().slice(0,10)+".zip");
-  closeSheet();toast("Backup diexport");
- }catch(e){toast("Backup gagal: "+e.message,true);closeSheet()}
+  updateProgress("Selesai",100,{done:cars.length,total:cars.length});hideProgress();toast("Backup diexport");
+ }catch(e){hideProgress();toast("Backup gagal: "+e.message,true)}
 }
 async function importBackup(meta,zip){
  if(!meta||!Array.isArray(meta.cars))throw new Error("Format backup tidak valid");
- showProgress("Import Backup",meta.cars.length+" mobil",0,false);
+ showProgress("Import Backup",meta.cars.length+" mobil",0,false,{done:0,total:meta.cars.length});
  let done=0;
  for(const raw of meta.cars){
-  updateProgress(raw.name||"Mobil",done/meta.cars.length*100);
+  updateProgress(raw.name||"Mobil",done/meta.cars.length*100,{done,total:meta.cars.length});
   const car=normalizeCar(raw);
   for(let i=0;i<car.photos.length;i++){
    const p=car.photos[i],file=raw.photos&&raw.photos[i]&&raw.photos[i].imgFile;
@@ -1202,7 +1372,7 @@ async function importBackup(meta,zip){
   car.photos.forEach(p=>markDirty(car,p.id));
   await saveCar(car);done++;
  }
- renderAll();closeSheet();toast(done+" mobil dari backup diimport");
+ updateProgress("Selesai",100,{done,total:meta.cars.length});renderAll();hideProgress();closeSheet();toast(done+" mobil dari backup diimport");
 }
 /* Plate asset index: plat putih repo, trim sama seperti index.html */
 const PLATE_PUTIH_URL="./plat_putih.png";
@@ -1289,7 +1459,7 @@ function trimPlateAsset(){
 let confirmReturnEditor=false;
 const _askConfirm=askConfirm;
 askConfirm=function(title,msg,okLabel){
- confirmReturnEditor=$("sheetPanel").dataset.kind==="editor";
+ confirmReturnEditor=["editor","photo-menu"].includes($("sheetPanel").dataset.kind);
  return _askConfirm(title,msg,okLabel);
 };
 async function handleAction(action,el){
@@ -1308,6 +1478,7 @@ async function handleAction(action,el){
  if(action==="go-settings"){closeSheet();switchView("settings");return}
  if(action==="import-zip"){$("zipInput").click();return}
  if(action==="add-car")return openManualAdd();
+ if(action==="photo-menu-back"){renderEditor(false);return}
  if(action==="detail")return openDetail(id);
  if(action==="open-editor")return openEditor(id,el.dataset.tab||"");
  if(action==="editor-tab"){state.editorTab=el.dataset.tab;renderEditor(true);return}
@@ -1346,7 +1517,7 @@ async function handleAction(action,el){
  }
  if(action==="logout"){await firebase.auth().signOut();toast("Logout");return}
  if(!car)return;
- if(["restore","trash-car","delete-permanent","assign-side","clear-side","delete-photo","replace-photo","add-photo","save-editor","save-next","checked-next","ai-scan-sides","ai-calib-side","ai-calib-db"].includes(action)&&offlineCatalogWarn("Simpan ke katalog"))return;
+ if(["restore","trash-car","delete-permanent","clear-side","delete-photo","replace-photo","add-photo","save-editor","save-next","checked-next","ai-calib-side","ai-calib-side"].includes(action)&&offlineCatalogWarn("Simpan ke katalog"))return;
  if(action==="restore"){car.deletedAt=null;scheduleSave(car);renderAll();toast("Mobil dikembalikan");return}
  if(action==="trash-car"){
   if(await askConfirm("Hapus ke Sampah?",car.name+" bisa dikembalikan dari menu Sampah.","Hapus")){
@@ -1361,15 +1532,6 @@ async function handleAction(action,el){
   return;
  }
  if(action==="export-car")return exportCar(car.id);
- if(action==="assign-side"){
-  const photo=car.photos.find(p=>p.id===el.dataset.photo),side=el.dataset.side;
-  if(!photo)return;
-  const old=photoBySide(car,side);
-  if(old&&old.id!==photo.id)old.side=photo.side||null;
-  photo.side=side;
-  car.photos.forEach(p=>markDirty(car,p.id));
-  scheduleSave(car);renderAll();renderEditor(false);return;
- }
  if(action==="clear-side"){
   const photo=car.photos.find(p=>p.id===el.dataset.photo);
   if(photo){photo.side=null;scheduleSave(car,photo.id);renderAll();renderEditor(false)}
@@ -1390,21 +1552,13 @@ async function handleAction(action,el){
  if(action==="replace-photo"){state.photoPick={type:"replace",carId:car.id,photoId:el.dataset.photo};$("photoInput").multiple=false;$("photoInput").click();return}
  if(action==="add-photo"){state.photoPick={type:"add",carId:car.id};$("photoInput").multiple=true;$("photoInput").click();return}
  if(action==="save-editor"){
+  if(state.editorTab==="side")materializeSideSlots(car);
   const nameInput=$("carNameInput");
   if(nameInput&&nameInput.value.trim())car.name=nameInput.value.trim();
   await saveCar(car);renderAll();toast("Tersimpan");return;
  }
  if(action==="save-next")return saveEditorAndNext(false);
  if(action==="checked-next")return saveEditorAndNext(true);
- if(action==="nudge"){
-  const photo=currentCalibPhoto();if(!photo)return;
-  pushCalibHistory(photo);
-  const c=photo.calibration;
-  c.left=(Math.round(clamp((parseFloat(c.left)||50)+Number(el.dataset.dx),0,100)*100)/100)+"%";
-  c.top=(Math.round(clamp((parseFloat(c.top)||80)+Number(el.dataset.dy),0,100)*100)/100)+"%";
-  c.source="manual";c.checked=false;c.updatedAt=Date.now();
-  scheduleSave(car,photo.id);applyCalibPlate();return;
- }
  if(action==="reset-calib"){
   const photo=currentCalibPhoto();if(!photo)return;
   pushCalibHistory(photo);
@@ -1424,37 +1578,26 @@ async function handleAction(action,el){
   photo.calibration=Object.assign(clone(photoBySide(other,state.calibSide).calibration),{source:"copy",checked:false,aiStatus:"none",updatedAt:Date.now()});
   scheduleSave(car,photo.id);renderEditor(false);toast("Kalibrasi disalin, tetap perlu dicek");return;
  }
- if(action==="ai-scan-sides"){
+ if(action==="ai-calib-side"){
   try{aiSettings()}catch(e){toast(e.message,true);closeSheet();switchView("settings");return}
-  state.aiCancel=false;
-  showProgress("AI Cari Depan/Belakang",car.name,35,true);
-  try{
-   const n=await aiScanFrontBack(car);
-   await saveCar(car);renderAll();openEditor(car.id,"side");
-   toast(n?n+" sisi depan/belakang ditemukan AI":"AI belum yakin menentukan depan/belakang",!n);
-  }catch(e){toast("AI gagal: "+e.message,true);openEditor(car.id,"side")}
-  return;
- }
- if(action==="ai-calib-side"||action==="ai-calib-db"){
-  try{aiSettings()}catch(e){toast(e.message,true);closeSheet();switchView("settings");return}
-  const sides=action==="ai-calib-side"?[state.calibSide]:["depan","belakang"];
+  const sides=[state.calibSide];
   const checkedSides=sides.filter(s=>calibChecked(car,s));
   if(checkedSides.length&&!(await askConfirm("Timpa Kalibrasi?",checkedSides.map(s=>VIEW_LABEL[s]).join(" dan ")+" sudah dicek. Hasil AI akan menimpa dan harus dicek lagi.","Timpa"))){renderEditor(false);return}
   state.aiCancel=false;
-  showProgress("AI Kalibrasi Plat",car.name,30,true);
+  showProgress("AI Kalibrasi Plat",car.name,0,true,{done:0,total:sides.length});
   try{
    let ok=0;
    for(const side of sides){
     if(state.aiCancel)break;
     const photo=photoBySide(car,side);
     if(!photo)continue;
-    updateProgress(VIEW_LABEL[side]+" · "+car.name,side==="depan"?45:80);
+    updateProgress(VIEW_LABEL[side]+" · "+car.name,50,{done:0,total:sides.length});
     if(await aiCalibratePhoto(car,photo))ok++;
     markDirty(car,photo.id);
    }
-   await saveCar(car);renderAll();openEditor(car.id,"calib");
+   await saveCar(car);renderAll();updateProgress(car.name,100,{done:sides.length,total:sides.length});hideProgress();openEditor(car.id,"calib");
    toast(state.aiCancel?"AI dihentikan":ok?"Kalibrasi AI selesai, perlu dicek":"AI tidak menemukan plat",!ok&&!state.aiCancel);
-  }catch(e){toast("AI gagal: "+e.message,true);openEditor(car.id,"calib")}
+  }catch(e){hideProgress();toast("AI gagal: "+e.message,true);openEditor(car.id,"calib")}
   return;
  }
 }
@@ -1508,7 +1651,7 @@ $("photoInput").addEventListener("change",async e=>{
   }
   const car=carById(pick.carId);if(!car)return;
   if(offlineCatalogWarn("Simpan ke katalog"))return;
-  showProgress("Memproses Foto",car.name,30,false);
+  showProgress("Memproses Foto",car.name,0,false,{done:0,total:files.length});
   if(pick.type==="replace"){
    const old=car.photos.find(p=>p.id===pick.photoId);
    const fresh=await processImageBlob(files[0],files[0].name);
@@ -1518,10 +1661,13 @@ $("photoInput").addEventListener("change",async e=>{
     markDirty(car,old.id);
    }
   }else if(pick.type==="add"){
-   for(const f of files){const p=await processImageBlob(f,f.name);car.photos.push(p);markDirty(car,p.id)}
+   for(let fi=0;fi<files.length;fi++){
+    updateProgress(car.name+" · foto "+(fi+1)+"/"+files.length,fi/files.length*100,{done:fi,total:files.length});
+    const p=await processImageBlob(files[fi],files[fi].name);car.photos.push(p);markDirty(car,p.id);
+   }
   }
-  await saveCar(car);renderAll();openEditor(car.id,"side");toast("Foto diperbarui");
- }catch(err){toast("Gagal memproses foto: "+err.message,true);closeSheet()}
+  await saveCar(car);renderAll();updateProgress(car.name,100,{done:files.length,total:files.length});hideProgress();openEditor(car.id,"side");toast("Foto diperbarui");
+ }catch(err){hideProgress();toast("Gagal memproses foto: "+err.message,true)}
 });
 $("testAiBtn").addEventListener("click",async()=>{
  const badge=$("aiStatus");badge.textContent="Mengetes…";badge.className="badge warn";
