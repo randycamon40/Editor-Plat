@@ -649,7 +649,7 @@ function filteredCars(){
 function renderCatalog(){
  renderStats();updateSendBar();
  const host=$("catalogHost");
- if(state.syncing){host.innerHTML=`<div class="empty sync-loading" role="status" aria-live="polite"><span class="sync-spinner"></span><b>Menyinkronkan Server…</b><p>Mohon menunggu, sedang memuat katalog sampai terhubung.</p></div>`;return}
+ if(state.syncing){host.innerHTML="";return}
  if(state.mode==="firebase"&&!state.user){host.innerHTML=`<div class="empty"><b>Login dulu</b><p>Masuk dengan akun yang sama di PC dan HP supaya katalognya sama.</p><br><button class="btn btn-accent" type="button" data-action="go-settings">Buka Setelan</button></div>`;return}
  const cars=filteredCars();
  if(!cars.length){host.innerHTML=`<div class="empty"><b>${activeCars().length?"Tidak ada yang cocok":"Katalog masih kosong"}</b><p>${activeCars().length?"Coba ubah pencarian.":"Import Foto langsung dari galeri, atau Import ZIP berisi folder mobil."}</p><br><div class="btn-row" style="justify-content:center"><button class="btn btn-accent" type="button" data-action="import-photo">Import Foto</button><button class="btn btn-muted" type="button" data-action="import-zip">Import ZIP</button><!-- Tambah Mobil dibuang --></div></div>`;return}
@@ -1004,10 +1004,10 @@ async function openDetail(id){
  }
 }
 async function openEditor(id,tab){
- const car=carById(id);if(!car)return;
+ const car=carById(id);if(!car||state.editorOpening)return;
+ state.editorOpening=true;
  state.selectedId=id;state.editorTab=tab||(sideArranged(car)?"calib":"side");
  if(!calibPhotoForSide(car,state.calibSide))state.calibSide=VIEWS.find(v=>calibPhotoForSide(car,v))||"depan";
- openSheet(`<div class="empty"><b>Memuat foto…</b><p>${esc(car.name)}</p></div>`,"editor","editor");
  const shownWait=showWait("Tunggu sebentar","Memuat foto "+car.name+"…");
  try{
   await nextPaint();
@@ -1017,7 +1017,7 @@ async function openEditor(id,tab){
   renderEditor(true);
   await waitImgsReady($("sheetPanel"),15000);
  }catch(e){toast("Gagal memuat foto: "+e.message,true);renderEditor(true)}
- finally{hideWait(shownWait)}
+ finally{hideWait(shownWait);state.editorOpening=false}
 }
 function editorTabs(car){
  return `<div class="tabs">
