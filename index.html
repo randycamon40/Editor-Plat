@@ -251,6 +251,14 @@ body.kb-open .dock-nav{display:none!important}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.has-act{pointer-events:auto}.toast.err{background:var(--bad);color:#fff}
 .toast-act{margin-left:6px;border:0;background:rgba(127,127,127,.28);color:inherit;font-weight:800;padding:5px 11px;border-radius:9px}
+.wait-overlay{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(3,5,9,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:none;overscroll-behavior:contain}
+.wait-overlay.open{display:flex}
+.wait-card{width:min(340px,100%);background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.wait-card h2{font-size:18px;margin:14px 0 5px}
+.wait-card p{font-size:13px;color:var(--text-2);overflow-wrap:anywhere}
+.spinner{width:46px;height:46px;margin:0 auto;border-radius:50%;border:5px solid var(--surface-3);border-top-color:var(--ac);animation:wait-spin .8s linear infinite}
+@keyframes wait-spin{to{transform:rotate(360deg)}}
+.wait-inline{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 10px;text-align:center;color:var(--text-2);font-size:13.5px;font-weight:700}
 .save-flash{position:fixed;top:calc(env(safe-area-inset-top) + 76px);right:14px;z-index:60;display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;background:var(--ok);color:#fff;font-size:11.5px;font-weight:800;opacity:0;transform:translateY(-6px);transition:.2s;pointer-events:none}
 .save-flash.show{opacity:1;transform:none}
 /* SHEET / MODAL */
@@ -2085,6 +2093,7 @@ body.lock{overflow:hidden}
   <p class="lightbox-hint">Ketuk foto untuk tutup</p>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="wait-overlay" id="waitOverlay" role="alertdialog" aria-modal="true" aria-labelledby="waitTitle"><div class="wait-card"><div class="spinner" aria-hidden="true"></div><h2 id="waitTitle">Tunggu sebentar</h2><p id="waitText">Mengambil data dari server…</p></div></div>
 <div class="save-flash" id="saveFlash"><svg class="i" style="width:14px;height:14px"><use href="#i-check"/></svg> Tersimpan</div>
 <div class="sheet" id="previewModal" data-sheet>
   <div class="sheet-panel">
@@ -3392,6 +3401,22 @@ document.addEventListener("keydown", e => {
     if(navigator.onLine === false){ showToast("Offline. " + action + " tidak diproses. Sambungkan internet dulu.", true); return true; }
     return false;
   }
+  let catalogWaitDepth = 0;
+  function catalogShowWait(title, msg){
+    catalogWaitDepth++;
+    $("waitTitle").textContent = title || "Tunggu sebentar";
+    $("waitText").textContent = msg || "Mengambil data dari server…";
+    $("waitOverlay").classList.add("open");
+    return true;
+  }
+  function catalogHideWait(shown){
+    if(!shown) return;
+    catalogWaitDepth = Math.max(0, catalogWaitDepth - 1);
+    if(!catalogWaitDepth) $("waitOverlay").classList.remove("open");
+  }
+  function catalogWithTimeout(promise, ms, msg){
+    return Promise.race([promise, new Promise(function(_, reject){ setTimeout(function(){ reject(new Error(msg || "Server lama merespons. Cek koneksi, lalu coba lagi.")); }, ms); })]);
+  }
   function catalogLoadingHtml(text){
     return '<div class="catalog-loading" role="status" aria-live="polite"><span class="catalog-spinner"></span><span>' + esc(text || catalogState.loading || "Sedang memuat… Mohon menunggu.") + '</span></div>';
   }
@@ -3472,7 +3497,10 @@ document.addEventListener("keydown", e => {
   async function catalogFetchCars(){
     await catalogEnsureFirebase();
     if(!catalogState.user) return [];
-    const snap = await catalogCollection().get();
+    const shownWait = catalogShowWait("Tunggu sebentar", "Mengambil daftar mobil dari server…");
+    let snap;
+    try{ snap = await catalogWithTimeout(catalogCollection().get(), 30000, "Server lama merespons saat mengambil daftar mobil. Cek koneksi, lalu coba lagi."); }
+    finally{ catalogHideWait(shownWait); }
     catalogState.cars = snap.docs.map(function(d){ return Object.assign({ id: d.id }, d.data() || {}); })
       .filter(function(c){ return !c.deletedAt; })
       .sort(function(a, b){ return String(a.name || "").localeCompare(String(b.name || ""), "id"); });
@@ -3546,7 +3574,7 @@ document.addEventListener("keydown", e => {
     title.textContent = catalogState.mode === "save" ? "Simpan ke Katalog" : "Pilih Mobil dari Katalog";
     if(navigator.onLine === false){ body.innerHTML = '<p class="catalog-note warn">Offline. Katalog tidak diproses. Sambungkan internet dulu, lalu buka lagi.</p>'; return; }
     if(catalogState.loading){ body.innerHTML = catalogLoadingHtml(); return; }
-    if(!catalogState.ready){ body.innerHTML = catalogLoadingHtml("Menyinkronkan Server… Mohon menunggu, sedang memuat katalog."); return; }
+    if(!catalogState.ready){ body.innerHTML = catalogLoadingHtml("Tunggu sebentar, menghubungkan ke server…"); return; }
     if(!catalogState.user){ body.innerHTML = catalogAuthHtml(); return; }
     body.innerHTML = catalogState.mode === "save" ? catalogSaveHtml() : catalogPickerHtml();
   }
@@ -3592,20 +3620,22 @@ document.addEventListener("keydown", e => {
     const email = ($("catalogEmail") && $("catalogEmail").value || "").trim();
     const pass = $("catalogPass") && $("catalogPass").value || "";
     if(!email || !pass) return showToast("Email dan password wajib diisi", true);
+    const shownWait = catalogShowWait("Tunggu sebentar", action === "login" ? "Login ke server…" : "Mendaftarkan akun ke server…");
+    let importStarted = false;
     try{
-      catalogSetLoading("Menyinkronkan Firebase… Mohon menunggu.");
+      catalogSetLoading("Menyinkronkan Server… Mohon menunggu.");
       await catalogEnsureFirebase();
-      if(action === "login") await firebase.auth().signInWithEmailAndPassword(email, pass);
-      else await firebase.auth().createUserWithEmailAndPassword(email, pass);
+      if(action === "login") await catalogWithTimeout(firebase.auth().signInWithEmailAndPassword(email, pass), 30000, "Server lama merespons saat login. Cek koneksi, lalu coba lagi.");
+      else await catalogWithTimeout(firebase.auth().createUserWithEmailAndPassword(email, pass), 30000, "Server lama merespons saat daftar. Cek koneksi, lalu coba lagi.");
       catalogState.user = firebase.auth().currentUser;
       showToast("Login katalog berhasil ✓");
-      if(catalogState.pendingIds.length){ catalogImportPending(); return; }
+      if(catalogState.pendingIds.length){ importStarted = true; catalogImportPending(); return; }
       if(catalogState.mode === "picker"){
         catalogSetLoading("Sedang memuat daftar mobil dari katalog… Mohon menunggu.");
         await catalogFetchCars();
       }
     }catch(e){ showToast(e.message || "Login gagal", true); }
-    catalogSetLoading("");
+    finally{ if(!importStarted) catalogSetLoading(""); catalogHideWait(shownWait); }
   }
   async function catalogHashText(s){
     try{
@@ -3628,7 +3658,10 @@ document.addEventListener("keydown", e => {
   }
   function catalogCalibKey(st){ const c = catalogCalibFields(st); return [c.left, c.top, c.scale, c.rotate, c.skewX, c.skewY, c.hidden ? 1 : 0].join("|"); }
   async function catalogDownloadCar(car, target){
-    const snap = await catalogCollection().doc(car.id).collection("photos").get();
+    const shownWait = catalogShowWait("Tunggu sebentar", "Mengambil foto " + (car.name || "mobil") + " dari server…");
+    let snap;
+    try{ snap = await catalogWithTimeout(catalogCollection().doc(car.id).collection("photos").get(), 45000, "Server lama merespons saat mengambil foto " + (car.name || "mobil") + ". Cek koneksi, lalu coba lagi."); }
+    finally{ catalogHideWait(shownWait); }
     const photos = snap.docs.map(function(d){ return Object.assign({ id: d.id }, d.data() || {}); });
     const data = {}, metaPhotos = {};
     for(const v of VIEWS){
@@ -3851,7 +3884,9 @@ document.addEventListener("keydown", e => {
         version: version, createdAt: (targetCar && targetCar.createdAt) || now, updatedAt: now, deletedAt: null
       }, { merge: true });
       if(catalogOfflineWarn("Simpan ke katalog")) return;
-      await batch.commit();
+      const shownWait = catalogShowWait("Tunggu sebentar", "Menyimpan " + name + " ke server…");
+      try{ await catalogWithTimeout(batch.commit(), 45000, "Server lama merespons saat menyimpan ke katalog. Cek koneksi, lalu coba lagi."); }
+      finally{ catalogHideWait(shownWait); }
       const data = JSON.parse(JSON.stringify(src.data));
       VIEWS.forEach(function(v){
         data[v].brand = name;
