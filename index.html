@@ -3401,18 +3401,25 @@ document.addEventListener("keydown", e => {
     if(navigator.onLine === false){ showToast("Offline. " + action + " tidak diproses. Sambungkan internet dulu.", true); return true; }
     return false;
   }
-  let catalogWaitDepth = 0;
+  let catalogWaitDepth = 0, catalogWaitShownAt = 0, catalogWaitHideTimer = 0;
   function catalogShowWait(title, msg){
     catalogWaitDepth++;
     $("waitTitle").textContent = title || "Tunggu sebentar";
     $("waitText").textContent = msg || "Mengambil data dari server…";
-    $("waitOverlay").classList.add("open");
-    return true;
+    const token = { timer: 0 };
+    if($("waitOverlay").classList.contains("open")){ clearTimeout(catalogWaitHideTimer); return token; }
+    token.timer = setTimeout(function(){ const overlay = $("waitOverlay"); if(catalogWaitDepth > 0 && !overlay.classList.contains("open")){ catalogWaitShownAt = Date.now(); overlay.classList.add("open"); } }, 600);
+    return token;
   }
   function catalogHideWait(shown){
     if(!shown) return;
+    if(shown.timer) clearTimeout(shown.timer);
     catalogWaitDepth = Math.max(0, catalogWaitDepth - 1);
-    if(!catalogWaitDepth) $("waitOverlay").classList.remove("open");
+    if(catalogWaitDepth) return;
+    const overlay = $("waitOverlay"); if(!overlay.classList.contains("open")) return;
+    const sisa = Math.max(0, 300 - (Date.now() - catalogWaitShownAt));
+    if(!sisa) overlay.classList.remove("open");
+    else { clearTimeout(catalogWaitHideTimer); catalogWaitHideTimer = setTimeout(function(){ if(!catalogWaitDepth) overlay.classList.remove("open"); }, sisa); }
   }
   function catalogWithTimeout(promise, ms, msg){
     return Promise.race([promise, new Promise(function(_, reject){ setTimeout(function(){ reject(new Error(msg || "Server lama merespons. Cek koneksi, lalu coba lagi.")); }, ms); })]);
