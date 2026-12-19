@@ -308,6 +308,7 @@ body.progress-lock{overflow:hidden}
   <div class="send-bar" id="sendBar" hidden>
    <b id="sendBarText">Pilih mobil untuk dikirim ke Nopol Studio</b>
    <button class="btn btn-muted btn-xs" id="cancelSendBtn" type="button">Batal</button>
+   <button class="btn btn-danger btn-xs" id="deleteSelectedBtn" type="button" disabled>Hapus</button>
    <button class="btn btn-accent btn-xs" id="sendSelectedBtn" type="button" disabled>Kirim ke Nopol</button>
    </div>
  </section>
@@ -466,8 +467,9 @@ function updateSendBar(){
  if(btn){btn.textContent=state.selectMode?"Batal Pilih":"Pilih untuk Nopol";btn.classList.toggle("btn-accent",state.selectMode);btn.classList.toggle("btn-muted",!state.selectMode)}
  bar.hidden=!state.selectMode;
  const n=state.selectedSend.size;
- const label=$("sendBarText");if(label)label.textContent=n?n+" mobil dipilih (maks. 10)":"Pilih mobil untuk dikirim ke Nopol Studio";
+ const label=$("sendBarText");if(label)label.textContent=n?n+" mobil dipilih":"Pilih mobil, lalu Kirim ke Nopol atau Hapus";
  const send=$("sendSelectedBtn");if(send)send.disabled=!n;
+ const del=$("deleteSelectedBtn");if(del)del.disabled=!n;
 }
 function sendCarsToIndex(ids){
  if(state.mode!=="firebase")return toast("Katalog masih mode lokal. Isi server dan login dulu supaya mobil bisa dikirim ke index.",true);
@@ -481,6 +483,16 @@ function sendCarsToIndex(ids){
  try{sessionStorage.setItem("nopolCatalogSendIds",JSON.stringify(ready.map(c=>c.id)))}catch(e){}
  if(skipped.length)toast(skipped.length+" mobil dilewati karena sisi belum diatur");
  location.href="./index.html?catalogIds="+encodeURIComponent(ready.map(c=>c.id).join(","));
+}
+async function deleteSelectedCars(){
+ const cars=Array.from(state.selectedSend).map(carById).filter(c=>c&&!c.deletedAt);
+ if(!cars.length)return toast("Pilih mobil dulu.",true);
+ if(offlineCatalogWarn("Simpan ke katalog"))return;
+ if(!await askConfirm("Hapus ke Sampah?",cars.length+" mobil dipilih akan dipindah ke Sampah dan bisa dikembalikan dari menu Sampah.","Hapus"))return;
+ try{
+  for(const car of cars){car.deletedAt=Date.now();await saveCar(car)}
+  state.selectedSend.clear();state.selectMode=false;renderAll();closeSheet();toast(cars.length+" mobil dipindah ke sampah");
+ }catch(e){console.warn(e);renderAll();closeSheet();toast("Gagal menghapus: "+e.message,true)}
 }
 function markDirty(car,photoId){if(!state.dirtyPhotos.has(car.id))state.dirtyPhotos.set(car.id,new Set());if(photoId)state.dirtyPhotos.get(car.id).add(photoId)}
 function scheduleSave(car,photoId){markDirty(car,photoId);state.pendingRender=true;if(state.mode==="firebase"&&navigator.onLine===false){setSync("Offline, belum tersimpan");if(!state.offlineWarned){state.offlineWarned=true;toast("Offline. Simpan ke katalog tidak diproses. Sambungkan internet dulu.",true)}return}setSync("Menyimpan…");clearTimeout(state.saveTimers.get(car.id));state.saveTimers.set(car.id,setTimeout(()=>{state.saveTimers.delete(car.id);saveCar(car).catch(e=>{console.warn(e);toast("Gagal menyimpan: "+e.message,true);setSync("Gagal simpan")})},450))}
@@ -1614,8 +1626,8 @@ async function handleAction(action,el){
   const c=carById(id);if(!c)return;
   if(state.selectedSend.has(id))state.selectedSend.delete(id);
   else{
-   if(!carMissingInfo(c).canSend)return toast("Belum bisa dipilih: sisi foto belum diatur.",true);
-   if(state.selectedSend.size>=10)return toast("Maksimal 10 mobil sekali kirim.",true);
+   /* semua mobil boleh dipilih, termasuk yang belum rapi */
+   /* batas 10 hanya berlaku saat kirim ke Nopol */
    state.selectedSend.add(id);
   }
   renderCatalog();return;
@@ -1779,6 +1791,7 @@ $("importPhotoBtn").addEventListener("click",()=>{state.photoPick={type:"import-
 /* tombol Tambah Mobil dan Pilih untuk Nopol dibuang dari katalog */
 $("cancelSendBtn").addEventListener("click",()=>{state.selectMode=false;state.selectedSend.clear();renderCatalog()});
 $("sendSelectedBtn").addEventListener("click",()=>sendCarsToIndex(Array.from(state.selectedSend)));
+$("deleteSelectedBtn").addEventListener("click",deleteSelectedCars);
 window.addEventListener("offline",()=>{if(state.mode==="firebase")setSync("Offline, belum tersimpan")});
 window.addEventListener("online",()=>{state.offlineWarned=false;state.dirtyPhotos.forEach((photos,carId)=>{const car=carById(carId);if(car)scheduleSave(car)});if(state.mode==="firebase"&&state.user)setSync("Tersinkron",true)});
 /* tombol AI Massal katalog dibuang, tetap ada di Antrean */
