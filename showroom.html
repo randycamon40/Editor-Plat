@@ -727,19 +727,26 @@ function askConfirm(title,msg,okLabel){
   openSheet(`${sheetHead(title,msg)}<div class="btn-row"><button class="btn btn-muted" type="button" data-action="confirm-no">Batal</button><button class="btn btn-accent" type="button" data-action="confirm-yes">${esc(okLabel||"Ya")}</button></div>`,"confirm","small");
  });
 }
-let waitDepth=0;
+let waitDepth=0,waitShownAt=0,waitHideTimer=0;
 function showWait(title,msg){
  if($("progressOverlay").classList.contains("open"))return false;
  waitDepth++;
  $("waitTitle").textContent=title||"Tunggu sebentar";
  $("waitText").textContent=msg||"Mengambil data dari server…";
- $("waitOverlay").classList.add("open");
- return true;
+ const token={timer:0};
+ if($("waitOverlay").classList.contains("open")){clearTimeout(waitHideTimer);return token}
+ token.timer=setTimeout(()=>{const overlay=$("waitOverlay");if(waitDepth>0&&!overlay.classList.contains("open")&&!$("progressOverlay").classList.contains("open")){waitShownAt=Date.now();overlay.classList.add("open")}},600);
+ return token;
 }
 function hideWait(shown){
  if(!shown)return;
+ if(shown.timer)clearTimeout(shown.timer);
  waitDepth=Math.max(0,waitDepth-1);
- if(!waitDepth)$("waitOverlay").classList.remove("open");
+ if(waitDepth)return;
+ const overlay=$("waitOverlay");if(!overlay.classList.contains("open"))return;
+ const sisa=Math.max(0,300-(Date.now()-waitShownAt));
+ if(!sisa)overlay.classList.remove("open");
+ else{clearTimeout(waitHideTimer);waitHideTimer=setTimeout(()=>{if(!waitDepth)overlay.classList.remove("open")},sisa)}
 }
 function withTimeout(promise,ms,msg){
  return Promise.race([promise,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||"Server lama merespons. Cek koneksi, lalu coba lagi.")),ms))]);
