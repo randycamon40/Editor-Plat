@@ -58,6 +58,10 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.015em}
 .status-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:99px;background:var(--surface);border:1px solid var(--border);font-size:11px;font-weight:800;color:var(--text-2);white-space:nowrap;max-width:42vw;overflow:hidden;text-overflow:ellipsis}
 .status-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--warn);flex-shrink:0}
 .status-pill.ok{color:var(--ok);background:var(--ok-bg);border-color:transparent}.status-pill.ok .dot{background:var(--ok)}
+.status-pill.loading .dot{width:12px;height:12px;background:transparent;border:2px solid var(--surface-3);border-top-color:var(--ac);animation:syncSpin .8s linear infinite}
+.sync-loading{display:flex;flex-direction:column;align-items:center;gap:12px}
+.sync-spinner{width:38px;height:38px;border-radius:50%;border:4px solid var(--surface-3);border-top-color:var(--ac);animation:syncSpin .8s linear infinite}
+@keyframes syncSpin{to{transform:rotate(360deg)}}
 .icon-act{width:38px;height:38px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface);color:var(--text-2);display:inline-grid;place-items:center;flex-shrink:0}
 .icon-act:active{background:var(--surface-3)}.icon-act.danger{background:var(--bad-bg);color:var(--bad);border-color:transparent}
 .workspace{max-width:900px;margin:0 auto;padding:14px 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
@@ -282,7 +286,7 @@ body.progress-lock{overflow:hidden}
 <body>
 <header class="topbar"><div class="topbar-inner">
  <a class="icon-act top-back" href="./index.html" aria-label="Kembali ke Nopol Studio" title="Kembali ke Nopol Studio">‹</a><div class="logo-wrap"><div class="logo-badge">K</div><div class="logo-text"><h1>Katalog</h1><span>Showroom Mobil</span></div></div>
- <div class="top-actions"><span class="status-pill" id="syncPill"><span class="dot"></span><span id="syncText">Memuat</span></span>
+ <div class="top-actions"><span class="status-pill loading" id="syncPill"><span class="dot"></span><span id="syncText">Menyinkronkan…</span></span>
  <button class="icon-act" id="themeBtn" type="button" aria-label="Ganti tema">◐</button>
  <button class="icon-act" id="accountBtn" type="button" aria-label="Akun dan setelan">⚙</button></div>
 </div></header>
@@ -392,7 +396,7 @@ const AI_MODELS={
 };
 const AI_PLATE_PROMPT='Deteksi plat nomor kendaraan pada gambar ini. Kembalikan HANYA JSON murni tanpa markdown: {"ymin":10,"xmin":20,"ymax":30,"xmax":40}. Kotak harus RAPAT ke tepi luar plat, tanpa bumper, tanpa bayangan, tanpa spasi di luar bingkai. Koordinat skala 0-1000 relatif ke foto utuh. Jika plat tidak ada, isi semua koordinat -1. Jangan deteksi merk atau tipe mobil.';
 const AI_SIDE_PROMPT='Tentukan apakah foto mobil ini tampak DEPAN atau BELAKANG. Jika tampak samping, miring berat, atau tidak yakin, isi side "lainnya". Sekalian deteksi kotak plat nomor secara rapat. Kembalikan HANYA JSON murni tanpa markdown: {"side":"depan","confidence":90,"ymin":10,"xmin":20,"ymax":30,"xmax":40}. side hanya boleh "depan", "belakang", atau "lainnya". confidence 0-100. Koordinat plat skala 0-1000 relatif ke foto utuh. Jika plat tidak ada, isi koordinat -1. Jangan deteksi merk atau tipe mobil. Jangan menebak kiri atau kanan.';
-const state={cars:[],filter:"all",query:"",sort:"unfinished",view:"catalog",mode:"local",firebaseReady:false,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),savingCars:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null,selectMode:false,selectedSend:new Set(),manualPendingName:"",offlineWarned:false,pendingRender:false};
+const state={cars:[],filter:"all",query:"",sort:"unfinished",view:"catalog",mode:"local",syncing:true,firebaseReady:false,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),savingCars:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null,selectMode:false,selectedSend:new Set(),manualPendingName:"",offlineWarned:false,pendingRender:false};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -487,7 +491,7 @@ async function flushSave(car){
  const dirty=state.dirtyPhotos.get(car.id);
  if(t||(dirty&&dirty.size)||state.savingCars.has(car.id))await saveCar(car);
 }
-function setSync(text,ok){$("syncText").textContent=text;$("syncPill").classList.toggle("ok",!!ok)}
+function setSync(text,ok){$("syncText").textContent=text;$("syncPill").classList.toggle("ok",!!ok);$("syncPill").classList.toggle("loading",/^(Memuat|Menyinkronkan|Menyimpan)/.test(String(text||"")))}
 /* IndexedDB lokal */
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("showroomDB",1);r.onupgradeneeded=()=>{r.result.createObjectStore("cars",{keyPath:"id"})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbAll(){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction("cars").objectStore("cars").getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}
@@ -504,7 +508,7 @@ async function initFirebase(){
   const cfg=await res.json();
   state.firebaseConfig=cfg.firebaseConfig||cfg;
  }catch(e){state.firebaseConfig=null}
- if(!validFirebaseConfig(state.firebaseConfig)){state.mode="local";state.cars=(await idbAll()).map(normalizeCar);setSync("Mode lokal");renderAll();return}
+ if(!validFirebaseConfig(state.firebaseConfig)){state.mode="local";state.syncing=false;state.cars=(await idbAll()).map(normalizeCar);setSync("Mode lokal");renderAll();return}
  try{
   const base="https://www.gstatic.com/firebasejs/10.12.2/";
   await loadScript(base+"firebase-app-compat.js");
@@ -514,13 +518,13 @@ async function initFirebase(){
   await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   state.mode="firebase";state.firebaseReady=true;
   firebase.auth().onAuthStateChanged(user=>{state.user=user;subscribeCars();renderAll()});
- }catch(e){console.warn(e);state.mode="local";state.cars=(await idbAll()).map(normalizeCar);setSync("Firebase gagal, lokal");toast("Firebase gagal dimuat, mode lokal dipakai",true);renderAll()}
+ }catch(e){console.warn(e);state.mode="local";state.syncing=false;state.cars=(await idbAll()).map(normalizeCar);setSync("Firebase gagal, lokal");toast("Firebase gagal dimuat, mode lokal dipakai",true);renderAll()}
 }
 function carsCollection(){return firebase.firestore().collection("users").doc(state.user.uid).collection("cars")}
 function subscribeCars(){
  if(state.unsubscribe){state.unsubscribe();state.unsubscribe=null}
- if(state.mode!=="firebase"||!state.user){state.cars=state.mode==="firebase"?[]:state.cars;setSync(state.mode==="firebase"?"Belum login":"Mode lokal",state.mode!=="firebase");return}
- setSync("Menyinkronkan…");
+ if(state.mode!=="firebase"||!state.user){state.syncing=false;state.cars=state.mode==="firebase"?[]:state.cars;setSync(state.mode==="firebase"?"Belum login":"Mode lokal",state.mode!=="firebase");return}
+ state.syncing=true;setSync("Menyinkronkan…");
  state.unsubscribe=carsCollection().onSnapshot(snap=>{
   const remote=snap.docs.map(d=>normalizeCar(Object.assign({id:d.id},d.data())));
   const localImgs=new Map();
@@ -529,9 +533,9 @@ function subscribeCars(){
   const pending=new Map(state.cars.filter(c=>state.saveTimers.has(c.id)||state.savingCars.has(c.id)||(state.dirtyPhotos.get(c.id)&&state.dirtyPhotos.get(c.id).size)).map(c=>[c.id,c]));
   const merged=remote.map(c=>pending.get(c.id)||c);
   pending.forEach((c,id)=>{if(!remote.some(r=>r.id===id))merged.unshift(c)});
-  state.cars=merged;setSync("Tersinkron",true);
+  state.cars=merged;state.syncing=false;setSync("Tersinkron",true);
   if($("sheet").classList.contains("open"))state.pendingRender=true;else renderAll();
- },err=>{console.warn(err);setSync("Sinkron gagal");toast("Firestore: "+err.message,true)});
+ },err=>{console.warn(err);state.syncing=false;setSync("Sinkron gagal");toast("Firestore: "+err.message,true);renderAll()});
 }
 function saveCar(car){
  const running=state.savingCars.get(car.id);
@@ -615,6 +619,7 @@ function filteredCars(){
 function renderCatalog(){
  renderStats();updateSendBar();
  const host=$("catalogHost");
+ if(state.syncing){host.innerHTML=`<div class="empty sync-loading" role="status" aria-live="polite"><span class="sync-spinner"></span><b>Menyinkronkan Firebase…</b><p>Mohon menunggu, sedang memuat katalog sampai terhubung.</p></div>`;return}
  if(state.mode==="firebase"&&!state.user){host.innerHTML=`<div class="empty"><b>Login dulu</b><p>Masuk dengan akun yang sama di PC dan HP supaya katalognya sama.</p><br><button class="btn btn-accent" type="button" data-action="go-settings">Buka Setelan</button></div>`;return}
  const cars=filteredCars();
  if(!cars.length){host.innerHTML=`<div class="empty"><b>${activeCars().length?"Tidak ada yang cocok":"Katalog masih kosong"}</b><p>${activeCars().length?"Coba ubah pencarian.":"Import Foto langsung dari galeri, atau Import ZIP berisi folder mobil."}</p><br><div class="btn-row" style="justify-content:center"><button class="btn btn-accent" type="button" data-action="import-photo">Import Foto</button><button class="btn btn-muted" type="button" data-action="import-zip">Import ZIP</button><!-- Tambah Mobil dibuang --></div></div>`;return}
