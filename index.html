@@ -3585,11 +3585,12 @@ document.addEventListener("keydown", e => {
     if(!title || !body) return;
     title.textContent = catalogState.mode === "save" ? "Simpan ke Katalog" : "Pilih Mobil dari Katalog";
     if(navigator.onLine === false){ body.innerHTML = '<p class="catalog-note warn">Offline. Katalog tidak diproses. Sambungkan internet dulu, lalu buka lagi.</p>'; return; }
-    if(catalogState.loading || !catalogState.ready){ body.innerHTML = ""; return; }
+    if(catalogState.loading) return;
     if(!catalogState.user){ body.innerHTML = catalogAuthHtml(); return; }
     body.innerHTML = catalogState.mode === "save" ? catalogSaveHtml() : catalogPickerHtml();
   }
   async function openCatalogModal(mode, returnTab){
+    if(catalogState.loading) return;
     catalogState.mode = mode || "picker";
     catalogState.returnTab = returnTab || "studio";
     if(catalogState.mode === "save"){
@@ -3617,7 +3618,6 @@ document.addEventListener("keydown", e => {
       renderCatalogModal();
       return;
     }
-    openSheet("catalogModal");
     catalogSetLoading("Menyinkronkan Server… Mohon menunggu, sedang memuat katalog.");
     try{
       await catalogEnsureFirebase();
@@ -3627,6 +3627,8 @@ document.addEventListener("keydown", e => {
       }
     }catch(e){ showToast(e.message || "Katalog gagal dibuka", true); }
     catalogSetLoading("");
+    renderCatalogModal();
+    openSheet("catalogModal");
   }
   async function catalogAuth(action){
     const email = ($("catalogEmail") && $("catalogEmail").value || "").trim();
