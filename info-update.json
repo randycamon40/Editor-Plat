@@ -81,7 +81,7 @@
     {
       "title": "Format ZIP",
       "type": "code",
-      "code": "Katalog Mobil.zip\n├─ Avanza Veloz\n│  ├─ foto1.jpg\n│  ├─ foto2.jpg\n│  ├─ foto3.jpg\n│  └─ foto4.jpg\n├─ Innova Reborn\n│  ├─ gambar1.jpg\n│  ├─ gambar2.jpg\n│  ├─ gambar3.jpg\n│  └─ gambar4.jpg\n└─ Fortuner\n   ├─ 1.jpg\n   ├─ 2.jpg\n   ├─ 3.jpg\n   └─ 4.jpg"
+      "code": "Katalog Mobil.zip\n├─ Avanza Veloz\n│  ├─ nama_bebas.jpg\n│  ├─ nama_bebas.jpg\n│  ├─ nama_bebas.jpg\n│  └─ nama_bebas.jpg\n├─ Innova Reborn\n│  ├─ nama_bebas.jpg\n│  ├─ nama_bebas.jpg\n│  ├─ nama_bebas.jpg\n│  └─ nama_bebas.jpg\n└─ Fortuner\n   ├─ nama_bebas.jpg\n   ├─ nama_bebas.jpg\n   ├─ nama_bebas.jpg\n   └─ nama_bebas.jpg"
     },
     {
       "title": "Perubahan Lainnya",
