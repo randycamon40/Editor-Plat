@@ -1034,7 +1034,7 @@ function renderEditor(scrollTop){
   <div class="editor-body">${body}</div>`,"editor","editor",!scrollTop);
  if(state.editorTab==="side")bindSideDrag(car);
  if(state.editorTab==="calib")bindCalibration(car);
- if(state.editorTab==="preview")requestAnimationFrame(()=>fitPreviewPlates());
+ if(state.editorTab==="preview"){requestAnimationFrame(()=>fitPreviewPlates());document.querySelectorAll(".preview-wrap img.preview").forEach(img=>{const refit=()=>requestAnimationFrame(()=>fitPreviewPlates());if(img.complete&&img.naturalWidth)refit();else{img.addEventListener("load",refit,{once:true});if(img.decode)img.decode().then(refit).catch(()=>{})}})}
 }
 function sideSlotPhotos(car){
  const slots=VIEWS.map(v=>{const p=photoBySide(car,v);return p?{photo:p,provisional:false}:null});
@@ -1226,7 +1226,7 @@ function previewHtml(car){
 function fitPreviewPlates(){
  document.querySelectorAll(".preview-wrap").forEach(wrap=>{
   const plate=wrap.querySelector(".preview-plate");if(!plate)return;
-  const w=wrap.getBoundingClientRect().width||REF_W;
+  const img=wrap.querySelector("img.preview"),w=wrap.getBoundingClientRect().width;if(!w||(img&&(!img.complete||!img.naturalWidth))){plate.style.opacity="0";return}
   const k=(w/REF_W)*((Number(wrap.dataset.scale)||100)/100);
   plate.style.left=(Number(wrap.dataset.left)||50)+"%";
   plate.style.top=(Number(wrap.dataset.top)||80)+"%";
