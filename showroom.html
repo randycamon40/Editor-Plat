@@ -490,7 +490,7 @@ function sendCarsToIndex(ids){
  if(ready.length>10)return toast("Maksimal 10 mobil sekali kirim.",true);
  try{sessionStorage.setItem("nopolCatalogSendIds",JSON.stringify(ready.map(c=>c.id)))}catch(e){}
  if(skipped.length)toast(skipped.length+" mobil dilewati karena sisi belum diatur");
- location.href="./index.html?catalogIds="+encodeURIComponent(ready.map(c=>c.id).join(","));
+ location.replace("./index.html?catalogIds="+encodeURIComponent(ready.map(c=>c.id).join(",")));
 }
 async function deleteSelectedCars(){
  const cars=Array.from(state.selectedSend).map(carById).filter(c=>c&&!c.deletedAt);
@@ -707,20 +707,59 @@ function switchView(view){
  renderAll(true);
 }
 /* Sheet / modal */
+let sheetHistoryOpen=false,ignoreNextPopState=false,lastBackPress=0,isExitJump=false;
+try{
+ const _exitAt=parseInt(sessionStorage.getItem("platExitRequested")||"0",10);
+ if(_exitAt&&Date.now()-_exitAt<3000){
+  sessionStorage.removeItem("platExitRequested");
+  const _navType=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]&&performance.getEntriesByType("navigation")[0].type)||"";
+  if(_navType==="back_forward")isExitJump=true;
+ }else if(_exitAt)sessionStorage.removeItem("platExitRequested");
+}catch(e){}
+if(!isExitJump&&window.history&&window.history.pushState)history.pushState({page:"app"},"");
+if(isExitJump)setTimeout(()=>{try{history.back()}catch(e){}},30);
+window.addEventListener("popstate",()=>{
+ if(ignoreNextPopState){ignoreNextPopState=false;return}
+ if($("lightbox").classList.contains("open")){$("lightbox").classList.remove("open");return}
+ if($("sheet").classList.contains("open")){
+  if(confirmResolve){
+   const resolve=confirmResolve;confirmResolve=null;resolve(false);
+   if(confirmReturnEditor){renderEditor(false);sheetHistoryOpen=true;try{history.pushState({modal:"sheet"},"")}catch(e){}}
+   else closeSheet(true);
+   return;
+  }
+  closeSheet(true);return;
+ }
+ const now=Date.now();
+ if(now-lastBackPress>=2000){
+  lastBackPress=now;toast("Tekan sekali lagi untuk keluar");
+  try{history.pushState({page:"app"},"")}catch(e){}
+ }else{
+  try{sessionStorage.setItem("platExitRequested",String(Date.now()))}catch(e){}
+  try{if(history.length>1)history.go(-history.length);else history.back()}catch(e){try{history.back()}catch(e2){}}
+ }
+});
 function openSheet(html,kind,wide,keepScroll){
  const panel=$("sheetPanel");
+ const wasOpen=$("sheet").classList.contains("open");
  const oldScroll=panel.scrollTop;
  panel.className="sheet-panel"+(wide?" "+wide:"");
  panel.dataset.kind=kind||"";
  panel.innerHTML=html;
  $("sheet").classList.add("open");
  panel.scrollTop=keepScroll?oldScroll:0;
+ if(!wasOpen){sheetHistoryOpen=true;try{history.pushState({modal:"sheet"},"")}catch(e){}}
 }
-function closeSheet(){
+function closeSheet(fromHistory){
  const car=carById(state.selectedId);
+ const wasOpen=$("sheet").classList.contains("open");
  $("sheet").classList.remove("open");$("sheetPanel").dataset.kind="";state.selectedId="";
  if(state.pendingRender){state.pendingRender=false;renderAll()}
  if(car)flushSave(car).catch(e=>{console.warn(e);toast("Gagal menyimpan: "+e.message,true);setSync("Gagal simpan")});
+ if(wasOpen&&sheetHistoryOpen){
+  sheetHistoryOpen=false;
+  if(!fromHistory){ignoreNextPopState=true;try{history.back()}catch(e){ignoreNextPopState=false}}
+ }
 }
 function sheetHead(title,sub){return `<div class="sheet-head"><div class="grow"><h2>${esc(title)}</h2>${sub?`<p>${esc(sub)}</p>`:""}</div><button class="icon-act" type="button" data-action="close-sheet" aria-label="Tutup">×</button></div>`}
 let confirmResolve=null;
@@ -1715,7 +1754,7 @@ async function handleAction(action,el){
  if(action==="lightbox"){
   $("lightboxTitle").textContent=el.dataset.title||"Preview";
   $("lightboxImg").src=el.dataset.src;
-  $("lightbox").classList.add("open");return;
+  $("lightbox").classList.add("open");try{history.pushState({modal:"lightbox"},"")}catch(e){}return;
  }
  if(action==="login"||action==="register"){
   const email=$("authEmail").value.trim(),pass=$("authPass").value;
@@ -1869,7 +1908,7 @@ document.addEventListener("input",e=>{
  }
 });
 $("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
-$("lightboxClose").addEventListener("click",()=>$("lightbox").classList.remove("open"));
+$("lightboxClose").addEventListener("click",()=>{if(!$("lightbox").classList.contains("open"))return;$("lightbox").classList.remove("open");ignoreNextPopState=true;try{history.back()}catch(e){ignoreNextPopState=false}});
 $("searchInput").addEventListener("input",e=>{state.query=e.target.value;renderCatalog()});
 $("sortSelect").addEventListener("change",e=>{state.sort=e.target.value;renderCatalog()});
 $("importZipBtn").addEventListener("click",()=>$("zipInput").click());
