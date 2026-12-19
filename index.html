@@ -3546,7 +3546,7 @@ document.addEventListener("keydown", e => {
     title.textContent = catalogState.mode === "save" ? "Simpan ke Katalog" : "Pilih Mobil dari Katalog";
     if(navigator.onLine === false){ body.innerHTML = '<p class="catalog-note warn">Offline. Katalog tidak diproses. Sambungkan internet dulu, lalu buka lagi.</p>'; return; }
     if(catalogState.loading){ body.innerHTML = catalogLoadingHtml(); return; }
-    if(!catalogState.ready){ body.innerHTML = catalogLoadingHtml("Menyinkronkan Firebase… Mohon menunggu, sedang memuat katalog."); return; }
+    if(!catalogState.ready){ body.innerHTML = catalogLoadingHtml("Menyinkronkan Server… Mohon menunggu, sedang memuat katalog."); return; }
     if(!catalogState.user){ body.innerHTML = catalogAuthHtml(); return; }
     body.innerHTML = catalogState.mode === "save" ? catalogSaveHtml() : catalogPickerHtml();
   }
