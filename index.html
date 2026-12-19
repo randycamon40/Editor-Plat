@@ -3606,7 +3606,7 @@ document.addEventListener("keydown", e => {
       return;
     }
     openSheet("catalogModal");
-    catalogSetLoading("Menyinkronkan Firebase… Mohon menunggu, sedang memuat katalog.");
+    catalogSetLoading("Menyinkronkan Server… Mohon menunggu, sedang memuat katalog.");
     try{
       await catalogEnsureFirebase();
       if(catalogState.user && catalogState.mode === "picker"){
@@ -3695,7 +3695,7 @@ document.addEventListener("keydown", e => {
     if(catalogState.busy) return false;
     if(catalogOfflineWarn("Ambil mobil dari katalog")) return false;
     catalogState.busy = true;
-    catalogSetLoading("Menyinkronkan Firebase… Mohon menunggu.");
+    catalogSetLoading("Menyinkronkan Server… Mohon menunggu.");
     try{
       await catalogEnsureFirebase();
       if(!catalogState.user){ catalogState.pendingIds = ids.slice(); catalogSetLoading(""); showToast("Login dulu, mobil dari showroom langsung dimasukkan setelah login.", true); return false; }
