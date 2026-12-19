@@ -3424,11 +3424,16 @@ document.addEventListener("keydown", e => {
   function catalogWithTimeout(promise, ms, msg){
     return Promise.race([promise, new Promise(function(_, reject){ setTimeout(function(){ reject(new Error(msg || "Server lama merespons. Cek koneksi, lalu coba lagi.")); }, ms); })]);
   }
-  function catalogLoadingHtml(text){
-    return '<div class="catalog-loading" role="status" aria-live="polite"><span class="catalog-spinner"></span><span>' + esc(text || catalogState.loading || "Sedang memuat… Mohon menunggu.") + '</span></div>';
-  }
+  let catalogLoadingWait = null;
   function catalogSetLoading(text){
     catalogState.loading = text || "";
+    if(catalogState.loading){
+      if(catalogLoadingWait) $("waitText").textContent = catalogState.loading;
+      else catalogLoadingWait = catalogShowWait("Tunggu sebentar", catalogState.loading);
+    }else if(catalogLoadingWait){
+      catalogHideWait(catalogLoadingWait);
+      catalogLoadingWait = null;
+    }
     if($("catalogModal") && $("catalogModal").classList.contains("open")) renderCatalogModal();
   }
   function catalogInfoFromMeta(car){
@@ -3580,8 +3585,7 @@ document.addEventListener("keydown", e => {
     if(!title || !body) return;
     title.textContent = catalogState.mode === "save" ? "Simpan ke Katalog" : "Pilih Mobil dari Katalog";
     if(navigator.onLine === false){ body.innerHTML = '<p class="catalog-note warn">Offline. Katalog tidak diproses. Sambungkan internet dulu, lalu buka lagi.</p>'; return; }
-    if(catalogState.loading){ body.innerHTML = catalogLoadingHtml(); return; }
-    if(!catalogState.ready){ body.innerHTML = catalogLoadingHtml("Tunggu sebentar, menghubungkan ke server…"); return; }
+    if(catalogState.loading || !catalogState.ready){ body.innerHTML = ""; return; }
     if(!catalogState.user){ body.innerHTML = catalogAuthHtml(); return; }
     body.innerHTML = catalogState.mode === "save" ? catalogSaveHtml() : catalogPickerHtml();
   }
@@ -3597,19 +3601,20 @@ document.addEventListener("keydown", e => {
     if(catalogState.mode === "picker" && catalogState.pendingIds.length){
       /* Kiriman dari showroom: jangan buka modal picker dulu.
          Modal hanya muncul kalau belum login, atau konfirmasi nama sama. */
+      catalogSetLoading("Menghubungkan ke server…");
       try{
         await catalogEnsureFirebase();
         if(catalogState.user){
-          showToast("Mengambil mobil dari showroom…");
           const ok = await catalogImportPending();
-          if(!ok) catalogState.pendingIds = [];
+          if(!ok){ catalogState.pendingIds = []; catalogSetLoading(""); }
           return;
         }
       }catch(e){
         if(!e || e.message !== "Offline") showToast((e && e.message) || "Katalog gagal dibuka", true);
       }
-      openSheet("catalogModal");
       catalogSetLoading("");
+      openSheet("catalogModal");
+      renderCatalogModal();
       return;
     }
     openSheet("catalogModal");
