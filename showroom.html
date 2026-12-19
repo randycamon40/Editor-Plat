@@ -497,10 +497,13 @@ async function deleteSelectedCars(){
  if(!cars.length)return toast("Pilih mobil dulu.",true);
  if(offlineCatalogWarn("Simpan ke katalog"))return;
  if(!await askConfirm("Hapus ke Sampah?",cars.length+" mobil dipilih akan dipindah ke Sampah dan bisa dikembalikan dari menu Sampah.","Hapus"))return;
+ const shownWait=showWait("Tunggu sebentar","Menghapus "+cars.length+" mobil ke sampah…");
  try{
-  for(const car of cars){car.deletedAt=Date.now();await saveCar(car)}
+  await nextPaint();
+  for(let i=0;i<cars.length;i++){$("waitText").textContent="Menghapus mobil ke sampah ("+(i+1)+"/"+cars.length+"): "+cars[i].name+"…";cars[i].deletedAt=Date.now();await saveCar(cars[i])}
   state.selectedSend.clear();state.selectMode=false;renderAll();closeSheet();toast(cars.length+" mobil dipindah ke sampah");
  }catch(e){console.warn(e);renderAll();closeSheet();toast("Gagal menghapus: "+e.message,true)}
+ finally{hideWait(shownWait)}
 }
 function markDirty(car,photoId){if(!state.dirtyPhotos.has(car.id))state.dirtyPhotos.set(car.id,new Set());if(photoId)state.dirtyPhotos.get(car.id).add(photoId)}
 function scheduleSave(car,photoId){markDirty(car,photoId);state.pendingRender=true;if(state.mode==="firebase"&&navigator.onLine===false){setSync("Offline, belum tersimpan");if(!state.offlineWarned){state.offlineWarned=true;toast("Offline. Simpan ke katalog tidak diproses. Sambungkan internet dulu.",true)}return}setSync("Menyimpan…");clearTimeout(state.saveTimers.get(car.id));state.saveTimers.set(car.id,setTimeout(()=>{state.saveTimers.delete(car.id);saveCar(car).catch(e=>{console.warn(e);toast("Gagal menyimpan: "+e.message,true);setSync("Gagal simpan")})},450))}
@@ -1732,7 +1735,12 @@ async function handleAction(action,el){
  if(action==="restore"){car.deletedAt=null;scheduleSave(car);renderAll();toast("Mobil dikembalikan");return}
  if(action==="trash-car"){
   if(await askConfirm("Hapus ke Sampah?",car.name+" bisa dikembalikan dari menu Sampah.","Hapus")){
-   car.deletedAt=Date.now();await saveCar(car);renderAll();closeSheet();toast("Dipindah ke sampah");
+   const shownWait=showWait("Tunggu sebentar","Menghapus "+car.name+" ke sampah…");
+   try{
+    await nextPaint();
+    car.deletedAt=Date.now();await saveCar(car);renderAll();closeSheet();toast("Dipindah ke sampah");
+   }catch(e){console.warn(e);renderAll();closeSheet();toast("Gagal menghapus: "+e.message,true)}
+   finally{hideWait(shownWait)}
   }
   return;
  }
