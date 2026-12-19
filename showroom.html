@@ -246,6 +246,13 @@ body.progress-lock{overflow:hidden}
 .progress-counts b{display:block;font:800 20px/1 var(--font-display)}
 .progress-counts span{display:block;font-size:10.5px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
 .progress-stop{margin-top:16px;width:100%}
+.wait-overlay{position:fixed;inset:0;z-index:280;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(3,5,9,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:none;overscroll-behavior:contain}
+.wait-overlay.open{display:flex}
+.wait-card{width:min(340px,100%);background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.wait-card h2{font-size:18px;margin:14px 0 5px}
+.wait-card p{font-size:13px;color:var(--text-2);overflow-wrap:anywhere}
+.spinner{width:46px;height:46px;margin:0 auto;border-radius:50%;border:5px solid var(--surface-3);border-top-color:var(--ac);animation:wait-spin .8s linear infinite}
+@keyframes wait-spin{to{transform:rotate(360deg)}}
 @media(max-width:430px){.stats{grid-template-columns:repeat(4,1fr);gap:6px}.stat{padding:8px 7px}.stat b{font-size:17px}.stat span{font-size:8.5px;letter-spacing:0}.logo-text span{display:none}.status-pill{max-width:34vw}.grid{gap:8px}.car-meta{padding:9px}}
 @media(min-width:980px){
  html,body{height:100%;overflow:hidden}
@@ -377,6 +384,7 @@ body.progress-lock{overflow:hidden}
   <button class="btn btn-danger progress-stop" id="progressStopBtn" type="button" data-action="stop-ai" hidden>Stop</button>
  </div>
 </div>
+<div class="wait-overlay" id="waitOverlay" role="alertdialog" aria-modal="true" aria-labelledby="waitTitle"><div class="wait-card"><div class="spinner" aria-hidden="true"></div><h2 id="waitTitle">Tunggu sebentar</h2><p id="waitText">Mengambil data dari server…</p></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -536,8 +544,11 @@ function carsCollection(){return firebase.firestore().collection("users").doc(st
 function subscribeCars(){
  if(state.unsubscribe){state.unsubscribe();state.unsubscribe=null}
  if(state.mode!=="firebase"||!state.user){state.syncing=false;state.cars=state.mode==="firebase"?[]:state.cars;setSync(state.mode==="firebase"?"Belum login":"Mode lokal",state.mode!=="firebase");return}
- state.syncing=true;setSync("Menyinkronkan…");
+ state.syncing=true; setSync("Menyinkronkan…");
+ let firstSnap=true;const shownWait=showWait("Tunggu sebentar","Mengambil data katalog dari server…");
+ const waitTimer=setTimeout(()=>{if(firstSnap){firstSnap=false;hideWait(shownWait);toast("Server lama merespons. Cek koneksi, data tetap dicoba dimuat.",true)}},30000);
  state.unsubscribe=carsCollection().onSnapshot(snap=>{
+  if(firstSnap){firstSnap=false;clearTimeout(waitTimer);hideWait(shownWait)}
   const remote=snap.docs.map(d=>normalizeCar(Object.assign({id:d.id},d.data())));
   const localImgs=new Map();
   state.cars.forEach(c=>c.photos.forEach(p=>{if(p.img)localImgs.set(c.id+":"+p.id,p.img)}));
@@ -547,7 +558,7 @@ function subscribeCars(){
   pending.forEach((c,id)=>{if(!remote.some(r=>r.id===id))merged.unshift(c)});
   state.cars=merged;state.syncing=false;setSync("Tersinkron",true);
   if($("sheet").classList.contains("open"))state.pendingRender=true;else renderAll();
- },err=>{console.warn(err);state.syncing=false;setSync("Sinkron gagal");toast("Firestore: "+err.message,true);renderAll()});
+ },err=>{if(firstSnap){firstSnap=false;clearTimeout(waitTimer);hideWait(shownWait)}console.warn(err);state.syncing=false;setSync("Sinkron gagal");toast("Gagal mengambil data katalog: "+err.message,true);renderAll()});
 }
 function saveCar(car){
  const running=state.savingCars.get(car.id);
@@ -579,10 +590,13 @@ async function saveCarNow(car){
 async function loadCarPhotos(car,force){
  if(!car||state.mode!=="firebase"||!state.user)return car;
  if(!force&&car.photos.every(p=>p.img))return car;
- const snap=await carsCollection().doc(car.id).collection("photos").get();
- const map=new Map(snap.docs.map(d=>[d.id,d.data()]));
- car.photos.forEach(p=>{const d=map.get(p.id);if(d){p.img=d.img||p.img;p.thumb=d.thumb||p.thumb}});
- return car;
+ const shownWait=showWait("Tunggu sebentar","Mengambil foto "+car.name+" dari server…");
+ try{
+  const snap=await withTimeout(carsCollection().doc(car.id).collection("photos").get(),45000,"Server lama merespons saat mengambil foto "+car.name+". Cek koneksi, lalu coba lagi.");
+  const map=new Map(snap.docs.map(d=>[d.id,d.data()]));
+  car.photos.forEach(p=>{const d=map.get(p.id);if(d){p.img=d.img||p.img;p.thumb=d.thumb||p.thumb}});
+  return car;
+ }finally{hideWait(shownWait)}
 }
 async function loadCarPhoto(car,photo){
  if(!car||!photo||photo.img||state.mode!=="firebase"||!state.user)return photo;
@@ -594,9 +608,13 @@ async function deleteCarPermanent(car){
  if(state.mode==="local")await idbDelete(car.id);
  else{
   const ref=carsCollection().doc(car.id);
-  const snap=await ref.collection("photos").get();
-  const batch=firebase.firestore().batch();
-  snap.docs.forEach(d=>batch.delete(d.ref));batch.delete(ref);await batch.commit();
+  const shownWait=showWait("Tunggu sebentar","Menghapus "+car.name+" dari server…");
+  try{
+   const snap=await withTimeout(ref.collection("photos").get(),30000,"Server lama merespons saat menghapus data. Cek koneksi, lalu coba lagi.");
+   const batch=firebase.firestore().batch();
+   snap.docs.forEach(d=>batch.delete(d.ref));batch.delete(ref);
+   await withTimeout(batch.commit(),30000,"Server lama merespons saat menghapus data. Cek koneksi, lalu coba lagi.");
+  }finally{hideWait(shownWait)}
  }
  clearTimeout(state.saveTimers.get(car.id));state.saveTimers.delete(car.id);state.dirtyPhotos.delete(car.id);
  state.cars=state.cars.filter(c=>c.id!==car.id);
@@ -708,6 +726,33 @@ function askConfirm(title,msg,okLabel){
   confirmResolve=res;
   openSheet(`${sheetHead(title,msg)}<div class="btn-row"><button class="btn btn-muted" type="button" data-action="confirm-no">Batal</button><button class="btn btn-accent" type="button" data-action="confirm-yes">${esc(okLabel||"Ya")}</button></div>`,"confirm","small");
  });
+}
+let waitDepth=0;
+function showWait(title,msg){
+ if($("progressOverlay").classList.contains("open"))return false;
+ waitDepth++;
+ $("waitTitle").textContent=title||"Tunggu sebentar";
+ $("waitText").textContent=msg||"Mengambil data dari server…";
+ $("waitOverlay").classList.add("open");
+ return true;
+}
+function hideWait(shown){
+ if(!shown)return;
+ waitDepth=Math.max(0,waitDepth-1);
+ if(!waitDepth)$("waitOverlay").classList.remove("open");
+}
+function withTimeout(promise,ms,msg){
+ return Promise.race([promise,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg||"Server lama merespons. Cek koneksi, lalu coba lagi.")),ms))]);
+}
+function nextPaint(){return new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(res,0))))}
+async function waitImgsReady(root,ms){
+ const imgs=root?Array.from(root.querySelectorAll("img")):[];
+ if(!imgs.length)return;
+ await withTimeout(Promise.all(imgs.map(img=>{
+  if(img.complete&&img.naturalWidth)return Promise.resolve();
+  if(img.decode)return img.decode().catch(()=>{if(!img.naturalWidth)throw new Error("Foto gagal ditampilkan")});
+  return new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("Foto gagal ditampilkan"))});
+ })),ms||15000,"Foto lama ditampilkan. Coba pindah sisi lagi.");
 }
 function showProgress(title,msg,pct,canStop,counts){
  $("progressTitle").textContent=title||"Memproses";
@@ -945,7 +990,10 @@ async function openDetail(id){
    <button class="btn btn-danger" type="button" data-action="trash-car" data-id="${car.id}">Hapus ke Sampah</button>
   </div>`,"detail","wide");
  if(front&&!front.img&&state.mode==="firebase"){
-  try{await loadCarPhoto(car,front);const img=$("detailImg");if(img&&front.img)img.src=front.img}catch(e){}
+  const shownWait=showWait("Tunggu sebentar","Mengambil foto "+car.name+" dari server…");
+  try{await loadCarPhoto(car,front);const img=$("detailImg");if(img&&front.img)img.src=front.img}
+  catch(e){toast("Gagal memuat foto: "+e.message,true)}
+  finally{hideWait(shownWait)}
  }
 }
 async function openEditor(id,tab){
@@ -953,12 +1001,16 @@ async function openEditor(id,tab){
  state.selectedId=id;state.editorTab=tab||(sideArranged(car)?"calib":"side");
  if(!calibPhotoForSide(car,state.calibSide))state.calibSide=VIEWS.find(v=>calibPhotoForSide(car,v))||"depan";
  openSheet(`<div class="empty"><b>Memuat foto…</b><p>${esc(car.name)}</p></div>`,"editor","editor");
+ const shownWait=showWait("Tunggu sebentar","Memuat foto "+car.name+"…");
  try{
+  await nextPaint();
   await flushSave(car);
   const fresh=carById(id)||car;
   if(state.editorTab==="calib")await loadCarPhoto(fresh,calibPhotoForSide(fresh,state.calibSide));
- }catch(e){toast("Gagal memuat foto: "+e.message,true)}
- renderEditor(true);
+  renderEditor(true);
+  await waitImgsReady($("sheetPanel"),15000);
+ }catch(e){toast("Gagal memuat foto: "+e.message,true);renderEditor(true)}
+ finally{hideWait(shownWait)}
 }
 function editorTabs(car){
  return `<div class="tabs">
@@ -1605,16 +1657,33 @@ async function handleAction(action,el){
  if(action==="detail")return openDetail(id);
  if(action==="open-editor")return openEditor(id,el.dataset.tab||"");
  if(action==="editor-tab"){
-  state.editorTab=el.dataset.tab;
+  const tab=el.dataset.tab;if(tab===state.editorTab)return;
+  const label=tab==="side"?"Atur Sisi":tab==="calib"?"Kalibrasi":"Preview";
   const c=carById(state.selectedId);
-  if(c&&state.editorTab==="calib"){try{await loadCarPhoto(c,photoBySide(c,state.calibSide))}catch(e){}}
-  renderEditor(true);return;
+  const shownWait=showWait("Tunggu sebentar","Memuat "+label+"…");
+  try{
+   await nextPaint();
+   state.editorTab=tab;
+   if(c&&tab==="calib"){try{await loadCarPhoto(c,calibPhotoForSide(c,state.calibSide))}catch(e){toast("Gagal mengambil foto dari server: "+e.message,true)}}
+   renderEditor(true);
+   await waitImgsReady($("sheetPanel"),15000);
+  }catch(e){toast("Gagal memuat "+label+": "+e.message,true)}
+  finally{hideWait(shownWait)}
+  return;
  }
  if(action==="calib-side"){
-  state.calibSide=el.dataset.side;
+  const side=el.dataset.side;if(side===state.calibSide)return;
   const c=carById(state.selectedId);
-  if(c){try{await loadCarPhoto(c,photoBySide(c,state.calibSide))}catch(e){}}
-  renderEditor(false);return;
+  const shownWait=showWait("Tunggu sebentar","Memuat sisi "+VIEW_LABEL[side]+"…");
+  try{
+   await nextPaint();
+   state.calibSide=side;
+   if(c){try{await loadCarPhoto(c,calibPhotoForSide(c,side))}catch(e){toast("Gagal mengambil foto dari server: "+e.message,true)}}
+   renderEditor(false);
+   await waitImgsReady($("sheetPanel"),15000);
+  }catch(e){toast("Gagal memuat sisi "+VIEW_LABEL[side]+": "+e.message,true)}
+  finally{hideWait(shownWait)}
+  return;
  }
  if(action==="confirm-import")return confirmZipImport();
  if(action==="manual-pick"){state.photoPick={type:"manual"};$("photoInput").multiple=true;$("photoInput").click();return}
@@ -1641,11 +1710,13 @@ async function handleAction(action,el){
  if(action==="login"||action==="register"){
   const email=$("authEmail").value.trim(),pass=$("authPass").value;
   if(!email||!pass)return toast("Email dan password wajib diisi",true);
+  const shownWait=showWait("Tunggu sebentar",action==="login"?"Login ke server…":"Mendaftarkan akun ke server…");
   try{
-   if(action==="login")await firebase.auth().signInWithEmailAndPassword(email,pass);
-   else await firebase.auth().createUserWithEmailAndPassword(email,pass);
+   if(action==="login")await withTimeout(firebase.auth().signInWithEmailAndPassword(email,pass),30000,"Server lama merespons saat login. Cek koneksi, lalu coba lagi.");
+   else await withTimeout(firebase.auth().createUserWithEmailAndPassword(email,pass),30000,"Server lama merespons saat daftar. Cek koneksi, lalu coba lagi.");
    toast("Login berhasil");
   }catch(e){toast(e.message,true)}
+  finally{hideWait(shownWait)}
   return;
  }
  if(action==="logout"){await firebase.auth().signOut();toast("Logout");return}
