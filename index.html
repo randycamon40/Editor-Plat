@@ -297,6 +297,9 @@ body.modal-open{overflow:hidden}
 .catalog-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.catalog-actions .btn{flex:1 1 105px;min-width:0}
 .catalog-item{cursor:pointer}.catalog-item.on{outline:2px solid var(--ac);outline-offset:-2px}.catalog-item.disabled{opacity:.55;cursor:not-allowed}.catalog-item input{width:20px;height:20px;accent-color:var(--ac);flex-shrink:0}
 .catalog-note{padding:10px 12px;border-radius:var(--r-md);background:var(--surface-2);color:var(--text-2);font-size:12.5px;font-weight:650;margin:0 0 12px}.catalog-note.warn{background:var(--warn-bg);color:var(--warn)}
+.catalog-loading{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:34px 18px;color:var(--text-2);font-size:13px;font-weight:700}
+.catalog-spinner{width:38px;height:38px;border-radius:50%;border:4px solid var(--surface-3);border-top-color:var(--ac);animation:catalogSpin .8s linear infinite}
+@keyframes catalogSpin{to{transform:rotate(360deg)}}
 .catalog-link{border:0;background:none;color:var(--ac);font-weight:800;padding:0}
 #catalogList{max-height:52vh;overflow-y:auto;padding-right:2px}
 .multi-bar{border-radius:var(--r-md);padding:12px;background:var(--surface-2);margin-bottom:12px;border:1px solid rgba(var(--ac-rgb),.45)}
@@ -3373,7 +3376,7 @@ document.addEventListener("keydown", e => {
      - Mobil dari katalog menyimpan catalogId; nama dikunci dan tidak ditimpa AI.
      - Simpan ke katalog: foto hanya di-upload ulang kalau berubah.
      - Offline: simpan ke katalog diberi warning dan tidak diproses. */
-  let catalogState = { mode: "picker", ready: false, user: null, cars: [], selected: new Set(), query: "", pendingIds: [], busy: false, returnTab: "studio", saveName: "" };
+  let catalogState = { mode: "picker", ready: false, user: null, cars: [], selected: new Set(), query: "", pendingIds: [], busy: false, loading: "", returnTab: "studio", saveName: "" };
   function catalogNorm(s){ return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
   function catalogMetaOf(t){ return (t && t.catalogMeta && t.catalogMeta.catalogId) ? t.catalogMeta : null; }
   function catalogLocalById(catalogId){ return carTemplates.find(function(t){ const m = catalogMetaOf(t); return m && m.catalogId === catalogId; }) || null; }
@@ -3388,6 +3391,13 @@ document.addEventListener("keydown", e => {
   function catalogOfflineWarn(action){
     if(navigator.onLine === false){ showToast("Offline. " + action + " tidak diproses. Sambungkan internet dulu.", true); return true; }
     return false;
+  }
+  function catalogLoadingHtml(text){
+    return '<div class="catalog-loading" role="status" aria-live="polite"><span class="catalog-spinner"></span><span>' + esc(text || catalogState.loading || "Sedang memuat… Mohon menunggu.") + '</span></div>';
+  }
+  function catalogSetLoading(text){
+    catalogState.loading = text || "";
+    if($("catalogModal") && $("catalogModal").classList.contains("open")) renderCatalogModal();
   }
   function catalogInfoFromMeta(car){
     const photos = Array.isArray(car && car.photosMeta) ? car.photosMeta : [];
@@ -3535,7 +3545,8 @@ document.addEventListener("keydown", e => {
     if(!title || !body) return;
     title.textContent = catalogState.mode === "save" ? "Simpan ke Katalog" : "Pilih Mobil dari Katalog";
     if(navigator.onLine === false){ body.innerHTML = '<p class="catalog-note warn">Offline. Katalog tidak diproses. Sambungkan internet dulu, lalu buka lagi.</p>'; return; }
-    if(!catalogState.ready){ body.innerHTML = '<p class="sheet-text">Menyiapkan katalog…</p>'; return; }
+    if(catalogState.loading){ body.innerHTML = catalogLoadingHtml(); return; }
+    if(!catalogState.ready){ body.innerHTML = catalogLoadingHtml("Menyinkronkan Firebase… Mohon menunggu, sedang memuat katalog."); return; }
     if(!catalogState.user){ body.innerHTML = catalogAuthHtml(); return; }
     body.innerHTML = catalogState.mode === "save" ? catalogSaveHtml() : catalogPickerHtml();
   }
@@ -3563,34 +3574,38 @@ document.addEventListener("keydown", e => {
         if(!e || e.message !== "Offline") showToast((e && e.message) || "Katalog gagal dibuka", true);
       }
       openSheet("catalogModal");
-      renderCatalogModal();
+      catalogSetLoading("");
       return;
     }
     openSheet("catalogModal");
-    renderCatalogModal();
+    catalogSetLoading("Menyinkronkan Firebase… Mohon menunggu, sedang memuat katalog.");
     try{
       await catalogEnsureFirebase();
-      renderCatalogModal();
       if(catalogState.user && catalogState.mode === "picker"){
+        catalogSetLoading("Sedang memuat daftar mobil dari katalog… Mohon menunggu.");
         await catalogFetchCars();
-        renderCatalogModal();
       }
-    }catch(e){ showToast(e.message || "Katalog gagal dibuka", true); renderCatalogModal(); }
+    }catch(e){ showToast(e.message || "Katalog gagal dibuka", true); }
+    catalogSetLoading("");
   }
   async function catalogAuth(action){
     const email = ($("catalogEmail") && $("catalogEmail").value || "").trim();
     const pass = $("catalogPass") && $("catalogPass").value || "";
     if(!email || !pass) return showToast("Email dan password wajib diisi", true);
     try{
+      catalogSetLoading("Menyinkronkan Firebase… Mohon menunggu.");
       await catalogEnsureFirebase();
       if(action === "login") await firebase.auth().signInWithEmailAndPassword(email, pass);
       else await firebase.auth().createUserWithEmailAndPassword(email, pass);
       catalogState.user = firebase.auth().currentUser;
       showToast("Login katalog berhasil ✓");
-      renderCatalogModal();
-      if(catalogState.pendingIds.length) catalogImportPending();
-      else if(catalogState.mode === "picker"){ await catalogFetchCars(); renderCatalogModal(); }
+      if(catalogState.pendingIds.length){ catalogImportPending(); return; }
+      if(catalogState.mode === "picker"){
+        catalogSetLoading("Sedang memuat daftar mobil dari katalog… Mohon menunggu.");
+        await catalogFetchCars();
+      }
     }catch(e){ showToast(e.message || "Login gagal", true); }
+    catalogSetLoading("");
   }
   async function catalogHashText(s){
     try{
@@ -3647,9 +3662,11 @@ document.addEventListener("keydown", e => {
     if(catalogState.busy) return false;
     if(catalogOfflineWarn("Ambil mobil dari katalog")) return false;
     catalogState.busy = true;
+    catalogSetLoading("Menyinkronkan Firebase… Mohon menunggu.");
     try{
       await catalogEnsureFirebase();
-      if(!catalogState.user){ catalogState.pendingIds = ids.slice(); renderCatalogModal(); showToast("Login dulu, mobil dari showroom langsung dimasukkan setelah login.", true); return false; }
+      if(!catalogState.user){ catalogState.pendingIds = ids.slice(); catalogSetLoading(""); showToast("Login dulu, mobil dari showroom langsung dimasukkan setelah login.", true); return false; }
+      catalogSetLoading("Sedang memuat data mobil dari katalog… Mohon menunggu.");
       const fresh = await catalogFetchCars();
       const cars = ids.map(function(id){ return fresh.find(function(c){ return c.id === id; }); }).filter(Boolean);
       if(!cars.length) throw new Error("Mobil dari katalog tidak ditemukan / sudah dihapus.");
@@ -3662,9 +3679,11 @@ document.addEventListener("keydown", e => {
         let action = "new", target = null;
         if(byId){ action = "update"; target = byId; }
         else if(byName){
+          catalogSetLoading("");
           const choice = await catalogChooseLocalDuplicate(car);
           if(choice === "skip"){ skipped.push(car.name + " (dilewati)"); continue; }
           action = choice; target = choice === "update" ? byName : null;
+          catalogSetLoading("Sedang mengambil foto dari katalog… Mohon menunggu.");
         }
         plans.push({ car: car, action: action, target: target });
       }
@@ -3675,10 +3694,13 @@ document.addEventListener("keydown", e => {
         renderCatalogModal();
         return false;
       }
-      for(const plan of plans){
+      for(let i = 0; i < plans.length; i++){
+        const plan = plans[i];
+        catalogSetLoading("Sedang mengambil foto dari katalog (" + (i + 1) + "/" + plans.length + "): " + (plan.car.name || "Mobil") + "… Mohon menunggu.");
         const got = await catalogDownloadCar(plan.car, plan.target);
         plan.data = got.data; plan.meta = got.meta;
       }
+      catalogSetLoading("Sedang memasukkan mobil ke Kanvas… Mohon menunggu.");
       const before = JSON.parse(JSON.stringify(carTemplates));
       const importedIds = [];
       try{
@@ -3714,7 +3736,7 @@ document.addEventListener("keydown", e => {
       showToast(importedIds.length + " mobil dari katalog masuk Kanvas ✓ Mobil pertama aktif, Bulk lama tidak dihapus." + (skipped.length ? " Dilewati: " + skipped.join(", ") : ""));
       return true;
     }catch(e){ showToast(e.message || "Gagal ambil mobil dari katalog", true); renderCatalogModal(); return false; }
-    finally{ catalogState.busy = false; }
+    finally{ catalogState.busy = false; catalogSetLoading(""); }
   }
   async function catalogImportPending(){
     if(!catalogState.pendingIds.length || catalogState.busy) return false;
@@ -3895,7 +3917,7 @@ document.addEventListener("keydown", e => {
       if(act === "close") closeSheet("catalogModal");
       else if(act === "login" || act === "register") catalogAuth(act);
       else if(act === "logout"){ try{ await firebase.auth().signOut(); }catch(err){} catalogState.user = null; catalogState.cars = []; catalogState.selected.clear(); renderCatalogModal(); }
-      else if(act === "refresh"){ try{ await catalogFetchCars(); renderCatalogModal(); }catch(err){ showToast(err.message, true); } }
+      else if(act === "refresh"){ try{ catalogSetLoading("Sedang memuat ulang daftar mobil dari katalog… Mohon menunggu."); await catalogFetchCars(); }catch(err){ showToast(err.message, true); } catalogSetLoading(""); }
       else if(act === "open-showroom"){ try{ await persistTransient(); }catch(err){} location.href = "./showroom.html"; }
       else if(act === "take") catalogImportCars(Array.from(catalogState.selected));
       else if(act === "save") catalogSaveCurrent();
