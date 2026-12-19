@@ -3955,10 +3955,10 @@ document.addEventListener("keydown", e => {
   }
   (function bindCatalogEvents(){
     const pickBtn = $("btnCatalogPicker"); if(pickBtn) pickBtn.addEventListener("click", function(){ openCatalogModal("picker", "studio"); });
-    const openBtn = $("btnOpenShowroom"); if(openBtn) openBtn.addEventListener("click", async function(){ try{ await persistTransient(); }catch(e){} location.href = "./showroom.html"; });
+    const openBtn = $("btnOpenShowroom"); if(openBtn) openBtn.addEventListener("click", async function(){ try{ await persistTransient(); }catch(e){} location.replace("./showroom.html"); });
     const saveBtn = $("btnCatalogSave"); if(saveBtn) saveBtn.addEventListener("click", function(){ openCatalogModal("save", "studio"); });
     const pickBulk = $("btnCatalogPickerBulk"); if(pickBulk) pickBulk.addEventListener("click", function(){ closeSheet("carTplModal"); openCatalogModal("picker", "bulk"); });
-    const openBulk = $("btnOpenShowroomBulk"); if(openBulk) openBulk.addEventListener("click", async function(){ try{ await persistTransient(); }catch(e){} location.href = "./showroom.html"; });
+    const openBulk = $("btnOpenShowroomBulk"); if(openBulk) openBulk.addEventListener("click", async function(){ try{ await persistTransient(); }catch(e){} location.replace("./showroom.html"); });
     const body = $("catalogBody"); if(!body) return;
     body.addEventListener("click", async function(e){
       const btn = e.target.closest("[data-catalog-act]"); if(!btn) return;
@@ -3967,7 +3967,7 @@ document.addEventListener("keydown", e => {
       else if(act === "login" || act === "register") catalogAuth(act);
       else if(act === "logout"){ try{ await firebase.auth().signOut(); }catch(err){} catalogState.user = null; catalogState.cars = []; catalogState.selected.clear(); renderCatalogModal(); }
       else if(act === "refresh"){ try{ catalogSetLoading("Sedang memuat ulang daftar mobil dari katalog… Mohon menunggu."); await catalogFetchCars(); }catch(err){ showToast(err.message, true); } catalogSetLoading(""); }
-      else if(act === "open-showroom"){ try{ await persistTransient(); }catch(err){} location.href = "./showroom.html"; }
+      else if(act === "open-showroom"){ try{ await persistTransient(); }catch(err){} location.replace("./showroom.html"); }
       else if(act === "take") catalogImportCars(Array.from(catalogState.selected));
       else if(act === "save") catalogSaveCurrent();
     });
