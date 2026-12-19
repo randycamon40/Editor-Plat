@@ -500,7 +500,7 @@ async function deleteSelectedCars(){
  const shownWait=showWait("Tunggu sebentar","Menghapus "+cars.length+" mobil ke sampah…");
  try{
   await nextPaint();
-  for(let i=0;i<cars.length;i++){$("waitText").textContent="Menghapus mobil ke sampah ("+(i+1)+"/"+cars.length+"): "+cars[i].name+"…";cars[i].deletedAt=Date.now();await saveCar(cars[i])}
+  for(let i=0;i<cars.length;i++){const car=carById(cars[i].id)||cars[i];$("waitText").textContent="Menghapus mobil ke sampah ("+(i+1)+"/"+cars.length+"): "+car.name+"…";car.deletedAt=Date.now();cars[i].deletedAt=car.deletedAt;await saveCar(car)}
   state.selectedSend.clear();state.selectMode=false;renderAll();closeSheet();toast(cars.length+" mobil dipindah ke sampah");
  }catch(e){console.warn(e);renderAll();closeSheet();toast("Gagal menghapus: "+e.message,true)}
  finally{hideWait(shownWait)}
@@ -1738,7 +1738,7 @@ async function handleAction(action,el){
    const shownWait=showWait("Tunggu sebentar","Menghapus "+car.name+" ke sampah…");
    try{
     await nextPaint();
-    car.deletedAt=Date.now();await saveCar(car);renderAll();closeSheet();toast("Dipindah ke sampah");
+    const fresh=carById(car.id)||car;fresh.deletedAt=Date.now();car.deletedAt=fresh.deletedAt;await saveCar(fresh);renderAll();closeSheet();toast("Dipindah ke sampah");
    }catch(e){console.warn(e);renderAll();closeSheet();toast("Gagal menghapus: "+e.message,true)}
    finally{hideWait(shownWait)}
   }
