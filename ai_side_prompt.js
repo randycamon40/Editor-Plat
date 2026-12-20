@@ -1,12 +1,8 @@
 // ai_side_prompt.js
 // Prompt klasifikasi sisi kendaraan untuk AI vision Nopol Studio.
-// Load file ini sebelum showroom.js.
-// Hapus deklarasi AI_SIDE_PROMPT lama di showroom.js agar tidak dobel atau menutupi prompt ini.
+// Taruh sejajar dengan index.html dan showroom.js; file ini diimpor oleh showroom.js.
 
-(function (global) {
-  "use strict";
-
-  const AI_SIDE_PROMPT = `
+export const AI_SIDE_PROMPT = `
 Klasifikasikan sudut foto satu kendaraan utama. Jika ada beberapa kendaraan, pilih kendaraan yang paling besar dan paling dominan di frame.
 
 Kerjakan berurutan:
@@ -40,6 +36,3 @@ side hanya boleh "depan", "belakang", "kiri", "kanan", atau "lainnya".
 confidence adalah angka 0-100 berdasarkan kejelasan arah bodi kendaraan.
 Jangan mendeteksi merk atau tipe kendaraan.
 `;
-
-  global.AI_SIDE_PROMPT = AI_SIDE_PROMPT;
-})(typeof window !== "undefined" ? window : globalThis);
