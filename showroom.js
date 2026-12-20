@@ -9,6 +9,7 @@
    Kaitan ke core.js lewat event: "showroom:send" (kirim mobil ke Kanvas),
    "showroom:goto" (pindah tab), dan window.__backHooks (tombol Back).
    ============================================================ */
+import { AI_SIDE_PROMPT } from './ai_side_prompt.js';
 export const html = `<div id="srHost"></div>`;
 let inited = false;
 export function ensure() { init(); }
@@ -219,7 +220,7 @@ const HTML = `<div class="sr-bar">
 
  <section class="view" id="view-queue">
   <section class="box"><div class="box-head"><span class="icon-tile">≡</span><div class="grow"><h2>Antrean Beres-Beres</h2><p>Status hanya info. Mobil tetap bisa dipakai walaupun belum rapi.</p></div></div>
-  <div class="btn-row"><button class="btn btn-contrast" id="queueAiBtn" type="button">AI Massal Depan/Belakang</button></div></section>
+  <div class="btn-row"><button class="btn btn-contrast" id="queueAiBtn" type="button">AI Massal 4 Sisi</button></div></section>
   <div class="list" id="queueList"></div>
  </section>
 
@@ -279,7 +280,7 @@ const AI_MODELS={
  ovh:[["Qwen2.5-VL-72B-Instruct","Qwen 2.5 VL 72B"],["Mistral-Small-3.2-24B-Instruct-2506","Mistral Small 3.2"]]
 };
 const AI_PLATE_PROMPT='Deteksi plat nomor kendaraan pada gambar ini. Kembalikan HANYA JSON murni tanpa markdown: {"ymin":10,"xmin":20,"ymax":30,"xmax":40}. Kotak harus RAPAT ke tepi luar plat, tanpa bumper, tanpa bayangan, tanpa spasi di luar bingkai. Koordinat skala 0-1000 relatif ke foto utuh. Jika plat tidak ada, isi semua koordinat -1. Jangan deteksi merk atau tipe mobil.';
-const AI_SIDE_PROMPT='Tentukan apakah foto mobil ini tampak DEPAN atau BELAKANG. Jika tampak samping, miring berat, atau tidak yakin, isi side "lainnya". Sekalian deteksi kotak plat nomor secara rapat. Kembalikan HANYA JSON murni tanpa markdown: {"side":"depan","confidence":90,"ymin":10,"xmin":20,"ymax":30,"xmax":40}. side hanya boleh "depan", "belakang", atau "lainnya". confidence 0-100. Koordinat plat skala 0-1000 relatif ke foto utuh. Jika plat tidak ada, isi koordinat -1. Jangan deteksi merk atau tipe mobil. Jangan menebak kiri atau kanan.';
+
 const state={cars:[],filter:"all",query:"",sort:"unfinished",view:"catalog",mode:"local",syncing:true,firebaseReady:false,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),savingCars:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null,selectMode:false,selectedSend:new Set(),manualPendingName:"",offlineWarned:false,pendingRender:false};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1305,38 +1306,61 @@ async function aiCalibratePhoto(car,photo){
   return applyAiBoxToPhoto(photo,parseAiJson(text));
  }finally{state.aiAbort=null}
 }
-async function aiScanFrontBack(car){
+function resolveAiSide(r){
+ const view=String(r.view||"").toLowerCase();
+ const side=String(r.side||"").toLowerCase();
+ const front=String(r.front_end||"").toLowerCase();
+ const rear=String(r.rear_end||"").toLowerCase();
+ const flank=r.flank_dominant===true||String(r.flank_dominant||"").toLowerCase()==="true";
+ const sideView=flank||view==="samping"||view==="depan_3_4"||view==="belakang_3_4"||side==="kiri"||side==="kanan";
+ if(sideView&&front==="kiri"&&rear==="kanan")return"kiri";
+ if(sideView&&front==="kanan"&&rear==="kiri")return"kanan";
+ return VIEWS.includes(side)?side:"lainnya";
+}
+async function aiScanSides(car){
  await loadCarPhotos(car);
- const targets=car.photos.filter(p=>p.img&&(!p.side||p.side==="depan"||p.side==="belakang"));
- const candidates={depan:[],belakang:[]};
+ const rearrange=!sideArranged(car);
+ const targetSides=rearrange?VIEWS.slice():VIEWS.filter(side=>!photoBySide(car,side));
+ const targets=car.photos.filter(p=>p.img&&(rearrange||!p.side));
+ const candidates=[];
  for(const photo of targets){
   if(state.aiCancel)break;
   state.aiAbort=new AbortController();
   try{
    const r=parseAiJson(await askAI(AI_SIDE_PROMPT,photo.img,false));
-   const side=String(r.side||"").toLowerCase(),conf=Number(r.confidence)||0;
-   if((side==="depan"||side==="belakang")&&conf>=55)candidates[side].push({photo,r,conf});
+   const side=resolveAiSide(r),conf=Number(r.confidence)||0;
+   if(targetSides.includes(side)&&conf>=55)candidates.push({photo,r,side,conf});
   }catch(e){if(state.aiCancel||/Dibatalkan/.test(e.message))throw e;console.warn("AI scan skip",e)}
   finally{state.aiAbort=null}
  }
  let assigned=0;
- ["depan","belakang"].forEach(side=>{
-  const best=candidates[side].sort((a,b)=>b.conf-a.conf)[0];
-  if(!best)return;
+ const used=new Set(),filled=new Set();
+ const assignSide=(photo,side,r)=>{
   const old=photoBySide(car,side);
-  if(old&&old.id!==best.photo.id)old.side=null;
-  best.photo.side=side;
-  applyAiBoxToPhoto(best.photo,best.r);
-  markDirty(car,best.photo.id);assigned++;
+  if(old&&old.id!==photo.id)old.side=null;
+  photo.side=side;
+  if(side==="depan"||side==="belakang"){if(r)applyAiBoxToPhoto(photo,r)}
+  else applySidePlateDefault(photo);
+  used.add(photo.id);filled.add(side);assigned++;
+ };
+ candidates.sort((a,b)=>b.conf-a.conf).forEach(c=>{
+  if(!used.has(c.photo.id)&&!filled.has(c.side))assignSide(c.photo,c.side,c.r);
  });
+ if(rearrange&&targets.length===VIEWS.length){
+  const missing=VIEWS.filter(side=>!filled.has(side));
+  const rest=targets.filter(p=>!used.has(p.id));
+  if(missing.length===1&&rest.length===1)assignSide(rest[0],missing[0],null);
+ }
+ if(filled.size===targetSides.length&&sideComplete(car))car.sideArranged=true;
+ else if(rearrange)car.sideArranged=false;
  car.photos.forEach(p=>markDirty(car,p.id));
  return assigned;
 }
 async function runAiForCar(car,force){
  let changed=0;
  await loadCarPhotos(car);
- if(!photoBySide(car,"depan")||!photoBySide(car,"belakang")){
-  changed+=await aiScanFrontBack(car);
+ if(!sideArranged(car)||!sideComplete(car)){
+  changed+=await aiScanSides(car);
  }
  for(const side of["depan","belakang"]){
   if(state.aiCancel)break;
@@ -1355,7 +1379,7 @@ async function aiMass(){
  try{aiSettings()}catch(e){toast(e.message,true);gotoSettings();return}
  state.aiCancel=false;
  let done=0,changed=0;
- showProgress("AI Massal Depan/Belakang","Menyiapkan antrean…",0,true,{done:0,total:cars.length});
+ showProgress("AI Massal 4 Sisi","Menyiapkan antrean…",0,true,{done:0,total:cars.length});
  try{
   for(const car of cars){
    if(state.aiCancel)break;
