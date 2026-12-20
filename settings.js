@@ -97,7 +97,7 @@ export const html = `      <div class="set-col">
         <div class="btn-row"><button class="btn btn-muted" id="backupExportBtn" type="button">Export Backup</button><button class="btn btn-muted" id="backupImportBtn" type="button">Import Backup</button></div>
         <p class="muted" style="margin-top:10px">Export paket per mobil ada di detail mobil. Nama tipe dari katalog ikut terkunci untuk AI di index.</p>
       </section>
-      <section class="box sr-card" id="srCalibCard"><div class="box-head"><span class="icon-tile">▦</span><div class="grow"><h2>Kalibrasi Plat Showroom</h2><p>Ukuran acuan sama dengan index: plat 230×75, REF_W 600, skala disimpan 1 desimal.</p></div></div>
+      <section class="box sr-card" id="srCalibCard"><div class="box-head"><span class="icon-tile">▦</span><div class="grow"><h2>Kalibrasi Plat Showroom</h2><p>Prompt koordinat, rumus posisi, dan skala AI sama persis dengan Kanvas. Nama mobil tetap dari folder atau manual.</p></div></div>
         <div class="kv"><span>AI sisi</span><b>Depan / kiri / kanan / belakang</b></div>
         <div class="kv"><span>Plat kiri / kanan</span><b>Disembunyikan default</b></div>
         <div class="kv"><span>Nama tipe</span><b>Folder / manual, bukan AI</b></div>
