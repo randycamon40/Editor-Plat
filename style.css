@@ -1233,6 +1233,8 @@ body.progress-lock{overflow:hidden}
 #panel-settings .sr-card .kv:last-child{border-bottom:0}
 #panel-settings .sr-card .kv span{color:var(--text-2)}
 #panel-settings .sr-card .btn-row{display:flex;flex-wrap:wrap;gap:8px}
+#panel-settings #srBackupCard .btn-row{flex-wrap:nowrap}
+#panel-settings #srBackupCard .btn-row .btn{flex:1 1 0;min-width:0;padding:0 8px}
 #panel-settings .sr-card .muted{color:var(--text-2);font-size:12px;line-height:1.5}
 #panel-settings .sr-card code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--surface-2);padding:1px 5px;border-radius:5px}
 /* Urutan kartu Setelan tampilan HP */
