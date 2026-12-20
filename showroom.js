@@ -893,7 +893,8 @@ async function openDetail(id){
   ${dotsHtml(car)}
   <p class="missing-info">${esc(info.text)}</p>
   <button class="btn btn-accent btn-full" type="button" data-action="send-car" data-id="${car.id}" style="margin-top:10px" ${info.canSend?"":"disabled"}>Kirim ke Nopol Studio</button>
-  <div class="btn-row" style="margin-top:14px">
+  <button class="btn btn-contrast btn-full" type="button" data-action="ai-detect-car" data-id="${car.id}" style="margin-top:8px">✦ Deteksi Sisi & Plat</button>
+  <div class="btn-row" style="margin-top:8px">
    <button class="btn btn-accent" type="button" data-action="open-editor" data-id="${car.id}" data-tab="side">Atur Sisi</button>
    <button class="btn btn-contrast" type="button" data-action="open-editor" data-id="${car.id}" data-tab="calib">Kalibrasi</button>
    <button class="btn btn-muted" type="button" data-action="open-editor" data-id="${car.id}" data-tab="preview">Lihat Semua Sisi</button>
@@ -1357,21 +1358,30 @@ async function aiScanSides(car){
  car.photos.forEach(p=>markDirty(car,p.id));
  return assigned;
 }
-async function runAiForCar(car,force){
- let changed=0;
- await loadCarPhotos(car);
- if(!sideArranged(car)||!sideComplete(car)){
-  changed+=await aiScanSides(car);
- }
- for(const side of["depan","belakang"]){
-  if(state.aiCancel)break;
-  const photo=photoBySide(car,side);
-  if(!photo)continue;
-  if(calibAiDone(car,side)&&!force)continue;
-  const ok=await aiCalibratePhoto(car,photo);
-  markDirty(car,photo.id);changed+=ok?1:0;
- }
- await saveCar(car);
+async function runAiForCar(car,force,opts){
+ let changed=0,primaryError=null;
+ const progress=(msg,pct)=>{if(opts&&opts.onProgress)opts.onProgress(msg,pct)};
+ try{
+  progress("Mengambil foto "+car.name+"…",5);
+  await loadCarPhotos(car);
+  if(opts&&opts.forceSide)car.sideArranged=false;
+  if(!sideArranged(car)||!sideComplete(car)){
+   progress("Mendeteksi sisi "+car.name+"…",15);
+   changed+=await aiScanSides(car);
+  }
+  for(const side of["depan","belakang"]){
+   if(state.aiCancel)break;
+   const photo=photoBySide(car,side);
+   if(!photo)continue;
+   if(calibAiDone(car,side)&&!force)continue;
+   progress("Kalibrasi plat "+VIEW_LABEL[side].toLowerCase()+" "+car.name+"…",side==="depan"?55:75);
+   const ok=await aiCalibratePhoto(car,photo);
+   markDirty(car,photo.id);changed+=ok?1:0;
+  }
+  progress("Menyimpan "+car.name+"…",90);
+ }catch(e){primaryError=e}
+ try{await saveCar(car)}catch(e){if(!primaryError)primaryError=e;else console.warn("AI save skip",car.name,e)}
+ if(primaryError)throw primaryError;
  return changed;
 }
 async function aiMass(){
@@ -1390,6 +1400,26 @@ async function aiMass(){
   }
   toast(state.aiCancel?`AI dihentikan, ${done} mobil sempat diproses`:`AI selesai, ${done} mobil diproses`);
  }finally{state.aiAbort=null;hideProgress();renderAll()}
+}
+async function aiDetectSingle(car){
+ if(!car||car.deletedAt)return;
+ if(offlineCatalogWarn("Simpan ke katalog"))return;
+ try{aiSettings()}catch(e){toast(e.message,true);closeSheet();gotoSettings();return}
+ if(!car.photos.length)return toast("Mobil ini belum ada foto",true);
+ state.aiCancel=false;
+ showProgress("Deteksi Sisi & Plat",car.name,0,true,{done:0,total:1});
+ try{
+  await runAiForCar(car,true,{forceSide:true,onProgress:(msg,pct)=>updateProgress(msg,pct,{done:0,total:1})});
+  updateProgress(car.name+" selesai",100,{done:1,total:1});
+  const st=carStatus(car);
+  toast(state.aiCancel?"AI dihentikan":st.rank===4?"Deteksi sisi & plat selesai":"Deteksi selesai, cek sisi dan kalibrasi plat",!state.aiCancel&&st.rank!==4);
+ }catch(e){
+  if(state.aiCancel)toast("AI dihentikan");
+  else{console.warn("AI single skip",car.name,e);toast("AI gagal: "+e.message,true)}
+ }finally{
+  state.aiAbort=null;hideProgress();renderAll();
+  if(carById(car.id)&&state.selectedId===car.id&&$("sheetPanel").dataset.kind==="detail")openDetail(car.id);
+ }
 }
 /* Export / backup */
 function carPackageData(car){
@@ -1569,6 +1599,7 @@ async function handleAction(action,el){
  if(action==="add-car")return openManualAdd();
  if(action==="photo-menu-back"){renderEditor(false);return}
  if(action==="detail")return openDetail(id);
+ if(action==="ai-detect-car")return aiDetectSingle(carById(id));
  if(action==="open-editor")return openEditor(id,el.dataset.tab||"");
  if(action==="editor-tab"){
   const tab=el.dataset.tab;if(tab===state.editorTab)return;
