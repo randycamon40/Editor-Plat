@@ -1235,8 +1235,17 @@ body.progress-lock{overflow:hidden}
 #panel-settings .sr-card .btn-row{display:flex;flex-wrap:wrap;gap:8px}
 #panel-settings .sr-card .muted{color:var(--text-2);font-size:12px;line-height:1.5}
 #panel-settings .sr-card code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--surface-2);padding:1px 5px;border-radius:5px}
-/* Kartu Setelan Showroom diurutkan setelah kartu lama di tampilan HP (AI=1, Sistem=2, footer=3) */
-#panel-settings .sr-card{order:2}
+/* Urutan kartu Setelan tampilan HP */
+@media(max-width:979px){
+#panel-settings #btnUpdateInfo{order:0}
+#panel-settings #srServerCard{order:1}
+#panel-settings #appearanceCard{order:2}
+#panel-settings #aiCard{order:3}
+#panel-settings #srCalibCard{order:4}
+#panel-settings #srBackupCard{order:5}
+#panel-settings #sysCard{order:6}
+#panel-settings .footer-credit{order:7}
+}
 
 /* ===== MODAL SHOWROOM (digabung ke modal core) =====
    Cangkang modal memakai .sheet/.sheet-panel core di atas.
