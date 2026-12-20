@@ -279,7 +279,7 @@ const AI_MODELS={
  zhipu:[["glm-4v-flash","GLM-4V Flash (Free)"],["glm-4v-plus","GLM-4V Plus"]],
  ovh:[["Qwen2.5-VL-72B-Instruct","Qwen 2.5 VL 72B"],["Mistral-Small-3.2-24B-Instruct-2506","Mistral Small 3.2"]]
 };
-const AI_PLATE_PROMPT='Deteksi plat nomor kendaraan pada gambar ini. Kembalikan HANYA JSON murni tanpa markdown: {"ymin":10,"xmin":20,"ymax":30,"xmax":40}. Kotak harus RAPAT ke tepi luar plat, tanpa bumper, tanpa bayangan, tanpa spasi di luar bingkai. Koordinat skala 0-1000 relatif ke foto utuh. Jika plat tidak ada, isi semua koordinat -1. Jangan deteksi merk atau tipe mobil.';
+const AI_PLATE_PROMPT='Deteksi plat nomor kendaraan pada gambar ini. Kembalikan HANYA format JSON murni tanpa markdown: {"ymin": 10, "xmin": 20, "ymax": 30, "xmax": 40}. Kotak harus RAPAT ke tepi luar plat, tanpa bumper, tanpa bayangan, tanpa spasi di luar bingkai. \'ymin/xmin/ymax/xmax\' adalah koordinat kotak plat dalam skala 0-1000 relatif ke foto utuh yang dikirim, bukan foto crop. Jika plat tidak ada, isi koordinat dengan -1. Jangan deteksi merk atau tipe mobil.';
 
 const state={cars:[],filter:"all",query:"",sort:"unfinished",view:"catalog",mode:"local",syncing:true,firebaseReady:false,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),savingCars:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null,selectMode:false,selectedSend:new Set(),manualPendingName:"",offlineWarned:false,pendingRender:false};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -1118,7 +1118,7 @@ function calibEditorHtml(car){
    <button type="button" data-action="center-calib" title="Posisi tengah bawah" aria-label="Posisi tengah bawah">◎</button>
   </div></div>
   <div class="ctl calib-size"><label for="sl-scale"><span>Ukuran Plat</span><output id="out-scale"></output></label>
-   <input type="range" id="sl-scale" data-calib="scale" data-unit="%" min="10" max="200" step="0.1" value="${Number(c.scale)||100}"></div>
+   <input type="range" id="sl-scale" data-calib="scale" data-unit="%" min="10" max="200" step="1" value="${Number(c.scale)||100}"></div>
   <div class="ai-pair">
    <button type="button" class="btn btn-contrast" id="aiOneBtn" data-action="ai-calib-one" ${aiAllowed?"":"disabled"}><span id="aiOneLabel">✦ AI 1 Sisi</span></button>
    <button type="button" class="btn btn-accent" id="aiAllBtn" data-action="ai-calib-all"><span id="aiAllLabel">✦ AI Semua Sisi</span></button>
@@ -1152,7 +1152,8 @@ function currentCalibPhoto(){const car=carById(state.selectedId);return car?cali
 function applyCalibPlate(){
  const photo=currentCalibPhoto(),wrap=$("calibWrap"),plate=$("calibPlate");
  if(!photo||!wrap||!plate)return;
- const c=photo.calibration,w=wrap.getBoundingClientRect().width||REF_W;
+ const c=photo.calibration,img=$("calibImg");
+ const w=window.innerWidth>=980?(wrap.getBoundingClientRect().width||(img?img.clientWidth:0)||REF_W):((img?img.clientWidth:0)||REF_W);
  const k=(w/REF_W)*((Number(c.scale)||100)/100);
  plate.style.left=c.left;plate.style.top=c.top;
  plate.style.transform=`translate(-50%,-50%) scale(${k}) rotate(${c.rotate||0}deg) skew(${c.skewX||0}deg,${c.skewY||0}deg)`;
@@ -1289,10 +1290,10 @@ function applyAiBoxToPhoto(photo,r){
  }
  const[ymin,xmin,ymax,xmax]=v;
  const c=photo.calibration;
- c.left=(Math.round(((xmin+xmax)/20)*100)/100)+"%";
- c.top=(Math.round(((ymin+ymax)/20)*100)/100)+"%";
+ c.left=clamp((xmin+xmax)/20,0,100)+"%";
+ c.top=clamp((ymin+ymax)/20,0,100)+"%";
  const frac=(xmax-xmin)/1000;
- c.scale=clamp(Math.round(frac*REF_W/PLATE_W*1000)/10,10,200);
+ c.scale=window.innerWidth>=980?clamp(Math.round(frac*REF_W/PLATE_W*1000)/10,10,200):clamp(Math.round(frac*REF_W/PLATE_W*100),10,200);
  c.hidden=false;c.source="ai";c.checked=false;c.aiDone=true;c.aiStatus="done";c.updatedAt=Date.now();
  return true;
 }
@@ -1339,7 +1340,7 @@ async function aiScanSides(car){
   const old=photoBySide(car,side);
   if(old&&old.id!==photo.id)old.side=null;
   photo.side=side;
-  if(side==="depan"||side==="belakang"){if(r)applyAiBoxToPhoto(photo,r)}
+  if(side==="depan"||side==="belakang"){if(r){applyAiBoxToPhoto(photo,r);photo.calibration.aiDone=false;photo.calibration.source="none";photo.calibration.aiStatus="none"}}
   else applySidePlateDefault(photo);
   used.add(photo.id);filled.add(side);assigned++;
  };
@@ -1468,8 +1469,7 @@ function trimTransparent(img){
  try{
   const w0=img.naturalWidth||img.width,h0=img.naturalHeight||img.height;
   if(!w0||!h0)return null;
-  const k=Math.min(1,460/w0,460/h0);
-  const w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k));
+  const w=w0,h=h0;
   const c=document.createElement("canvas");c.width=w;c.height=h;
   const ctx=c.getContext("2d");ctx.drawImage(img,0,0,w,h);
   const data=ctx.getImageData(0,0,w,h).data;
