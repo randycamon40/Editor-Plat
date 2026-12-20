@@ -5,7 +5,7 @@
    ============================================================ */
 export const html = `      <div class="set-col">
         <button type="button" class="btn btn-muted update-info-btn" id="btnUpdateInfo"><svg class="i"><use href="#i-sparkles"/></svg><span>Info Update Terbaru</span><svg class="i chev"><use href="#i-chevron"/></svg></button>
-<section class="box">
+<section class="box" id="appearanceCard">
         <div class="box-head">
           <span class="icon-tile"><svg class="i"><use href="#n-gear"/></svg></span><div class="grow"><h2>Personalisasi Tampilan</h2>
             <p>Sesuaikan tema dan warna aksen antarmuka.</p>
@@ -98,8 +98,8 @@ export const html = `      <div class="set-col">
         <p class="muted" style="margin-top:10px">Export paket per mobil ada di detail mobil. Nama tipe dari katalog ikut terkunci untuk AI di index.</p>
       </section>
       <section class="box sr-card" id="srCalibCard"><div class="box-head"><span class="icon-tile">▦</span><div class="grow"><h2>Kalibrasi Plat Showroom</h2><p>Ukuran acuan sama dengan index: plat 230×75, REF_W 600, skala disimpan 1 desimal.</p></div></div>
-        <div class="kv"><span>AI sisi</span><b>Depan / belakang saja</b></div>
-        <div class="kv"><span>Kiri / kanan</span><b>Plat disembunyikan, manual</b></div>
+        <div class="kv"><span>AI sisi</span><b>Depan / kiri / kanan / belakang</b></div>
+        <div class="kv"><span>Plat kiri / kanan</span><b>Disembunyikan default</b></div>
         <div class="kv"><span>Nama tipe</span><b>Folder / manual, bukan AI</b></div>
       </section>
 </div>
