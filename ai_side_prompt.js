@@ -25,7 +25,7 @@ Aturan wajib:
 - Foto mungkin hasil mirror dan tulisannya terbalik. Nilai sisi kendaraan apa adanya dari geometri bodi yang terlihat; jangan membalik jawaban hanya karena tulisan terbalik.
 - Jika ujung depan dan belakang tidak dapat dibedakan, foto hanya memperlihatkan sebagian pintu atau roda, atau kendaraan utama tidak jelas, isi side "lainnya" dan confidence maksimal 50.
 
-Sekalian deteksi kotak plat nomor secara rapat ke tepi luar plat. Koordinat memakai skala 0-1000 relatif terhadap foto utuh. Jika plat tidak terlihat, isi semua koordinat -1.
+Sekalian deteksi kotak plat nomor. Kotak harus RAPAT ke tepi luar plat, tanpa bumper, tanpa bayangan, tanpa spasi di luar bingkai. 'ymin/xmin/ymax/xmax' adalah koordinat kotak plat dalam skala 0-1000 relatif ke foto utuh yang dikirim, bukan foto crop. Jika plat tidak ada, isi koordinat dengan -1.
 
 Kembalikan HANYA JSON murni tanpa markdown:
 {"view":"depan_3_4","front_end":"kiri","rear_end":"kanan","flank_dominant":true,"side":"kiri","confidence":95,"ymin":-1,"xmin":-1,"ymax":-1,"xmax":-1}
