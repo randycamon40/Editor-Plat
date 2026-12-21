@@ -24,8 +24,8 @@ export const html = `      <div class="set-col">
           <div style="display:flex; gap:12px; flex-wrap:wrap;" id="accentColors">
             <button type="button" class="sw" data-accent="amber" style="--c:#f5a300" aria-label="Amber"></button>
             <button type="button" class="sw" data-accent="emerald" style="--c:#10b981" aria-label="Emerald"></button>
-            <button type="button" class="sw on" data-accent="blue" style="--c:#2f5bea" aria-label="Kobalt"></button>
-            <button type="button" class="sw" data-accent="orange" style="--c:#e8590c" aria-label="Oranye"></button>
+            <button type="button" class="sw" data-accent="blue" style="--c:#2f5bea" aria-label="Kobalt"></button>
+            <button type="button" class="sw on" data-accent="orange" style="--c:#e8590c" aria-label="Oranye"></button>
             <button type="button" class="sw" data-accent="pink" style="--c:#d6336c" aria-label="Merah Muda"></button>
             <button type="button" class="sw" data-accent="purple" style="--c:#7048e8" aria-label="Ungu"></button>
             <button type="button" class="sw" data-accent="cyan" style="--c:#0e8fb0" aria-label="Biru Laut"></button>
