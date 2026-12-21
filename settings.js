@@ -5,6 +5,25 @@
    ============================================================ */
 export const html = `      <div class="set-col">
         <button type="button" class="btn btn-muted update-info-btn" id="btnUpdateInfo"><svg class="i"><use href="#i-sparkles"/></svg><span>Info Update Terbaru</span><svg class="i chev"><use href="#i-chevron"/></svg></button>
+      <section class="box sr-card" id="srServerCard"><div class="box-head"><span class="icon-tile">☁</span><div class="grow"><h2>Server & Akun Showroom</h2><p>Config dibaca dari <code>server</code> di repo yang sama.</p></div></div>
+        <div id="firebaseInfo"></div>
+        <div id="authBox"></div>
+      </section>
+<section class="box" id="sysCard">
+        <div class="box-head">
+          <span class="icon-tile"><svg class="i"><use href="#i-monitor"/></svg></span>
+          <div class="grow">
+            <h2>Pemeliharaan Sistem</h2>
+            <p>Segarkan cache aplikasi atau kirim masukan.</p>
+          </div>
+        </div>
+        <div class="btn-pair">
+          <button type="button" class="btn btn-muted" id="btnForceUpdate"><svg class="i"><use href="#i-redo"/></svg>Force Update</button>
+          <button type="button" class="btn btn-muted" id="btnFeedback"><svg class="i"><use href="#i-pencil"/></svg>Masukan</button>
+        </div>
+      </section>
+</div>
+<div class="set-col">
 <section class="box" id="appearanceCard">
         <div class="box-head">
           <span class="icon-tile"><svg class="i"><use href="#n-gear"/></svg></span><div class="grow"><h2>Personalisasi Tampilan</h2>
@@ -78,21 +97,6 @@ export const html = `      <div class="set-col">
           </div>
         </div>
       </section>
-<section class="box" id="sysCard">
-        <div class="box-head">
-          <span class="icon-tile"><svg class="i"><use href="#i-monitor"/></svg></span>
-          <div class="grow">
-            <h2>Pemeliharaan Sistem</h2>
-            <p>Segarkan cache aplikasi atau kirim masukan.</p>
-          </div>
-        </div>
-        <div class="btn-pair">
-          <button type="button" class="btn btn-muted" id="btnForceUpdate"><svg class="i"><use href="#i-redo"/></svg>Force Update</button>
-          <button type="button" class="btn btn-muted" id="btnFeedback"><svg class="i"><use href="#i-pencil"/></svg>Masukan</button>
-        </div>
-      </section>
-</div>
-<div class="set-col">
 <section class="box" id="aiCard">
         <button type="button" id="toggleAiBtn" class="acc-toggle" aria-expanded="false" aria-controls="aiPanel">
           <span class="icon-tile"><svg class="i"><use href="#i-sparkles"/></svg></span>
@@ -134,11 +138,7 @@ export const html = `      <div class="set-col">
         </div>
       </section>
 
-      <!-- === Dari Showroom: Server & Akun, Backup, Kalibrasi. (AI memakai kartu "Konfigurasi AI Vision" di atas.) === -->
-      <section class="box sr-card" id="srServerCard"><div class="box-head"><span class="icon-tile">☁</span><div class="grow"><h2>Server & Akun Showroom</h2><p>Config dibaca dari <code>server</code> di repo yang sama.</p></div></div>
-        <div id="firebaseInfo"></div>
-        <div id="authBox"></div>
-      </section>
+      <!-- === Dari Showroom: Backup, Kalibrasi. (Server & Akun ada di kolom kiri.) === -->
       <section class="box sr-card" id="srBackupCard"><div class="box-head"><span class="icon-tile">⇩</span><div class="grow"><h2>Backup & Paket Showroom</h2><p>Snapshot sesekali untuk pengaman salah hapus atau salah timpa.</p></div></div>
         <div class="btn-row"><button class="btn btn-muted" id="backupExportBtn" type="button">Export Backup</button><button class="btn btn-muted" id="backupImportBtn" type="button">Import Backup</button></div>
         <p class="muted" style="margin-top:10px">Export paket per mobil ada di detail mobil. Nama tipe dari katalog ikut terkunci untuk AI di index.</p>
