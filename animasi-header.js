@@ -21,7 +21,7 @@
 
   var DEFAULTS = {
     enabled: true,
-    speed: 250,
+    speed: 100,
     effect: "jalan",
     dir: "right",
     dash: "rapat",
