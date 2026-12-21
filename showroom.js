@@ -165,9 +165,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;back
  .counter{top:-7px;right:-7px}
  .workspace{flex:1 1 auto;min-height:0;width:100%;max-width:1680px;margin:0 auto;padding:16px 20px 18px;overflow:hidden;display:flex;flex-direction:column}
  .view.active{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:2px;overscroll-behavior:contain}
- .toolbar{grid-template-columns:1fr;align-items:center}
- .toolbar .btn-row{display:flex;justify-content:flex-start}.toolbar .btn-row .btn{flex:0 0 auto;min-height:40px;padding:0 14px}
- .search-row{grid-template-columns:minmax(280px,520px) 210px}
+ .toolbar{grid-template-columns:auto minmax(0,1fr);align-items:center}
+ .toolbar .btn-row{display:flex;justify-content:flex-start;flex-wrap:nowrap}.toolbar .btn-row .btn{flex:0 0 auto;min-height:40px;padding:0 14px}
+ .search-row{grid-template-columns:minmax(280px,520px) 210px;min-width:0}
  .chips{grid-column:1/-1}
  .stats{grid-template-columns:repeat(4,minmax(150px,240px))}
  .grid{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:14px}
