@@ -102,7 +102,7 @@ export const html = String.raw`<!-- Header di sini TIDAK ada lagi. Yang tampil d
       <div class="tb-top">
         <div class="sbox">
           <svg class="i"><use href="#se"/></svg>
-          <input type="search" id="search" style="padding-right:34px" placeholder="Cari nomor plat, tipe mobil, tipe aset, warna...">
+          <input type="search" id="search" style="padding-right:34px" placeholder="Cari nomor plat, tipe mobil, tipe aset, warna mobil, warna plat...">
           <button type="button" class="s-clear" id="searchClear" hidden aria-label="Hapus pencarian"><svg class="i"><use href="#x"/></svg></button>
         </div>
         <button type="button" class="fbtn" id="filterBtn" aria-label="Filter dan Urutan">
@@ -131,6 +131,7 @@ export const html = String.raw`<!-- Header di sini TIDAK ada lagi. Yang tampil d
             <th>No</th>
             <th>Nomor Plat</th>
             <th>Tipe Mobil</th>
+            <th>Warna Mobil</th>
             <th>Tipe Aset</th>
             <th>Bulan / Tahun</th>
             <th>Warna Plat</th>
@@ -177,6 +178,7 @@ export const html = String.raw`<!-- Header di sini TIDAK ada lagi. Yang tampil d
       <div class="mt"><label class="l">Kolom Nomor Plat</label><select id="mapPlat"></select></div>
       <div class="mt"><label class="l">Kolom Bulan / Tahun Plat</label><select id="mapMasa"></select></div>
       <div class="mt"><label class="l">Kolom Warna Plat</label><select id="mapWarna"></select></div>
+      <div class="mt"><label class="l">Kolom Warna Mobil (Opsional)</label><select id="mapWarnaMobil"></select></div>
       <div class="g2 mt">
         <div><label class="l">Kolom Tipe Mobil</label><select id="mapTipe"></select></div>
         <div><label class="l">Kolom Tipe Aset (Opsional)</label><select id="mapAset"></select></div>
@@ -247,6 +249,12 @@ export const html = String.raw`<!-- Header di sini TIDAK ada lagi. Yang tampil d
       <div class="f-sec">
         <div class="sec-t"><span>Warna Plat</span></div>
         <div class="chips" id="fcWarna"></div>
+      </div>
+
+      <!-- Warna Mobil -->
+      <div class="f-sec">
+        <div class="sec-t"><span>Warna Mobil</span></div>
+        <div class="chips" id="fcWarnaMobil"></div>
       </div>
 
       <!-- 5. Tipe Mobil (Dengan Pencarian & Checklist Rapi) -->
@@ -360,7 +368,7 @@ export function init() {
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var elFile=$('file'),elInfo=$('fileInfo'),elSheet=$('sheetSel'),elHead=$('headSel'),
-elPlat=$('mapPlat'),elMasa=$('mapMasa'),elWarna=$('mapWarna'),elTipe=$('mapTipe'),elAset=$('mapAset'),elExp=$('mapExp'),
+elPlat=$('mapPlat'),elMasa=$('mapMasa'),elWarna=$('mapWarna'),elWarnaMobil=$('mapWarnaMobil'),elTipe=$('mapTipe'),elAset=$('mapAset'),elExp=$('mapExp'),
 elRes=$('resCard'),elCount=$('count'),elFormat=$('formatMasa'),
 elSearch=$('search'),elTbody=$('tbody'),elList=$('csvList'),elTw=$('tw'),elToast=$('csvToast'),elStats=$('stats'),elDock=$('dock'),
 elTl=$('tl'),elTlCard=$('tlCard'),elMore=$('more'),elDelim=$('delim'),elActive=$('active');
@@ -368,7 +376,7 @@ elTl=$('tl'),elTlCard=$('tlCard'),elMore=$('more'),elDelim=$('delim'),elActive=$
 var isDesktopDefault = window.innerWidth >= 960;
 var WB=null,AOA=[],HEADROW=-1,HEADERS=[],DATA=[],VIEW=isDesktopDefault?'table':'cards',
     STATUS='',URGENT=false,MK=null,VIEWED=[],LIM=80,PAGE=80,
-    selTipe=[],selAset=[],selWarna='',selTahun='',SORT='',FNAME='',
+    selTipe=[],selAset=[],selWarna='',selWarnaMobil='',selTahun='',SORT='',FNAME='',
     CNT={a:0,s:0,e:0,u:0,dup:0},BK=[0,0,0,0,0,0,0],BKT=0;
 
 /* ===== IndexedDB: persist data import antar sesi ===== */
@@ -380,7 +388,7 @@ function idbDel(k){return idb().then(function(db){return new Promise(function(re
 function saveMeta(){
   var m={
     name:FNAME,sheet:elSheet.value,head:elHead.value,
-    plat:elPlat.value,masa:elMasa.value,warna:elWarna.value,
+    plat:elPlat.value,masa:elMasa.value,warna:elWarna.value,warnaMobil:elWarnaMobil.value,
     tipe:elTipe.value,aset:elAset.value,exp:elExp.value,format:elFormat.value
   };
   return idbSet('meta',m);
@@ -394,6 +402,7 @@ var ABBR={jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,ags:8,aug:8,sep:
 var KW={
   aset:['tipe aset','jenis aset','aset','asset','kategori aset','kepemilikan','status aset'],
   tipe:['tipe','type','tipe mobil','model','merek','merk','kendaraan','jenis'],
+  warnaMobil:['warna mobil','warna kendaraan','warna unit','warna body','warna bodi','car color','vehicle color','body color'],
   warna:['warna plat','warna tnkb','warna','color','colour','tnkb'],
   masa:['japo','masa berlaku','berlaku','pajak','bulan tahun','bulan','tahun','masa','s/d','s.d'],
   exp:['exp date','exp','expired','jatuh tempo','due date','tgl exp','tanggal exp'],
@@ -570,11 +579,19 @@ var WL=[
   {k:['putih'],t:'Putih',hex:'#ffffff',bd:'#94a3b8'},
   {k:['hitam'],t:'Hitam',hex:'#1e293b',bd:'#475569'},
   {k:['kuning'],t:'Kuning',hex:'#facc15',bd:'#ca8a04'},
+  {k:['pink','merah muda'],t:'Pink',hex:'#f9a8d4',bd:'#db2777'},
+  {k:['marun','maroon'],t:'Marun',hex:'#7f1d1d',bd:'#450a0a'},
   {k:['merah'],t:'Merah',hex:'#ef4444',bd:'#b91c1c'},
   {k:['biru'],t:'Biru',hex:'#3b82f6',bd:'#1d4ed8'},
   {k:['hijau'],t:'Hijau',hex:'#22c55e',bd:'#15803d'},
   {k:['oranye','orange'],t:'Oranye',hex:'#f97316',bd:'#c2410c'},
-  {k:['abu'],t:'Abu-abu',hex:'#cbd5e1',bd:'#94a3b8'}
+  {k:['toska','teal','turquoise'],t:'Toska',hex:'#14b8a6',bd:'#0f766e'},
+  {k:['abu'],t:'Abu-abu',hex:'#cbd5e1',bd:'#94a3b8'},
+  {k:['silver','perak'],t:'Silver',hex:'#cbd5e1',bd:'#94a3b8'},
+  {k:['cokelat','coklat','brown'],t:'Cokelat',hex:'#92400e',bd:'#78350f'},
+  {k:['krem','cream','beige'],t:'Krem',hex:'#fef3c7',bd:'#d6c48a'},
+  {k:['emas','gold'],t:'Emas',hex:'#f59e0b',bd:'#b45309'},
+  {k:['ungu','purple','violet'],t:'Ungu',hex:'#a855f7',bd:'#7e22ce'}
 ];
 function normWarna(v){
   var s=String(v==null?'':v).trim();
@@ -583,6 +600,11 @@ function normWarna(v){
   for(var i=0;i<WL.length;i++)for(var j=0;j<WL[i].k.length;j++)
     if(low.indexOf(WL[i].k[j])!==-1)return{t:WL[i].t,hex:WL[i].hex,bd:WL[i].bd};
   return{t:s,hex:'#e2e8f0',bd:'#cbd5e1'};
+}
+function normWarnaMobil(v){
+  var s=String(v==null?'':v).trim().replace(/\s+/g,' ');
+  if(!s)return '';
+  return s.toLowerCase().replace(/(^|[\s\-\/])([a-z])/g,function(_,p,c){return p+c.toUpperCase();});
 }
 function ink(hex){
   var n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;
@@ -621,8 +643,8 @@ function buildHeaders(){
   }
 }
 function guessColumns(){
-  var used={},res={plat:-1,masa:-1,warna:-1,tipe:-1,aset:-1,exp:-1};
-  [['warna',KW.warna],['masa',KW.masa],['exp',KW.exp],['plat',KW.plat],['aset',KW.aset],['tipe',KW.tipe]].forEach(function(p){
+  var used={},res={plat:-1,masa:-1,warna:-1,warnaMobil:-1,tipe:-1,aset:-1,exp:-1};
+  [['warnaMobil',KW.warnaMobil],['warna',KW.warna],['masa',KW.masa],['exp',KW.exp],['plat',KW.plat],['aset',KW.aset],['tipe',KW.tipe]].forEach(function(p){
     var best=-1,bl=0;
     for(var i=0;i<HEADERS.length;i++){
       if(used[i])continue;
@@ -655,7 +677,7 @@ function loadSheet(){
   if(elHead&&elHead.querySelector('option[value="'+String(HEADROW)+'"]'))elHead.value=String(HEADROW);
   buildHeaders();
   var g=guessColumns();
-  fillCol(elPlat,g.plat);fillCol(elMasa,g.masa);fillCol(elWarna,g.warna);
+  fillCol(elPlat,g.plat);fillCol(elMasa,g.masa);fillCol(elWarna,g.warna);fillCol(elWarnaMobil,g.warnaMobil);
   fillCol(elTipe,g.tipe);fillCol(elAset,g.aset);fillCol(elExp,g.exp);
   buildData();
   detectMasaFormat();
@@ -663,7 +685,7 @@ function loadSheet(){
   refresh();
 }
 function buildData(){
-  var cp=+elPlat.value,cm=+elMasa.value,cw=+elWarna.value,ct=+elTipe.value,ca=+elAset.value;
+  var cp=+elPlat.value,cm=+elMasa.value,cw=+elWarna.value,cwm=+elWarnaMobil.value,ct=+elTipe.value,ca=+elAset.value;
   var start=HEADROW>=0?HEADROW+1:0,cnt={},format=elFormat.value;
   DATA=[];
   for(var r=start;r<AOA.length;r++){
@@ -676,14 +698,17 @@ function buildData(){
     var m=parseMasa(mRaw);
     if((!m.b||!m.y)&&ce>=0){var me=parseMasa(row[ce]);if(me.b&&me.y)m=me;}
     var w=normWarna(cw>=0?row[cw]:'');
+    var wmRaw=(cwm>=0?row[cwm]:'');
+    var wm=normWarna(wmRaw);
+    var warnaMobil=normWarnaMobil(wmRaw);
     var masaTxt=applyFormatMasa(m.b,m.y,m.raw,format);
-    if(!plat&&!masaTxt&&!w.t&&!tipe&&!aset)continue;
+    if(!plat&&!masaTxt&&!w.t&&!tipe&&!aset&&!warnaMobil)continue;
     if(plat)cnt[plat]=(cnt[plat]||0)+1;
     DATA.push({
       plat:plat,tipe:tipe,aset:aset,masa:masaTxt,masaRaw:m.raw,masaB:m.b,masaY:m.y,
-      warna:w.t,hex:w.hex,bd:w.bd,
+      warna:w.t,hex:w.hex,bd:w.bd,warnaMobil:warnaMobil,warnaMobilHex:wm.hex,warnaMobilBd:wm.bd,
       key:(m.b&&m.y)?m.y*12+m.b:null,st:statusOf(m.b,m.y),idx:DATA.length,_row:r,
-      low:(plat+' '+tipe+' '+aset+' '+masaTxt+' '+w.t).toLowerCase()
+      low:(plat+' '+tipe+' '+aset+' '+masaTxt+' '+w.t+' '+warnaMobil).toLowerCase()
     });
   }
   CNT={a:0,s:0,e:0,u:0,dup:0};
@@ -717,6 +742,7 @@ function getView(){
     if(selTipe.length&&selTipe.indexOf(d.tipe)===-1)return false;
     if(selAset.length&&selAset.indexOf(d.aset)===-1)return false;
     if(selWarna&&d.warna!==selWarna)return false;
+    if(selWarnaMobil&&d.warnaMobil!==selWarnaMobil)return false;
     if(selTahun&&String(d.expYear||'')!==selTahun)return false;
     if(URGENT){if(d.st!=='s'&&d.st!=='e')return false;}
     else if(STATUS&&!(STATUS==='dup'?d.dup:d.st===STATUS))return false;
@@ -792,8 +818,8 @@ function renderChecklist(containerId, items, selectedArr, attrName, searchQuery,
 }
 
 function renderFilterSheet(){
-  var tv=uniqCount('tipe'), av=uniqCount('aset'), wv=uniqCount('warna');
-  var tvKeys=tv.map(function(x){return x.v;}), avKeys=av.map(function(x){return x.v;}), wvKeys=wv.map(function(x){return x.v;});
+  var tv=uniqCount('tipe'), av=uniqCount('aset'), wv=uniqCount('warna'), wmv=uniqCount('warnaMobil');
+  var tvKeys=tv.map(function(x){return x.v;}), avKeys=av.map(function(x){return x.v;}), wvKeys=wv.map(function(x){return x.v;}), wmvKeys=wmv.map(function(x){return x.v;});
 
   selTipe=selTipe.filter(function(t){return tvKeys.indexOf(t)>=0;});
   selAset=selAset.filter(function(a){return avKeys.indexOf(a)>=0;});
@@ -847,6 +873,13 @@ function renderFilterSheet(){
   $('fcWarna').innerHTML=wv.length?wv.map(function(w){
     return '<button type="button" class="chip'+(selWarna===w.v?' on':'')+'" data-w="'+esc(w.v)+'"><i class="dot" style="margin:0;background:'+wh[w.v].hex+';border-color:'+wh[w.v].bd+'"></i>'+esc(w.v)+' <small>'+w.c+'</small></button>';
   }).join(''):'<div style="font-size:12px;color:var(--mu)">Belum ada data warna</div>';
+
+  // Warna Mobil
+  var wmh={};
+  DATA.forEach(function(d){if(d.warnaMobil&&!wmh[d.warnaMobil])wmh[d.warnaMobil]={hex:d.warnaMobilHex,bd:d.warnaMobilBd};});
+  $('fcWarnaMobil').innerHTML=wmv.length?wmv.map(function(w){
+    return '<button type="button" class="chip'+(selWarnaMobil===w.v?' on':'')+'" data-wm="'+esc(w.v)+'"><i class="dot" style="margin:0;background:'+wmh[w.v].hex+';border-color:'+wmh[w.v].bd+'"></i>'+esc(w.v)+' <small>'+w.c+'</small></button>';
+  }).join(''):'<div style="font-size:12px;color:var(--mu)">Kolom Warna Mobil belum dipilih atau data kosong</div>';
 
   // Tipe Mobil & Tipe Aset Checklists
   var tipeActiveCnt=allowedTipe?Object.keys(allowedTipe).length:tv.length;
@@ -910,7 +943,8 @@ function renderActive(){
   var h='',n=0,x='<svg class="i"><use href="#x"/></svg>';
   selTipe.forEach(function(t){h+='<button type="button" class="ac" data-k="t" data-v="'+esc(t)+'"><span>Mobil: '+esc(t)+'</span>'+x+'</button>';n++;});
   selAset.forEach(function(a){h+='<button type="button" class="ac" data-k="a" data-v="'+esc(a)+'"><span>Aset: '+esc(a)+'</span>'+x+'</button>';n++;});
-  if(selWarna){h+='<button type="button" class="ac" data-k="w"><span>Warna: '+esc(selWarna)+'</span>'+x+'</button>';n++;}
+  if(selWarna){h+='<button type="button" class="ac" data-k="w"><span>Warna Plat: '+esc(selWarna)+'</span>'+x+'</button>';n++;}
+  if(selWarnaMobil){h+='<button type="button" class="ac" data-k="wm"><span>Warna Mobil: '+esc(selWarnaMobil)+'</span>'+x+'</button>';n++;}
   if(selTahun){h+='<button type="button" class="ac" data-k="y"><span>Tahun: '+esc(selTahun)+'</span>'+x+'</button>';n++;}
   if(URGENT){h+='<button type="button" class="ac" data-k="u"><span>Perlu Perhatian</span>'+x+'</button>';n++;}
   else if(STATUS){h+='<button type="button" class="ac" data-k="s"><span>'+STL[STATUS]+'</span>'+x+'</button>';n++;}
@@ -930,7 +964,7 @@ function render(){
   renderActive();
   LIM=PAGE;
   VIEWED=getView();
-  var f=!!(elSearch.value||selTipe.length||selAset.length||selWarna||selTahun||STATUS||URGENT||MK!==null);
+  var f=!!(elSearch.value||selTipe.length||selAset.length||selWarna||selWarnaMobil||selTahun||STATUS||URGENT||MK!==null);
   elCount.textContent=VIEWED.length+' data'+(f?' dari '+DATA.length:'');
   $('btnApplyFilter').textContent='Tampilkan '+VIEWED.length+' Data';
   renderList();
@@ -946,23 +980,26 @@ function renderList(){
   elList.hidden=VIEW!=='cards';elTw.hidden=VIEW!=='table';
   if(!VIEWED.length){
     elList.innerHTML='<div class="empty">Tidak ada data kendaraan yang cocok</div>';
-    elTbody.innerHTML='<tr><td colspan="8" class="empty">Tidak ada data kendaraan yang cocok</td></tr>';
+    elTbody.innerHTML='<tr><td colspan="9" class="empty">Tidak ada data kendaraan yang cocok</td></tr>';
     elMore.hidden=true;return;
   }
-  var n=Math.min(LIM,VIEWED.length),h='',t='',i,d,bad,dotc,asetBadge;
+  var n=Math.min(LIM,VIEWED.length),h='',t='',i,d,bad,dotc,dotm,asetBadge,warnaMobilBadge;
   for(i=0;i<n;i++){
     d=VIEWED[i];
     bad='<span class="bg '+d.st+'">'+STL[d.st]+'</span>'+(d.dup?' <span class="bg d">Duplikat</span>':'');
     dotc=d.warna?'<i class="dot" style="background:'+d.hex+';border-color:'+d.bd+'"></i>'+esc(d.warna):'-';
     asetBadge=d.aset?'<span class="aset-pill">'+esc(d.aset)+'</span>':'';
+    dotm=d.warnaMobil?'<i class="dot" style="background:'+d.warnaMobilHex+';border-color:'+d.warnaMobilBd+'"></i>'+esc(d.warnaMobil):'-';
+    warnaMobilBadge=d.warnaMobil?'<span class="wc" title="Warna Mobil"><i class="dot" style="background:'+d.warnaMobilHex+';border-color:'+d.warnaMobilBd+'"></i>Mobil: '+esc(d.warnaMobil)+'</span>':'';
     if(VIEW==='cards'){
       h+='<div class="it"><div class="r1"><span class="plate" data-c="'+esc(d.plat)+'" style="--h:'+d.hex+';--b:'+d.bd+';--k:'+ink(d.hex)+'">'+(esc(d.plat)||'-')+'</span><span class="bs">'+bad+'</span></div>'+
-        '<div class="tp-row"><span class="tp">'+(esc(d.tipe)||'Tipe tidak diisi')+'</span>'+asetBadge+'</div>'+
+        '<div class="tp-row"><span class="tp">'+(esc(d.tipe)||'Tipe tidak diisi')+'</span>'+asetBadge+warnaMobilBadge+'</div>'+
         '<div class="r3"><span class="mp"><svg class="i"><use href="#cl"/></svg>'+(esc(d.masa)||'-')+'</span><span class="wc">'+dotc+'</span><button type="button" class="cpb" data-row="'+d.idx+'" aria-label="Salin baris"><svg class="i"><use href="#cp"/></svg></button></div></div>';
     }else{
       t+='<tr><td class="n">'+(i+1)+'</td>'+
         '<td class="p"><span class="t-plate" data-c="'+esc(d.plat)+'" style="--h:'+d.hex+';--b:'+d.bd+';--k:'+ink(d.hex)+'">'+(esc(d.plat)||'-')+'</span></td>'+
         '<td>'+(esc(d.tipe)||'-')+'</td>'+
+        '<td>'+dotm+'</td>'+
         '<td>'+(d.aset?asetBadge:'-')+'</td>'+
         '<td><b>'+(esc(d.masa)||'-')+'</b></td>'+
         '<td>'+dotc+'</td>'+
@@ -1073,7 +1110,7 @@ function copyPlat(){
 /* ===== FILE & WORKSPACE STATE ===== */
 function resetFilters(){
   STATUS='';URGENT=false;MK=null;elSearch.value='';SORT='';
-  selTipe=[];selAset=[];selWarna='';selTahun='';
+  selTipe=[];selAset=[];selWarna='';selWarnaMobil='';selTahun='';
   if($('qTipeMobil'))$('qTipeMobil').value='';
   if($('qTipeAset'))$('qTipeAset').value='';
   syncFilterSearchClear();
@@ -1139,6 +1176,7 @@ function restoreState(){
       fillCol(elPlat,m&&m.plat!=null?m.plat:-1);
       fillCol(elMasa,m&&m.masa!=null?m.masa:-1);
       fillCol(elWarna,m&&m.warna!=null?m.warna:-1);
+      fillCol(elWarnaMobil,m&&m.warnaMobil!=null?m.warnaMobil:guessColumns().warnaMobil);
       fillCol(elTipe,m&&m.tipe!=null?m.tipe:-1);
       fillCol(elAset,m&&m.aset!=null?m.aset:-1);
       fillCol(elExp,m&&m.exp!=null?m.exp:-1);
@@ -1181,12 +1219,12 @@ elSheet.addEventListener('change',function(){resetFilters();loadSheet();saveMeta
 elFormat.addEventListener('change',function(){buildData();refresh();saveMeta().catch(function(){});});
 elHead.addEventListener('change',function(){
   HEADROW=parseInt(elHead.value,10);
-  var p=[elPlat,elMasa,elWarna,elTipe,elAset,elExp].map(function(s){return s?parseInt(s.value,10):-1;});
+  var p=[elPlat,elMasa,elWarna,elWarnaMobil,elTipe,elAset,elExp].map(function(s){return s?parseInt(s.value,10):-1;});
   buildHeaders();
-  [elPlat,elMasa,elWarna,elTipe,elAset,elExp].forEach(function(s,i){if(s)fillCol(s,p[i]<HEADERS.length?p[i]:-1);});
+  [elPlat,elMasa,elWarna,elWarnaMobil,elTipe,elAset,elExp].forEach(function(s,i){if(s)fillCol(s,p[i]<HEADERS.length?p[i]:-1);});
   buildData();refresh();saveMeta().catch(function(){});
 });
-[elPlat,elMasa,elWarna,elTipe,elAset,elExp].forEach(function(s){
+[elPlat,elMasa,elWarna,elWarnaMobil,elTipe,elAset,elExp].forEach(function(s){
   if(s)s.addEventListener('change',function(){
     if(s===elExp&&(!elExp||+elExp.value<0))MK=null;
     buildData();refresh();saveMeta().catch(function(){});
@@ -1287,7 +1325,7 @@ $('filterResetAll').addEventListener('click',function(){
 });
 
 $('shFilter').addEventListener('click',function(e){
-  var b=e.target.closest('[data-preset],[data-t],[data-a],[data-w],[data-s],[data-st-f],[data-yr],#tipeAll,#tipeClear,#asetAll,#asetClear');
+  var b=e.target.closest('[data-preset],[data-t],[data-a],[data-w],[data-wm],[data-s],[data-st-f],[data-yr],#tipeAll,#tipeClear,#asetAll,#asetClear');
   if(!b)return;
 
   if(b.hasAttribute('data-preset')){
@@ -1316,6 +1354,7 @@ $('shFilter').addEventListener('click',function(e){
     if(ixa>=0)selAset.splice(ixa,1);else selAset.push(va);
   }
   else if(b.hasAttribute('data-w')){var w=b.getAttribute('data-w');selWarna=(selWarna===w)?'':w;}
+  else if(b.hasAttribute('data-wm')){var wm=b.getAttribute('data-wm');selWarnaMobil=(selWarnaMobil===wm)?'':wm;}
   else if(b.hasAttribute('data-s'))SORT=b.getAttribute('data-s');
   else if(b.hasAttribute('data-st-f')){
     URGENT=false;
@@ -1338,6 +1377,7 @@ elActive.addEventListener('click',function(e){
   if(k==='t'){var v=b.getAttribute('data-v');selTipe=selTipe.filter(function(t){return t!==v;});}
   else if(k==='a'){var va=b.getAttribute('data-v');selAset=selAset.filter(function(a){return a!==va;});}
   else if(k==='w')selWarna='';
+  else if(k==='wm')selWarnaMobil='';
   else if(k==='y')selTahun='';
   else if(k==='u')URGENT=false;
   else if(k==='s')STATUS='';

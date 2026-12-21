@@ -5,10 +5,10 @@
    ============================================================ */
 export const html = `      <section class="box" id="bulkEmpty">
         <div class="empty-state">
-          <svg class="i"><use href="#i-lock"/></svg>
-          <b>Template Belum Dikunci</b>
-          <span>Import minimal 1 foto kendaraan, sesuaikan posisi plat, lalu kunci template untuk mulai produksi massal.</span>
-          <button type="button" class="btn btn-contrast btn-xs gap-ts" id="goStudioBtn">Ke Kanvas Gambar</button>
+          <svg class="i"><use href="#n-showroom"/></svg>
+          <b>Belum Ada Mobil Dipilih</b>
+          <span>Pilih satu mobil dari katalog Showroom untuk mulai produksi Bulk. Antrean nopol yang sudah ada tidak akan dihapus.</span>
+          <button type="button" class="btn btn-contrast btn-xs gap-ts" id="btnBulkPickCatalogEmpty">Pilih Mobil dari Katalog</button>
         </div>
       </section>
       <section class="box" id="bulkListCard" hidden>
@@ -31,18 +31,17 @@ export const html = `      <section class="box" id="bulkEmpty">
     </div>
     <div class="bk-bar">
       <div class="fld" id="carTplPicker">
-        <span class="fld-lbl">Template Mobil untuk Bulk</span>
+        <span class="fld-lbl">Mobil untuk Bulk</span>
         <div class="car-tpl-row">
-          <select id="carTemplateSelect" class="sel" aria-label="Pilih template mobil untuk Bulk" hidden></select>
-          <button type="button" class="btn btn-muted btn-xs" id="bulkCarPickerBtn" style="flex:1 1 auto;width:100%;justify-content:center">Pilih Mobil</button>
-          <button type="button" class="btn btn-muted btn-xs" id="btnOpenCarDrafts" hidden style="flex:0 0 auto;min-width:76px">Draf <span id="carDraftBadge" hidden></span></button>
+          <select id="carTemplateSelect" class="sel" aria-label="Mobil untuk Bulk" hidden></select>
+          <button type="button" class="bulk-car-picker" id="bulkCarPickerBtn"><span class="bulk-car-meta"><b>Belum ada mobil dipilih</b><span>Tap untuk pilih dari katalog</span></span><span class="bulk-car-act">Pilih</span></button>
         </div>
       </div>
       <div class="color-chips" id="bulkChips"></div>
       <div class="bk-danger d-only">
         <button type="button" class="btn btn-xs" id="proxyClearBulk" title="Kosongkan antrean"><svg class="i"><use href="#i-trash"/></svg>Kosongkan</button>
         <button type="button" class="btn btn-xs" id="proxyDedupeBulk" title="Hapus nopol duplikat"><svg class="i"><use href="#i-copy"/></svg>Hapus Duplikat</button>
-        <button type="button" class="btn btn-xs" id="proxyUnlockBulk" title="Kosongkan Bulk &amp; Hapus Mobil Ini" hidden><svg class="i"><use href="#i-unlock"/></svg>Hapus Mobil Ini</button>
+        <button type="button" class="btn btn-xs" id="proxyUnlockBulk" title="Kosongkan Bulk &amp; Lepas Mobil Ini" hidden><svg class="i"><use href="#i-unlock"/></svg>Lepas Mobil Ini</button>
       </div>
     </div>
     <div class="search-box bk-search">
@@ -57,7 +56,7 @@ export const html = `      <section class="box" id="bulkEmpty">
         <button type="button" class="btn btn-muted btn-xs" id="clearBulkBtn"><svg class="i"><use href="#i-trash"/></svg>Kosongkan</button>
         <button type="button" class="btn btn-muted btn-xs" id="dedupeBulkBtn"><svg class="i"><use href="#i-copy"/></svg>Hapus Duplikat</button>
       </div>
-      <button type="button" id="unlockTemplateBtn" class="btn btn-danger btn-full gap-ts m-only" hidden><svg class="i"><use href="#i-unlock"/></svg>Kosongkan Bulk &amp; Hapus Mobil Ini</button>
+      <button type="button" id="unlockTemplateBtn" class="btn btn-danger btn-full gap-ts m-only" hidden><svg class="i"><use href="#i-unlock"/></svg>Kosongkan Bulk &amp; Lepas Mobil Ini</button>
     </div>
     <aside class="bk-side">
       <div class="dock-preview" id="dockPreview">
@@ -66,7 +65,7 @@ export const html = `      <section class="box" id="bulkEmpty">
           <button type="button" class="icon-act" aria-label="Bersihkan preview" onclick="document.getElementById('dockPreviewGrid').innerHTML=''"><svg class="i"><use href="#i-x"/></svg></button></div>
         <div id="dockPreviewGrid"></div>
       </div>
-      <div class="thumbs-strip" id="templateStrip" aria-label="Template mobil aktif"></div>
+      <div class="thumbs-strip" id="templateStrip" aria-label="Mobil aktif di Bulk"></div>
     </aside>
   </div>
 </section>`;

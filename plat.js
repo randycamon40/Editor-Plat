@@ -7,9 +7,14 @@ export const html = `      <section class="box" id="templateCard">
         <div class="box-head">
           
           <span class="icon-tile"><svg class="i"><use href="#n-plate"/></svg></span><div class="grow"><h2>Desain & Data Plat</h2>
-            <p>Atur nomor, masa berlaku, dan warna standar TNKB.</p>
+            <p>Isi nopol untuk mobil yang sedang dipakai di Bulk.</p>
           </div>
           <button type="button" id="btnRandomPlate" class="icon-act" title="Acak Nomor Plat" aria-label="Acak Nomor Plat"><svg class="i"><use href="#i-shuffle"/></svg></button>
+        </div>
+        <div class="plat-car-status" id="platCarStatus">
+          <img id="platCarThumb" alt="" hidden>
+          <span class="grow"><strong id="platCarName">Belum ada mobil dipilih</strong><span id="platCarSub">Pilih mobil dari katalog dulu, baru nopol bisa masuk Bulk</span></span>
+          <button type="button" class="btn btn-muted btn-xs" id="btnPlatPickCar">Pilih Mobil</button>
         </div>
         <div class="plate-stage-hero" id="plateHero">
           <div class="plate" id="miniPlate">
@@ -36,22 +41,22 @@ export const html = `      <section class="box" id="templateCard">
             <input id="nomor" class="inp plate-entry" type="text" placeholder="S 3 LVI" maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false">
           </div>
           <div class="fld">
-            <label for="bulan">Bln</label>
+            <label for="bulan">Bulan</label>
             <input id="bulan" class="inp" type="text" inputmode="numeric" placeholder="11" maxlength="2" autocomplete="off">
           </div>
           <div class="fld">
-            <label for="tahun">Thn</label>
+            <label for="tahun">Tahun</label>
             <input id="tahun" class="inp" type="text" inputmode="numeric" placeholder="03" maxlength="2" autocomplete="off">
           </div>
         </div>
         <div class="plate-grid-row" style="grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom:12px;">
           <div class="fld">
-            <span class="fld-lbl">Plat</span>
+            <span class="fld-lbl">Warna Plat</span>
             <button type="button" class="color-swatch-btn" id="btnColorPlat" aria-label="Pilih warna plat" style="background-color: #ffffff;"></button>
             <input type="color" id="warna" value="#ffffff" hidden>
           </div>
           <div class="fld">
-            <span class="fld-lbl">Teks</span>
+            <span class="fld-lbl">Warna Teks</span>
             <button type="button" class="color-swatch-btn" id="btnColorTeks" aria-label="Pilih warna teks plat" style="background-color: #000000;"></button>
             <input type="color" id="warnaTeks" value="#000000" hidden>
             <input type="color" id="warnaShadow" value="#808080" hidden>
@@ -62,14 +67,14 @@ export const html = `      <section class="box" id="templateCard">
           <span class="preset-plat-ico"><svg class="i"><use href="#i-sliders"/></svg></span>
           <span class="grow" style="text-align:left">
             <strong class="preset-plat-title">Kalibrasi Tipografi Plat</strong>
-            <span class="preset-plat-sub" id="platPresetSub">Aktif: Default • Plat Putih — ketuk untuk kalibrasi.</span>
+            <span class="preset-plat-sub" id="platPresetSub">Plat Putih • Default — ketuk untuk kalibrasi.</span>
           </span>
           <svg class="i preset-plat-chev"><use href="#i-right"/></svg>
         </button>
-        <div id="setupActions">
-          <button type="button" class="btn btn-accent btn-full" id="lockTemplateBtn"><svg class="i"><use href="#i-lock"/></svg>Kunci Nopol Plat Nomor & Foto</button>
+        <div id="setupActions" hidden>
+          <button type="button" class="btn btn-accent btn-full" id="lockTemplateBtnLegacy"><svg class="i"><use href="#i-lock"/></svg>Kunci Nopol Plat Nomor & Foto</button>
         </div>
-        <div id="bulkActions" class="btn-pair" hidden>
+        <div id="bulkActions" class="btn-pair">
           <button type="button" class="btn btn-muted" id="btnPreviewBulk"><svg class="i"><use href="#i-eye"/></svg>Preview</button>
           <button type="button" class="btn btn-accent" id="addBtn"><svg class="i"><use href="#i-plus"/></svg><span id="addBtnLabel">Tambah ke Bulk</span></button>
         </div>

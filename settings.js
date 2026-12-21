@@ -19,7 +19,7 @@ export const html = `      <div class="set-col">
             <button type="button" data-mode="auto" class="on"><svg class="i"><use href="#i-monitor"/></svg>Sistem</button>
           </div>
         </div>
-        <div class="fld" style="margin-bottom:0">
+        <div class="fld">
           <span class="fld-lbl">Warna Aksen</span>
           <div style="display:flex; gap:12px; flex-wrap:wrap;" id="accentColors">
             <button type="button" class="sw" data-accent="amber" style="--c:#f5a300" aria-label="Amber"></button>
@@ -29,6 +29,52 @@ export const html = `      <div class="set-col">
             <button type="button" class="sw" data-accent="pink" style="--c:#d6336c" aria-label="Merah Muda"></button>
             <button type="button" class="sw" data-accent="purple" style="--c:#7048e8" aria-label="Ungu"></button>
             <button type="button" class="sw" data-accent="cyan" style="--c:#0e8fb0" aria-label="Biru Laut"></button>
+          </div>
+        </div>
+        <div class="fld" style="margin-bottom:0">
+          <div class="ha-acc">
+            <div class="ha-head">
+              <button type="button" class="ha-title" id="headerAnimAccBtn" aria-expanded="false" aria-controls="headerAnimPanel">
+                <span class="ha-name">Animasi Header</span>
+                <span class="ha-sub">Garis putus-putus</span>
+                <svg class="i chev"><use href="#i-chevron"/></svg>
+              </button>
+              <label class="ha-switch" aria-label="Animasi header"><input type="checkbox" id="headerAnimToggle" checked><i class="toggle-pill"></i></label>
+            </div>
+            <div class="ha-panel" id="headerAnimPanel" hidden>
+              <div class="ctl">
+                <label for="headerAnimSpeed">Kecepatan <output id="headerAnimSpeedVal">Sangat cepat · 2,5x</output></label>
+                <input type="range" id="headerAnimSpeed" min="50" max="250" step="10" value="250">
+              </div>
+              <div class="fld">
+                <span class="fld-lbl">Mode Efek</span>
+                <div class="ha-seg ha-seg3" id="headerAnimEffect">
+                  <button type="button" data-effect="jalan" class="on">Berjalan</button>
+                  <button type="button" data-effect="denyut">Berdenyut</button>
+                  <button type="button" data-effect="gabungan">Gabungan</button>
+                </div>
+              </div>
+              <div class="fld">
+                <span class="fld-lbl">Arah Gerak</span>
+                <div class="ha-seg ha-seg2" id="headerAnimDir">
+                  <button type="button" data-dir="left">Ke kiri</button>
+                  <button type="button" data-dir="right" class="on">Ke kanan</button>
+                </div>
+              </div>
+              <div class="fld">
+                <span class="fld-lbl">Panjang Garis</span>
+                <div class="ha-seg ha-seg3" id="headerAnimDash">
+                  <button type="button" data-dash="rapat" class="on">Rapat</button>
+                  <button type="button" data-dash="normal">Normal</button>
+                  <button type="button" data-dash="renggang">Renggang</button>
+                </div>
+              </div>
+              <div class="ctl">
+                <label for="headerAnimOpacity">Kelembutan <output id="headerAnimOpacityVal">100%</output></label>
+                <input type="range" id="headerAnimOpacity" min="40" max="100" step="5" value="100">
+              </div>
+              <button type="button" class="btn btn-muted btn-xs" id="headerAnimReset">Reset ke bawaan</button>
+            </div>
           </div>
         </div>
       </section>

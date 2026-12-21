@@ -60,7 +60,7 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.015em}
 .btn-accent{background:var(--ac);color:var(--ac-ink)}.btn-contrast{background:var(--text);color:var(--bg)}
 .btn-muted{background:var(--surface);border-color:var(--border-strong)}.btn-danger{background:var(--bad-bg);color:var(--bad)}
 .btn-xs{min-height:37px;padding:0 11px;font-size:12.5px;border-radius:var(--r-sm)}.btn-full{width:100%}
-.btn-row{display:flex;gap:8px;flex-wrap:wrap}.btn-row .btn{flex:1 1 auto}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}.btn-row .btn{flex:1 1 auto}.btn-ai-outline{background:var(--surface);border-color:var(--ac);color:var(--ac)}.detail-actions{flex-wrap:nowrap}.detail-actions .btn{flex:1 1 0;min-width:0;padding:0 6px;font-size:12.5px}
 .fld{margin-bottom:12px}.fld>label{display:block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
 .inp,.sel{width:100%;min-height:46px;padding:0 13px;border-radius:var(--r-md);border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:650;outline:0;appearance:none;-webkit-appearance:none}
 .inp:focus,.sel:focus{border-color:var(--ac);background:var(--surface)}
@@ -87,7 +87,7 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.015em}
 .dot-side{flex:1;text-align:center;font-size:9.5px;font-weight:900;color:var(--text-3);border:1px solid var(--border);border-radius:7px;padding:3px 0;background:var(--surface-2)}
 .dot-side.assigned{color:var(--warn);border-color:rgba(245,158,11,.45);background:var(--warn-bg)}
 .dot-side.checked{color:var(--ok);border-color:transparent;background:var(--ok-bg)}
-.dot-side.optional{opacity:.72}
+.dot-side.optional{opacity:.72}.dot-side.optional.assigned{color:var(--text-2);border-color:var(--border-strong);background:var(--surface-3);opacity:1}.dot-side.optional.checked{opacity:1}
 .missing-info{display:block;margin-top:7px;font-size:11px;line-height:1.35;color:var(--text-2);font-weight:650}
 .car-card{position:relative}.car-card.selected{outline:3px solid var(--ac);outline-offset:-3px}
 .select-check{position:absolute;top:8px;right:8px;z-index:2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--text-2);border:1.5px solid var(--border-strong);font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.18)}
@@ -211,10 +211,9 @@ const HTML = `<div class="sr-bar">
   </div>
   <div id="catalogHost"></div>
   <div class="send-bar" id="sendBar" hidden>
-   <b id="sendBarText">Pilih mobil untuk dikirim ke Nopol Studio</b>
+   <b id="sendBarText">Pilih mobil untuk dihapus ke Sampah</b>
    <button class="btn btn-muted btn-xs" id="cancelSendBtn" type="button">Batal</button>
    <button class="btn btn-danger btn-xs" id="deleteSelectedBtn" type="button" disabled>Hapus</button>
-   <button class="btn btn-accent btn-xs" id="sendSelectedBtn" type="button" disabled>Kirim ke Nopol</button>
    </div>
  </section>
 
@@ -281,7 +280,7 @@ const AI_MODELS={
 };
 const AI_PLATE_PROMPT='Deteksi plat nomor kendaraan pada gambar ini. Kembalikan HANYA format JSON murni tanpa markdown: {"ymin": 10, "xmin": 20, "ymax": 30, "xmax": 40}. Kotak harus RAPAT ke tepi luar plat, tanpa bumper, tanpa bayangan, tanpa spasi di luar bingkai. \'ymin/xmin/ymax/xmax\' adalah koordinat kotak plat dalam skala 0-1000 relatif ke foto utuh yang dikirim, bukan foto crop. Jika plat tidak ada, isi koordinat dengan -1. Jangan deteksi merk atau tipe mobil.';
 
-const state={cars:[],filter:"all",query:"",sort:"unfinished",view:"catalog",mode:"local",syncing:true,firebaseReady:false,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),savingCars:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null,selectMode:false,selectedSend:new Set(),manualPendingName:"",offlineWarned:false,pendingRender:false};
+const state={cars:[],filter:"all",query:"",sort:"unfinished",view:"catalog",mode:"local",syncing:true,firebaseReady:false,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),savingCars:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null,selectMode:false,selectedSend:new Set(),manualPendingName:"",offlineWarned:false,pendingRender:false,pendingSync:new Set(),pendingTimers:new Map(),syncingPending:false};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -342,37 +341,31 @@ function carMissingInfo(car){
  return{assigned,missing,calib,backup,text,canSend:sideArranged(car)&&assigned.length>0};
 }
 function offlineCatalogWarn(action){
- if(state.mode==="firebase"&&navigator.onLine===false){toast("Offline. "+(action||"Simpan ke katalog")+" tidak diproses. Sambungkan internet dulu.",true);return true}
+ if(state.mode==="firebase"&&navigator.onLine===false){toast("Offline. "+(action||"Aksi ini")+" butuh internet.",true);return true}
  return false;
 }
 function updateSendBar(){
  const bar=$("sendBar");if(!bar)return;
  const btn=$("selectModeBtn");
- if(btn){btn.textContent=state.selectMode?"Batal Pilih":"Pilih untuk Nopol";btn.classList.toggle("btn-accent",state.selectMode);btn.classList.toggle("btn-muted",!state.selectMode)}
+ if(btn){btn.textContent=state.selectMode?"Batal Pilih":"Pilih untuk Hapus";btn.classList.toggle("btn-accent",state.selectMode);btn.classList.toggle("btn-muted",!state.selectMode)}
  hostEl.classList.toggle("select-mode",state.selectMode);
  bar.hidden=!state.selectMode;
  const n=state.selectedSend.size;
- const label=$("sendBarText");if(label)label.textContent=n?n+" mobil dipilih":"Pilih mobil, lalu Kirim ke Nopol atau Hapus";
- const send=$("sendSelectedBtn");if(send)send.disabled=!n;
+ const label=$("sendBarText");if(label)label.textContent=n?n+" mobil dipilih":"Pilih mobil yang mau dihapus ke Sampah";
  const del=$("deleteSelectedBtn");if(del)del.disabled=!n;
 }
 function sendCarsToIndex(ids){
- if(state.mode!=="firebase")return toast("Katalog masih mode lokal. Isi server dan login dulu supaya mobil bisa dikirim ke index.",true);
- if(!state.user)return toast("Login dulu supaya mobil bisa dikirim ke index.",true);
- if(offlineCatalogWarn("Kirim ke Nopol Studio"))return;
- const cars=ids.map(carById).filter(Boolean);
- const ready=cars.filter(c=>carMissingInfo(c).canSend);
- const skipped=cars.filter(c=>!carMissingInfo(c).canSend);
- if(!ready.length)return toast("Belum bisa dikirim: sisi foto belum diatur.",true);
- if(ready.length>10)return toast("Maksimal 10 mobil sekali kirim.",true);
- try{sessionStorage.setItem("nopolCatalogSendIds",JSON.stringify(ready.map(c=>c.id)))}catch(e){}
- if(skipped.length)toast(skipped.length+" mobil dilewati karena sisi belum diatur");
+ if(state.mode!=="firebase")return toast("Katalog masih mode lokal. Isi server dan login dulu supaya mobil bisa dikirim ke Bulk.",true);
+ if(!state.user)return toast("Login dulu supaya mobil bisa dikirim ke Bulk.",true);
+ if(offlineCatalogWarn("Kirim ke Bulk"))return;
+ const car=(ids||[]).map(carById).filter(Boolean)[0];
+ if(!car||!carMissingInfo(car).canSend)return toast("Belum bisa dikirim: sisi foto belum diatur.",true);
+ try{sessionStorage.setItem("nopolCatalogSendIds",JSON.stringify([car.id]))}catch(e){}
  window.dispatchEvent(new CustomEvent("showroom:send"));
 }
 async function deleteSelectedCars(){
  const cars=Array.from(state.selectedSend).map(carById).filter(c=>c&&!c.deletedAt);
  if(!cars.length)return toast("Pilih mobil dulu.",true);
- if(offlineCatalogWarn("Simpan ke katalog"))return;
  if(!await askConfirm("Hapus ke Sampah?",cars.length+" mobil dipilih akan dipindah ke Sampah dan bisa dikembalikan dari menu Sampah.","Hapus"))return;
  const shownWait=showWait("Tunggu sebentar","Menghapus "+cars.length+" mobil ke sampah…");
  try{
@@ -383,12 +376,13 @@ async function deleteSelectedCars(){
  finally{hideWait(shownWait)}
 }
 function markDirty(car,photoId){if(!state.dirtyPhotos.has(car.id))state.dirtyPhotos.set(car.id,new Set());if(photoId)state.dirtyPhotos.get(car.id).add(photoId)}
-function scheduleSave(car,photoId){markDirty(car,photoId);state.pendingRender=true;if(state.mode==="firebase"&&navigator.onLine===false){setSync("Offline, belum tersimpan");if(!state.offlineWarned){state.offlineWarned=true;toast("Offline. Simpan ke katalog tidak diproses. Sambungkan internet dulu.",true)}return}setSync("Menyimpan…");clearTimeout(state.saveTimers.get(car.id));state.saveTimers.set(car.id,setTimeout(()=>{state.saveTimers.delete(car.id);saveCar(car).catch(e=>{console.warn(e);toast("Gagal menyimpan: "+e.message,true);setSync("Gagal simpan")})},450))}
+function scheduleSave(car,photoId){markDirty(car,photoId);state.pendingRender=true;if(state.mode==="firebase"&&(navigator.onLine===false||!state.user)){schedulePendingCar(car);if(!state.offlineWarned){state.offlineWarned=true;toast(navigator.onLine===false?"Offline. Perubahan disimpan di perangkat dan akan tersinkron otomatis.":"Belum login. Perubahan disimpan di perangkat dan akan tersinkron setelah login.",true)}return}setSync("Menyimpan…");clearTimeout(state.saveTimers.get(car.id));state.saveTimers.set(car.id,setTimeout(()=>{state.saveTimers.delete(car.id);saveCar(car).catch(e=>{console.warn(e);toast("Gagal menyimpan: "+e.message,true);setSync("Gagal simpan")})},450))}
 async function flushSave(car){
  if(!car)return;
  const t=state.saveTimers.get(car.id);
  if(t){clearTimeout(t);state.saveTimers.delete(car.id)}
  const dirty=state.dirtyPhotos.get(car.id);
+ if(state.mode==="firebase"&&(navigator.onLine===false||!state.user)){if(t||(dirty&&dirty.size)||car._pendingSync)await queuePendingCar(car);return}
  if(t||(dirty&&dirty.size)||state.savingCars.has(car.id))await saveCar(car);
 }
 function setSync(text,ok){$("syncText").textContent=text;$("syncPill").classList.toggle("ok",!!ok);$("syncPill").classList.toggle("loading",/^(Memuat|Menyinkronkan|Menyimpan)/.test(String(text||"")))}
@@ -397,6 +391,52 @@ function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("showroomDB
 async function idbAll(){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction("cars").objectStore("cars").getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)})}
 async function idbPut(car){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction("cars","readwrite").objectStore("cars").put(clone(car));q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
 async function idbDelete(id){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction("cars","readwrite").objectStore("cars").delete(id);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
+/* Antrean offline: mobil pending disimpan utuh di IndexedDB perangkat,
+   lalu dikirim otomatis saat online dan sudah login. */
+function pendingSyncText(){return "Offline, "+state.pendingSync.size+" mobil menunggu sinkron"}
+async function queuePendingCar(car){
+ car._pendingSync=true;state.pendingSync.add(car.id);
+ const copy=clone(car);copy._pendingSync=true;copy._pendingUid=state.user?state.user.uid:"";copy._pendingPhotoIds=Array.from(state.dirtyPhotos.get(car.id)||[]);
+ await idbPut(copy);
+ setSync(navigator.onLine===false?pendingSyncText():"Menunggu sinkron: "+state.pendingSync.size+" mobil");
+ return car;
+}
+function schedulePendingCar(car){
+ car._pendingSync=true;state.pendingSync.add(car.id);setSync(pendingSyncText());
+ clearTimeout(state.pendingTimers.get(car.id));
+ state.pendingTimers.set(car.id,setTimeout(()=>{state.pendingTimers.delete(car.id);queuePendingCar(car).catch(e=>{console.warn(e);toast("Gagal simpan antrean offline: "+e.message,true)})},600));
+}
+async function clearPendingCar(car){
+ if(!car)return;car._pendingSync=false;state.pendingSync.delete(car.id);
+ clearTimeout(state.pendingTimers.get(car.id));state.pendingTimers.delete(car.id);
+ try{await idbDelete(car.id)}catch(e){}
+}
+async function loadPendingCars(){
+ try{
+  const all=await idbAll();const uid=state.user?state.user.uid:"";
+  return all.filter(c=>c&&c._pendingSync&&(!c._pendingUid||!uid||c._pendingUid===uid)).map(c=>{
+   const car=normalizeCar(c);car._pendingSync=true;state.pendingSync.add(car.id);
+   state.dirtyPhotos.set(car.id,new Set(c._pendingPhotoIds&&c._pendingPhotoIds.length?c._pendingPhotoIds:car.photos.map(p=>p.id)));
+   return car;
+  });
+ }catch(e){console.warn(e);return[]}
+}
+async function syncPendingCars(){
+ if(state.syncingPending||state.mode!=="firebase"||!state.user||navigator.onLine===false)return;
+ if(!state.pendingSync.size){const pending=await loadPendingCars();pending.forEach(c=>{if(!carById(c.id))state.cars.unshift(c)})}
+ const ids=Array.from(state.pendingSync);if(!ids.length)return;
+ state.syncingPending=true;setSync("Menyinkronkan "+ids.length+" mobil…");let done=0;
+ try{
+  for(const id of ids){
+   const car=carById(id);
+   if(!car){state.pendingSync.delete(id);try{await idbDelete(id)}catch(e){}continue}
+   await saveCar(car);done++;
+  }
+  if(done)toast(done+" mobil offline sudah tersinkron ✓");
+  if(!state.pendingSync.size)setSync("Tersinkron",true);else setSync("Menunggu sinkron: "+state.pendingSync.size+" mobil");
+ }catch(e){console.warn(e);setSync("Sinkron tertunda");toast("Sinkron tertunda: "+e.message,true)}
+ finally{state.syncingPending=false;renderAll()}
+}
 /* Firebase */
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("Gagal memuat "+src));document.head.appendChild(s)})}
 async function loadJsZip(){if(window.JSZip)return;try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js")}catch(e){await loadScript("./jszip.min.js")}}
@@ -426,8 +466,9 @@ async function initFirebase(){
 function carsCollection(){return firebase.firestore().collection("users").doc(state.user.uid).collection("cars")}
 function subscribeCars(){
  if(state.unsubscribe){state.unsubscribe();state.unsubscribe=null}
- if(state.mode!=="firebase"||!state.user){state.syncing=false;state.cars=state.mode==="firebase"?[]:state.cars;setSync(state.mode==="firebase"?"Belum login":"Mode lokal",state.mode!=="firebase");return}
+ if(state.mode!=="firebase"||!state.user){state.syncing=false;if(state.mode==="firebase"){state.cars=[];loadPendingCars().then(pending=>{state.cars=pending;setSync(pending.length?"Menunggu login, "+pending.length+" mobil belum sinkron":"Belum login");renderAll()})}else{setSync("Mode lokal",true)}return}
  state.syncing=true; setSync("Menyinkronkan…");
+ loadPendingCars().then(pending=>{if(!pending.length)return;pending.forEach(c=>{if(!carById(c.id))state.cars.unshift(c)});if(navigator.onLine===false){state.syncing=false;setSync(pendingSyncText())}renderAll();syncPendingCars()});
  let firstSnap=true;const shownWait=showWait("Tunggu sebentar","Mengambil data katalog dari server…");
  const waitTimer=setTimeout(()=>{if(firstSnap){firstSnap=false;hideWait(shownWait);toast("Server lama merespons. Cek koneksi, data tetap dicoba dimuat.",true)}},30000);
  state.unsubscribe=carsCollection().onSnapshot(snap=>{
@@ -436,12 +477,13 @@ function subscribeCars(){
   const localImgs=new Map();
   state.cars.forEach(c=>c.photos.forEach(p=>{if(p.img)localImgs.set(c.id+":"+p.id,p.img)}));
   remote.forEach(c=>c.photos.forEach(p=>{const img=localImgs.get(c.id+":"+p.id);if(img)p.img=img}));
-  const pending=new Map(state.cars.filter(c=>state.saveTimers.has(c.id)||state.savingCars.has(c.id)||(state.dirtyPhotos.get(c.id)&&state.dirtyPhotos.get(c.id).size)).map(c=>[c.id,c]));
+  const pending=new Map(state.cars.filter(c=>c._pendingSync||state.saveTimers.has(c.id)||state.savingCars.has(c.id)||(state.dirtyPhotos.get(c.id)&&state.dirtyPhotos.get(c.id).size)).map(c=>[c.id,c]));
   const merged=remote.map(c=>pending.get(c.id)||c);
   pending.forEach((c,id)=>{if(!remote.some(r=>r.id===id))merged.unshift(c)});
-  state.cars=merged;state.syncing=false;setSync("Tersinkron",true);
+  state.cars=merged;state.syncing=false;setSync(state.pendingSync.size?"Menyinkronkan "+state.pendingSync.size+" mobil…":"Tersinkron",!state.pendingSync.size);
   if(document.getElementById("srSheet")&&document.getElementById("srSheet").classList.contains("open"))state.pendingRender=true;else renderAll();
- },err=>{if(firstSnap){firstSnap=false;clearTimeout(waitTimer);hideWait(shownWait)}console.warn(err);state.syncing=false;setSync("Sinkron gagal");toast("Gagal mengambil data katalog: "+err.message,true);renderAll()});
+  syncPendingCars();
+ },err=>{if(firstSnap){firstSnap=false;clearTimeout(waitTimer);hideWait(shownWait)}console.warn(err);state.syncing=false;loadPendingCars().then(pending=>{pending.forEach(c=>{if(!carById(c.id))state.cars.unshift(c)});setSync(navigator.onLine===false&&state.pendingSync.size?pendingSyncText():"Sinkron gagal");if(navigator.onLine!==false)toast("Gagal mengambil data katalog: "+err.message,true);renderAll()})});
 }
 function saveCar(car){
  const running=state.savingCars.get(car.id);
@@ -453,8 +495,7 @@ function saveCar(car){
 async function saveCarNow(car){
  car.updatedAt=Date.now();car.version=(car.version||1)+1;
  if(state.mode==="local"){await idbPut(car);setSync("Tersimpan lokal",true);return}
- if(navigator.onLine===false)throw new Error("Offline. Simpan ke katalog tidak diproses. Sambungkan internet dulu.");
- if(!state.user)throw new Error("Belum login Firebase");
+ if(navigator.onLine===false||!state.user){await queuePendingCar(car);return}
  const dirty=new Set(state.dirtyPhotos.get(car.id)||[]);
  const batch=firebase.firestore().batch();
  const ref=carsCollection().doc(car.id);
@@ -468,7 +509,7 @@ async function saveCarNow(car){
  await batch.commit();
  const curDirty=state.dirtyPhotos.get(car.id);
  if(curDirty){dirty.forEach(id=>curDirty.delete(id));if(curDirty.size)scheduleSave(car);else state.dirtyPhotos.delete(car.id)}
- setSync("Tersinkron",true);
+ await clearPendingCar(car);setSync(state.pendingSync.size?"Menunggu sinkron: "+state.pendingSync.size+" mobil":"Tersinkron",!state.pendingSync.size);
 }
 async function loadCarPhotos(car,force){
  if(!car||state.mode!=="firebase"||!state.user)return car;
@@ -499,7 +540,7 @@ async function deleteCarPermanent(car){
    await withTimeout(batch.commit(),30000,"Server lama merespons saat menghapus data. Cek koneksi, lalu coba lagi.");
   }finally{hideWait(shownWait)}
  }
- clearTimeout(state.saveTimers.get(car.id));state.saveTimers.delete(car.id);state.dirtyPhotos.delete(car.id);
+ clearTimeout(state.saveTimers.get(car.id));state.saveTimers.delete(car.id);state.dirtyPhotos.delete(car.id);state.pendingSync.delete(car.id);clearTimeout(state.pendingTimers.get(car.id));state.pendingTimers.delete(car.id);try{await idbDelete(car.id)}catch(e){}
  state.cars=state.cars.filter(c=>c.id!==car.id);
 }
 /* Render katalog */
@@ -529,19 +570,19 @@ function renderCatalog(){
  renderStats();updateSendBar();
  const host=$("catalogHost");
  if(state.syncing){host.innerHTML="";return}
- if(state.mode==="firebase"&&!state.user){host.innerHTML=`<div class="empty"><b>Login dulu</b><p>Masuk dengan akun yang sama di PC dan HP supaya katalognya sama.</p><br><button class="btn btn-accent" type="button" data-action="go-settings">Buka Setelan</button></div>`;return}
+ if(state.mode==="firebase"&&!state.user&&!state.cars.length){host.innerHTML=`<div class="empty"><b>Login dulu</b><p>Masuk dengan akun yang sama di PC dan HP supaya katalognya sama.</p><br><button class="btn btn-accent" type="button" data-action="go-settings">Buka Setelan</button></div>`;return}
  const cars=filteredCars();
  if(!cars.length){host.innerHTML=`<div class="empty"><b>${activeCars().length?"Tidak ada yang cocok":"Katalog masih kosong"}</b><p>${activeCars().length?"Coba ubah pencarian.":"Import Foto langsung dari galeri, atau Import ZIP berisi folder mobil."}</p><br><div class="btn-row" style="justify-content:center"><button class="btn btn-accent" type="button" data-action="import-photo">Import Foto</button><button class="btn btn-muted" type="button" data-action="import-zip">Import ZIP</button><!-- Tambah Mobil dibuang --></div></div>`;return}
  host.innerHTML=`<div class="grid">${cars.map(car=>{const st=carStatus(car),thumb=carThumb(car),info=carMissingInfo(car),selected=state.selectedSend.has(car.id);return `<button type="button" class="car-card${selected?" selected":""}" data-action="${state.selectMode?"toggle-send":"detail"}" data-id="${car.id}">
   ${state.selectMode?`<span class="select-check">${selected?"✓":""}</span>`:""}
   <span class="car-thumb">${thumb?`<img src="${thumb}" alt="${esc(car.name)}" loading="lazy">`:"▦"}</span>
-  <span class="car-meta" style="display:block"><span class="car-name" style="display:block">${esc(car.name)}</span><span class="badge ${st.cls}">${st.label}</span><span class="missing-info">${esc(info.text)}</span>${dotsHtml(car)}</span>
+  <span class="car-meta" style="display:block"><span class="car-name" style="display:block">${esc(car.name)}</span><span class="badge ${st.cls}">${st.label}</span>${car._pendingSync?'<span class="badge warn">Menunggu sinkron</span>':""}<span class="missing-info">${esc(info.text)}</span>${dotsHtml(car)}</span>
  </button>`}).join("")}</div>`;
 }
 function rowHtml(car,trash){
  const st=carStatus(car),thumb=carThumb(car);
  return `<div class="row-card">${thumb?`<img class="row-thumb" src="${thumb}" alt="">`:`<span class="row-thumb"></span>`}
- <div class="grow"><div class="row-title">${esc(car.name)}</div><span class="badge ${st.cls}">${trash?"Di sampah":st.label}</span><div class="muted" style="margin-top:5px">${car.photos.length} foto · ${VIEWS.filter(v=>photoBySide(car,v)).length}/4 sisi</div><div class="missing-info">${esc(carMissingInfo(car).text)}</div></div>
+ <div class="grow"><div class="row-title">${esc(car.name)}</div><span class="badge ${st.cls}">${trash?"Di sampah":st.label}</span>${car._pendingSync?'<span class="badge warn">Menunggu sinkron</span>':""}<div class="muted" style="margin-top:5px">${car.photos.length} foto · ${VIEWS.filter(v=>photoBySide(car,v)).length}/4 sisi</div><div class="missing-info">${esc(carMissingInfo(car).text)}</div></div>
  ${trash?`<button class="btn btn-muted btn-xs" type="button" data-action="restore" data-id="${car.id}">Kembalikan</button><button class="btn btn-danger btn-xs" type="button" data-action="delete-permanent" data-id="${car.id}">Hapus</button>`
  :`<button class="btn btn-accent btn-xs" type="button" data-action="open-editor" data-id="${car.id}">${st.key==="side"?"Atur Sisi":"Kalibrasi"}</button>`}
  </div>`;
@@ -781,7 +822,6 @@ async function previewZipImport(file){
  }catch(e){console.warn(e);hideProgress();toast("Gagal membaca ZIP: "+e.message,true)}
 }
 async function confirmZipImport(){
- if(offlineCatalogWarn("Simpan ke katalog"))return;
  const draft=state.importDraft;if(!draft)return;
  const skipDup=$("skipDupChk")&&$("skipDupChk").checked;
  let list=draft.cars;
@@ -805,13 +845,12 @@ async function confirmZipImport(){
    updateProgress(item.name+" selesai",done/list.length*100,{done,total:list.length});
   }
   state.importDraft=null;renderAll();hideProgress();
-  toast(done+" mobil masuk katalog");
+  toast(done+" mobil masuk katalog"+(navigator.onLine===false||!state.user?", menunggu sinkron":""));
   closeSheet();
  }catch(e){console.warn(e);hideProgress();toast("Import berhenti: "+e.message,true);renderAll();closeSheet()}
 }
 /* Import Foto langsung dari galeri: tiap 4 foto berurutan jadi 1 mobil */
 async function importPhotosDirect(files){
- if(offlineCatalogWarn("Simpan ke katalog"))return;
  const sorted=files.slice().sort((a,b)=>a.name.localeCompare(b.name,"id",{numeric:true}));
  const full=Math.floor(sorted.length/4),sisa=sorted.length%4;
  if(!full){toast("Pilih minimal 4 foto. Tiap 4 foto jadi 1 mobil.",true);return}
@@ -833,7 +872,7 @@ async function importPhotosDirect(files){
    done++;updateProgress("Mobil "+done+" masuk katalog",done/full*100,{done,total:full});
   }
   renderAll();hideProgress();closeSheet();switchView("catalog");
-  toast(done+" mobil masuk katalog"+(sisa?", "+sisa+" foto sisa tidak diimport":""));
+  toast(done+" mobil masuk katalog"+(navigator.onLine===false||!state.user?", menunggu sinkron":"")+(sisa?", "+sisa+" foto sisa tidak diimport":""));
  }catch(e){console.warn(e);hideProgress();toast("Import Foto berhenti: "+e.message,true);renderAll();closeSheet()}
 }
 /* Tambah manual */
@@ -848,7 +887,6 @@ function openManualAdd(){
   <div class="btn-row" style="margin-top:14px"><button class="btn btn-muted" type="button" data-action="close-sheet">Batal</button><button class="btn btn-accent" type="button" data-action="manual-save">Simpan & Atur Sisi</button></div>`,"manual","small");
 }
 async function saveManualAdd(mode){
- if(offlineCatalogWarn("Simpan ke katalog"))return;
  const nameInput=$("manualName");
  const name=((mode&&state.manualPendingName)?state.manualPendingName:(nameInput?nameInput.value:"")||"").trim();
  const files=state.manualDraft?state.manualDraft.files:[];
@@ -880,26 +918,26 @@ async function saveManualAdd(mode){
   photos.forEach(p=>markDirty(car,p.id));
   await saveCar(car);
   state.manualDraft=null;state.manualPendingName="";
-  renderAll();hideProgress();openEditor(car.id,"side");
+  renderAll();hideProgress();if(navigator.onLine===false||!state.user)toast("Mobil tersimpan di perangkat, menunggu sinkron");openEditor(car.id,"side");
  }catch(e){hideProgress();toast("Gagal menyimpan: "+e.message,true)}
 }
 /* Detail & editor */
 async function openDetail(id){
  const car=carById(id);if(!car)return;
  state.selectedId=id;
- const st=carStatus(car),front=photoBySide(car,"depan")||car.photos[0],info=carMissingInfo(car);
+ const st=carStatus(car),front=photoBySide(car,"depan")||car.photos[0],info=carMissingInfo(car),isBulkCar=(()=>{try{return localStorage.getItem("platBulkCatalogId")===car.id}catch(e){return false}})();
  openSheet(`${sheetHead(car.name,st.label+" · Status hanya info")}
   ${front&&(front.thumb||front.img)?`<img class="detail-img" id="detailImg" src="${front.img||front.thumb}" alt="${esc(car.name)}">`:`<div class="empty"><b>Belum ada foto</b></div>`}
   ${dotsHtml(car)}
   <p class="missing-info">${esc(info.text)}</p>
-  <button class="btn btn-accent btn-full" type="button" data-action="send-car" data-id="${car.id}" style="margin-top:10px" ${info.canSend?"":"disabled"}>Kirim ke Nopol Studio</button>
-  <button class="btn btn-contrast btn-full" type="button" data-action="ai-detect-car" data-id="${car.id}" style="margin-top:8px">✦ Deteksi Sisi & Plat</button>
-  <div class="btn-row" style="margin-top:8px">
-   <button class="btn btn-accent" type="button" data-action="open-editor" data-id="${car.id}" data-tab="side">Atur Sisi</button>
-   <button class="btn btn-contrast" type="button" data-action="open-editor" data-id="${car.id}" data-tab="calib">Kalibrasi</button>
-   <button class="btn btn-muted" type="button" data-action="open-editor" data-id="${car.id}" data-tab="preview">Lihat Semua Sisi</button>
+  <button class="btn btn-accent btn-full" type="button" data-action="send-car" data-id="${car.id}" style="margin-top:10px" ${info.canSend?"":"disabled"}>${isBulkCar?"Perbarui di Bulk":"Kirim ke Bulk"}</button>
+  <button class="btn btn-ai-outline btn-full" type="button" data-action="ai-detect-car" data-id="${car.id}" style="margin-top:8px">✦ Deteksi Sisi & Plat</button>
+  <div class="btn-row detail-actions" style="margin-top:8px">
+   <button class="btn btn-muted" type="button" data-action="open-editor" data-id="${car.id}" data-tab="side">Atur Sisi</button>
+   <button class="btn btn-muted" type="button" data-action="open-editor" data-id="${car.id}" data-tab="calib">Kalibrasi</button>
+   <button class="btn btn-muted" type="button" data-action="open-editor" data-id="${car.id}" data-tab="preview">Semua Sisi</button>
   </div>
-  <div class="btn-row" style="margin-top:8px">
+  <div class="btn-row detail-actions" style="margin-top:8px">
    <button class="btn btn-muted" type="button" data-action="export-car" data-id="${car.id}">Export Paket Mobil</button>
    <button class="btn btn-danger" type="button" data-action="trash-car" data-id="${car.id}">Hapus ke Sampah</button>
   </div>`,"detail","wide");
@@ -941,7 +979,7 @@ function renderEditor(scrollTop){
  else if(state.editorTab==="calib")body=calibEditorHtml(car);
  else body=previewHtml(car);
  openSheet(`
-  <div class="sheet-head"><div class="grow"><h2>${esc(car.name)}</h2><p><span class="badge ${st.cls}">${st.label}</span> <span class="muted">Status hanya info</span></p></div>
+  <div class="sheet-head"><div class="grow"><h2>${esc(car.name)}</h2><p><span class="badge ${st.cls}">${st.label}</span>${car._pendingSync?' <span class="badge warn">Menunggu sinkron</span>':""} <span class="muted">Status hanya info</span></p></div>
   <button class="icon-act" type="button" data-action="detail" data-id="${car.id}" aria-label="Detail"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
   <button class="icon-act" type="button" data-action="close-sheet" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   ${editorTabs(car)}
@@ -1109,7 +1147,7 @@ function calibEditorHtml(car){
   <div class="calib-tools">
    <label class="toggle-tile"><span>Sembunyikan plat di sisi ini</span><input type="checkbox" id="hidePlateChk" ${c.hidden?"checked":""}><i class="toggle-pill"></i></label>
    <button type="button" class="btn btn-muted calib-ganti" data-action="replace-photo" data-photo="${photo.id}">↻ Ganti</button>
-   <button type="button" class="icon-act danger calib-trash" data-action="delete-photo" data-photo="${photo.id}" title="Hapus gambar" aria-label="Hapus gambar"[STRIPPED 12 bytes]"i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+   <button type="button" class="icon-act danger calib-trash" data-action="delete-photo" data-photo="${photo.id}" title="Hapus gambar" aria-label="Hapus gambar"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
   </div>
   <div class="nudge-bar"><span>Geser Presisi (0.5%)</span><div class="nudge-btns">
    <button type="button" data-action="nudge-calib" data-dx="-0.5" data-dy="0" aria-label="Geser kiri">←</button>
@@ -1385,6 +1423,7 @@ async function runAiForCar(car,force,opts){
  return changed;
 }
 async function aiMass(){
+ if(offlineCatalogWarn("AI Massal"))return;
  const cars=activeCars().filter(c=>carStatus(c).rank<4);
  if(!cars.length)return toast("Tidak ada antrean AI");
  try{aiSettings()}catch(e){toast(e.message,true);gotoSettings();return}
@@ -1403,7 +1442,7 @@ async function aiMass(){
 }
 async function aiDetectSingle(car){
  if(!car||car.deletedAt)return;
- if(offlineCatalogWarn("Simpan ke katalog"))return;
+ if(offlineCatalogWarn("Deteksi AI"))return;
  try{aiSettings()}catch(e){toast(e.message,true);closeSheet();gotoSettings();return}
  if(!car.photos.length)return toast("Mobil ini belum ada foto",true);
  state.aiCancel=false;
@@ -1491,7 +1530,7 @@ async function importBackup(meta,zip){
   car.photos.forEach(p=>markDirty(car,p.id));
   await saveCar(car);done++;
  }
- updateProgress("Selesai",100,{done,total:meta.cars.length});renderAll();hideProgress();closeSheet();toast(done+" mobil dari backup diimport");
+ updateProgress("Selesai",100,{done,total:meta.cars.length});renderAll();hideProgress();closeSheet();toast(done+" mobil dari backup diimport"+(navigator.onLine===false||!state.user?", menunggu sinkron":""));
 }
 /* Plate asset index: plat putih repo, trim sama seperti index.html */
 const PLATE_PUTIH_URL="./plat_putih.png";
@@ -1640,8 +1679,7 @@ async function handleAction(action,el){
   const c=carById(id);if(!c)return;
   if(state.selectedSend.has(id))state.selectedSend.delete(id);
   else{
-   /* semua mobil boleh dipilih, termasuk yang belum rapi */
-   /* batas 10 hanya berlaku saat kirim ke Nopol */
+   /* long-press sekarang hanya untuk hapus massal, semua mobil boleh dipilih */
    state.selectedSend.add(id);
   }
   renderCatalog();return;
@@ -1666,7 +1704,7 @@ async function handleAction(action,el){
  }
  if(action==="logout"){await firebase.auth().signOut();toast("Logout");return}
  if(!car)return;
- if(["restore","trash-car","delete-permanent","clear-side","delete-photo","replace-photo","swap-side","swap-side-to","nudge-calib","center-calib","ai-calib-one","ai-calib-all"].includes(action)&&offlineCatalogWarn("Simpan ke katalog"))return;
+ if(["delete-permanent","ai-calib-one","ai-calib-all"].includes(action)&&offlineCatalogWarn(action==="delete-permanent"?"Hapus permanen":"Kalibrasi AI"))return;
  if(action==="restore"){car.deletedAt=null;scheduleSave(car);renderAll();toast("Mobil dikembalikan");return}
  if(action==="trash-car"){
   if(await askConfirm("Hapus ke Sampah?",car.name+" bisa dikembalikan dari menu Sampah.","Hapus")){
@@ -1777,11 +1815,7 @@ onDoc("pointerdown",e=>{
   if(navigator.vibrate)navigator.vibrate(15);
   if(!state.selectMode){state.selectMode=true;state.selectedSend.clear()}
   const c=carById(id);
-  if(c&&!state.selectedSend.has(id)){
-   if(!carMissingInfo(c).canSend)toast("Belum bisa dipilih: sisi foto belum diatur.",true);
-   else if(state.selectedSend.size>=10)toast("Maksimal 10 mobil sekali kirim.",true);
-   else state.selectedSend.add(id);
-  }
+  if(c&&!state.selectedSend.has(id))state.selectedSend.add(id);
   renderCatalog();
  },450);
  window.addEventListener("pointermove",move,{passive:true});
@@ -1809,12 +1843,11 @@ $("searchInput").addEventListener("input",e=>{state.query=e.target.value;renderC
 $("sortSelect").addEventListener("change",e=>{state.sort=e.target.value;renderCatalog()});
 $("importZipBtn").addEventListener("click",()=>$("zipInput").click());
 $("importPhotoBtn").addEventListener("click",()=>{state.photoPick={type:"import-direct"};$("photoInput").multiple=true;$("photoInput").click()});
-/* tombol Tambah Mobil dan Pilih untuk Nopol dibuang dari katalog */
+/* long-press katalog hanya untuk hapus massal */
 $("cancelSendBtn").addEventListener("click",()=>{state.selectMode=false;state.selectedSend.clear();renderCatalog()});
-$("sendSelectedBtn").addEventListener("click",()=>sendCarsToIndex(Array.from(state.selectedSend)));
 $("deleteSelectedBtn").addEventListener("click",deleteSelectedCars);
-window.addEventListener("offline",()=>{if(state.mode==="firebase")setSync("Offline, belum tersimpan")});
-window.addEventListener("online",()=>{state.offlineWarned=false;state.dirtyPhotos.forEach((photos,carId)=>{const car=carById(carId);if(car)scheduleSave(car)});if(state.mode==="firebase"&&state.user)setSync("Tersinkron",true)});
+window.addEventListener("offline",()=>{if(state.mode==="firebase")setSync(state.pendingSync.size?pendingSyncText():"Offline")});
+window.addEventListener("online",()=>{state.offlineWarned=false;syncPendingCars();state.dirtyPhotos.forEach((photos,carId)=>{const car=carById(carId);if(car&&!car._pendingSync)scheduleSave(car)})});
 /* tombol AI Massal katalog dibuang, tetap ada di Antrean */
 $("queueAiBtn").addEventListener("click",aiMass);
 
@@ -1834,7 +1867,6 @@ $("photoInput").addEventListener("change",async e=>{
    return;
   }
   const car=carById(pick.carId);if(!car)return;
-  if(offlineCatalogWarn("Simpan ke katalog"))return;
   showProgress("Memproses Foto",car.name,0,false,{done:0,total:files.length});
   if(pick.type==="replace"){
    const old=car.photos.find(p=>p.id===pick.photoId);

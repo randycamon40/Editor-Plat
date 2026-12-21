@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#e9ecf1">
-<title>Nopol Studio Pro — Kanvas</title>
+<title>Nopol Studio Pro — Showroom</title>
 <!-- Bootstrap tema: harus inline & jalan SEBELUM CSS supaya tidak kedip terang-gelap. -->
 <script>
 try {
@@ -16,7 +16,7 @@ try {
 </script>
 <link rel="stylesheet" href="./style.css">
 </head>
-<body data-page="studio" data-active-tab="studio">
+<body data-page="showroom" data-active-tab="showroom">
 <!-- INDEX = KERANGKA SAJA. Isi tiap menu ada di file JS-nya (lihat core.js). -->
 <header class="topbar">
   <div class="topbar-inner">
@@ -24,14 +24,14 @@ try {
       <div class="logo-badge" aria-hidden="true"><svg class="i"><use href="#i-plate"/></svg></div>
       <div class="logo-text"><h1>Nopol Studio</h1><span>Pro Editor</span></div>
     </div>
-    <span class="status-pill" id="templateChip"><i class="dot"></i><b>Draft Mode</b></span>
+    <span class="status-pill" id="templateChip"><i class="dot"></i><b>Belum Pilih Mobil</b></span>
     <a class="icon-act" href="#" data-tab="settings" title="Buka Setelan" aria-label="Buka Setelan"><svg class="i"><use href="#n-gear"/></svg></a>
   </div>
 
 </header>
 <main class="workspace">
   <div class="col-group">
-    <section class="panel active" id="panel-studio" data-panel="studio"></section>
+    <section class="panel" id="panel-studio" data-panel="studio"></section>
     <section class="panel" id="panel-plat" data-panel="plat"></section>
     <section class="panel" id="panel-preset" data-panel="preset"></section>
   </div>
@@ -39,18 +39,17 @@ try {
     <section class="panel" id="panel-bulk" data-panel="bulk"></section>
     <section class="panel" id="panel-csv" data-panel="csv"></section>
     <section class="panel" id="panel-history" data-panel="history"></section>
-    <section class="panel" id="panel-showroom" data-panel="showroom"></section>
+    <section class="panel active" id="panel-showroom" data-panel="showroom"></section>
     <section class="panel" id="panel-settings" data-panel="settings"></section>
   </div>
 </main>
 <nav class="dock-nav" id="bottomNav" aria-label="Navigasi utama">
-  <a class="dock-btn on" data-tab="studio" href="#" aria-current="page"><span class="nv-ic"><svg class="i"><use href="#n-canvas"/></svg></span>Kanvas</a>
+  <a class="dock-btn on" data-tab="showroom" href="#" aria-current="page"><span class="nv-ic"><svg class="i"><use href="#n-showroom"/></svg></span>Showroom</a>
   <a class="dock-btn" data-tab="plat" href="#"><span class="nv-ic"><svg class="i"><use href="#n-plate"/></svg></span>Plat</a>
   <a class="dock-btn" data-tab="preset" href="#"><span class="nv-ic"><svg class="i"><use href="#n-tune"/></svg></span>Preset</a>
   <a class="dock-btn" data-tab="bulk" href="#"><span class="nv-ic"><svg class="i"><use href="#n-stack"/></svg><span class="counter-pill" id="navBadge" hidden>0</span></span>Bulk</a>
   <a class="dock-btn" data-tab="csv" href="#"><span class="nv-ic"><svg class="i"><use href="#i-csv"/></svg></span>CSV</a>
   <a class="dock-btn" data-tab="history" href="#"><span class="nv-ic"><svg class="i"><use href="#n-vault"/></svg></span>Vault</a>
-  <a class="dock-btn" data-tab="showroom" href="#"><span class="nv-ic"><svg class="i"><use href="#n-showroom"/></svg></span>Showroom</a>
 </nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
@@ -64,6 +63,7 @@ if (typeof JSZip === "undefined") { document.write('<script src="./jszip.min.js"
 if (typeof localforage === "undefined") { document.write('<script src="./localforage.min.js"><\/script>'); }
 if (typeof XLSX === "undefined") { document.write('<script src="./xlsx.full.min.js"><\/script>'); }
 </script>
+<script src="./animasi-header.js"></script>
 <script type="module" src="./core.js"></script>
 </body>
 </html>

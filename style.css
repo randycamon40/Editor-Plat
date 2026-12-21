@@ -83,6 +83,27 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.015em}
 .tabs-seg button{border:0;background:transparent;min-height:38px;border-radius:10px;font-size:13px;font-weight:700;color:var(--text-2);display:flex;align-items:center;justify-content:center;gap:6px}
 .tabs-seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .toggle-tile{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-radius:var(--r-md);background:var(--surface-2);font-size:13.5px;font-weight:600}
+.fld>label.toggle-tile{display:flex}
+/* ACCORDION ANIMASI HEADER */
+.ha-acc{border-radius:var(--r-md);background:var(--surface-2);padding:4px 12px 10px}
+.ha-head{display:flex;align-items:center;gap:10px}
+.ha-title{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:9px 0;text-align:left;color:var(--text);cursor:pointer}
+.ha-name{font-size:13.5px;font-weight:700;white-space:nowrap}
+.ha-sub{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ha-title .chev{margin-left:auto;flex-shrink:0}
+.ha-switch{position:relative;display:flex;flex-shrink:0;cursor:pointer}
+.ha-switch input{position:absolute;opacity:0;pointer-events:none}
+.ha-switch input:checked+.toggle-pill{background:var(--ac)}
+.ha-switch input:checked+.toggle-pill::after{transform:translateX(16px)}
+.ha-panel{padding-top:10px;border-top:1px dashed var(--border-strong)}
+.ha-panel[hidden]{display:none}
+.ha-panel.ha-off{opacity:.45;pointer-events:none}
+.ha-panel .fld{margin-bottom:12px}
+.ha-seg{display:grid;gap:3px;padding:3px;border-radius:var(--r-md);background:var(--surface-3)}
+.ha-seg2{grid-template-columns:repeat(2,1fr)}
+.ha-seg3{grid-template-columns:repeat(3,1fr)}
+.ha-seg button{border:0;background:transparent;min-height:34px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--text-2);cursor:pointer}
+.ha-seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .toggle-tile.inline{flex:1;padding:8px 12px;font-size:12.5px}
 .toggle-tile input{position:absolute;opacity:0;pointer-events:none}
 .toggle-pill{width:42px;height:24px;border-radius:99px;background:var(--border-strong);position:relative;flex-shrink:0;transition:background .15s}
@@ -766,8 +787,8 @@ a.dock-btn:visited{color:inherit}
 #panel-csv{
   --bg:#f3f4f6;--sf:#ffffff;--sf2:#f8fafc;--sf3:#e2e8f0;
   --tx:#0f172a;--mu:#475569;--mu2:#94a3b8;--bd:#e2e8f0;
-  --pr:#0f766e;--pr-bg:rgba(15,118,110,.1);
-  --ac:#facc15;--ac-hv:#eab308;--ai:#1a1604;
+  --pr:var(--ac);--pr-bg:rgba(var(--ac-rgb),.1);
+  --ac-hv:color-mix(in srgb,var(--ac) 88%,black);--ai:var(--ac-ink);
   --ok:#059669;--ok-bg:rgba(5,150,105,.12);
   --wa:#d97706;--wa-bg:rgba(217,119,6,.12);
   --er:#dc2626;--er-bg:rgba(220,38,38,.12);
@@ -780,8 +801,8 @@ a.dock-btn:visited{color:inherit}
 html[data-theme="dark"] #panel-csv{
   --bg:#0b0d10;--sf:#14171d;--sf2:#1c2028;--sf3:#2a303c;
   --tx:#f1f5f9;--mu:#94a3b8;--mu2:#64748b;--bd:#232832;
-  --pr:#2dd4bf;--pr-bg:rgba(45,212,191,.12);
-  --ac:#facc15;--ac-hv:#fde047;--ai:#1a1604;
+  --pr:var(--ac);--pr-bg:rgba(var(--ac-rgb),.12);
+  --ac-hv:color-mix(in srgb,var(--ac) 88%,white);--ai:var(--ac-ink);
   --ok:#34d399;--ok-bg:rgba(52,211,153,.14);
   --wa:#fbbf24;--wa-bg:rgba(251,191,36,.14);
   --er:#f87171;--er-bg:rgba(248,113,113,.14);
@@ -1359,3 +1380,35 @@ body.progress-lock{overflow:hidden}
   #srSheet .calib-stage .preview{width:auto;max-width:100%;height:auto}
   #srSheet .preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* Showroom jadi beranda, Kanvas tidak lagi dibuka dari nav */
+#panel-studio{display:none!important}
+#templateChip{max-width:44vw;min-width:0}
+#templateChip b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bulk-car-picker{flex:1 1 auto;width:100%;display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.bulk-car-picker:active{transform:scale(.995)}
+.bulk-car-picker img{width:84px;height:56px;object-fit:cover;border-radius:10px;background:var(--stage-bg);flex-shrink:0}
+.bulk-car-meta{flex:1;min-width:0}
+.bulk-car-meta b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bulk-car-meta span{display:block;font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bulk-car-act{flex-shrink:0;padding:7px 10px;border-radius:99px;background:rgba(var(--ac-rgb),.14);color:var(--ac);font-size:12px;font-weight:800}
+.catalog-item{width:100%;border:0;color:var(--text);font:inherit;text-align:left}
+.catalog-item:disabled{cursor:not-allowed}
+.catalog-pick-act{flex-shrink:0;margin-left:auto;padding:7px 10px;border-radius:99px;background:rgba(var(--ac-rgb),.14);color:var(--ac);font-size:12px;font-weight:800}
+.catalog-item.on .catalog-pick-act{background:var(--ac);color:var(--ac-ink)}
+.catalog-item.disabled .catalog-pick-act{background:var(--surface-3);color:var(--text-3)}
+@media(min-width:980px){#bulkCarPickerBtn{width:auto!important;min-width:360px;max-width:520px}}
+/* Tahap 2: status mobil aktif di tab Plat */
+.plat-car-status{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);margin-bottom:12px}
+.plat-car-status:not(.on){border-style:dashed}
+.plat-car-status img{width:84px;height:56px;object-fit:cover;border-radius:10px;background:var(--stage-bg);flex-shrink:0}
+.plat-car-status strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plat-car-status .grow{min-width:0}
+.plat-car-status .grow span{display:block;font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plat-car-status .btn{flex-shrink:0}
+/* Tahap 5: baris Bulk aktif + aksi preview */
+#bulkList .q-item.sel{border-color:var(--ac);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.16)}
+#bulkList .q-actions .icon-act{width:32px;height:32px}
+@media(max-width:389px){#bulkList .q-actions{width:auto}}
+/* Tahap 3: info kalibrasi preset mengikuti warna plat aktif */
+.preset-active-info{font-size:12px;line-height:1.45;color:var(--text-2);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);padding:9px 11px;margin-bottom:10px}
+#presetColorRow .pc-lbl{font-size:11px;font-weight:800}
