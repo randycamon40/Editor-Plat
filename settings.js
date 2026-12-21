@@ -43,8 +43,8 @@ export const html = `      <div class="set-col">
             </div>
             <div class="ha-panel" id="headerAnimPanel" hidden>
               <div class="ctl">
-                <label for="headerAnimSpeed">Kecepatan <output id="headerAnimSpeedVal">Sangat cepat · 2,5x</output></label>
-                <input type="range" id="headerAnimSpeed" min="50" max="250" step="10" value="250">
+                <label for="headerAnimSpeed">Kecepatan <output id="headerAnimSpeedVal">Sedang · 1,0x</output></label>
+                <input type="range" id="headerAnimSpeed" min="50" max="250" step="10" value="100">
               </div>
               <div class="fld">
                 <span class="fld-lbl">Mode Efek</span>
