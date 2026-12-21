@@ -5714,7 +5714,7 @@ document.addEventListener("keydown", e => {
   };
   const hexRgb = h => { const n = parseInt(h.slice(1), 16); return (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255); };
   function applyAccentColor(name) {
-    const c = ACCENT_COLORS[name] || ACCENT_COLORS.amber;
+    const c = ACCENT_COLORS[name] || ACCENT_COLORS.orange;
     const L = "--ac:" + c.s + ";--ac-rgb:" + hexRgb(c.s) + ";--ac-ink:" + (c.i || "#ffffff") + ";";
     const D = "--ac:" + c.d + ";--ac-rgb:" + hexRgb(c.d) + ";--ac-ink:" + (c.i || "#04121a") + ";";
     let css = ":root{" + L + "}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){" + D + "}}:root[data-theme=dark]{" + D + "}";
@@ -5725,8 +5725,8 @@ document.addEventListener("keydown", e => {
     try { localStorage.setItem("platAccent", name); } catch (e) {}
   }
   document.querySelectorAll("#accentColors .sw").forEach(b => b.addEventListener("click", () => applyAccentColor(b.dataset.accent)));
-  let savedAccent = "blue";
-  try { savedAccent = localStorage.getItem("platAccent") || "blue"; } catch (e) {}
+  let savedAccent = "orange";
+  try { savedAccent = localStorage.getItem("platAccent") || "orange"; } catch (e) {}
   applyAccentColor(savedAccent);
   const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   let themeMode = "auto";
