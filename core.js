@@ -786,6 +786,52 @@ document.addEventListener("keydown", e => {
   let activeCarTplId = "";
   let bulkCarTplId = "";
   let carTplBusy = false;
+  function cloneTemplateData(data){
+    if(!data) return null;
+    const out = JSON.parse(JSON.stringify(data));
+    delete out._vaultSnapshot;
+    return out;
+  }
+  function vaultSnapshotMeta(){
+    const meta = templateData && templateData._vaultSnapshot;
+    return meta && VIEWS.some(function(v){ return templateData[v] && templateData[v].img; }) ? meta : null;
+  }
+  function templateThumb(data){
+    if(!data) return "";
+    for(const v of VIEWS){ if(data[v] && data[v].img) return data[v].img; }
+    return "";
+  }
+  function bulkCarStatus(){
+    const snap = vaultSnapshotMeta();
+    if(snap){
+      const local = carTemplates.find(function(t){ return t.id === (snap.carTplId || bulkCarTplId || activeCarTplId); }) ||
+        (snap.catalogId ? carTemplates.find(function(t){ return t.catalogMeta && t.catalogMeta.catalogId === snap.catalogId; }) : null) || null;
+      const catalogId = snap.catalogId || (local && local.catalogMeta && local.catalogMeta.catalogId) || "";
+      const name = snap.name || (local && local.name) || brandFromTemplate(templateData) || "Mobil dari Vault";
+      const sub = local && catalogId ? "Dari Vault • Snapshot saat disimpan • Terhubung Showroom" :
+        local ? "Dari Vault • Snapshot saat disimpan • Mobil lokal" :
+        "Dari Vault • Tidak terhubung Showroom";
+      return { kind: "vault", name: name, sub: sub, data: templateData, tpl: local, catalogId: catalogId, connected: !!(local && catalogId) };
+    }
+    const tpl = bulkTpl();
+    if(!tpl) return null;
+    let sub = carTplViewsCount(tpl) + " sudut";
+    try{
+      const info = catalogInfoFromData(tpl.data);
+      if(info && info.text) sub = info.text;
+    }catch(e){}
+    const catalogId = (tpl.catalogMeta && tpl.catalogMeta.catalogId) || "";
+    return { kind: "local", name: tpl.name || "Mobil", sub: sub, data: tpl.data, tpl: tpl, catalogId: catalogId, connected: !!catalogId };
+  }
+  function bulkVaultMetaForSave(){
+    const status = bulkCarStatus();
+    const snap = vaultSnapshotMeta();
+    return {
+      carTplId: (status && status.tpl ? status.tpl.id : "") || (snap ? snap.carTplId : "") || bulkCarTplId || activeCarTplId || "",
+      catalogId: status ? status.catalogId : "",
+      carName: status ? status.name : ""
+    };
+  }
   function bulkTpl(){
     if(bulkCarTplId){
       var _b = carTemplates.find(function(t){ return t.id === bulkCarTplId; });
@@ -798,12 +844,15 @@ document.addEventListener("keydown", e => {
     return null;
   }
   function bulkTemplateData(){
+    if(vaultSnapshotMeta()) return templateData;
     var _t = bulkTpl();
     return _t ? _t.data : templateData;
   }
   async function applyBulkCarTpl(id){
     var tpl = carTemplates.find(function(t){ return t.id === id; });
     if(!tpl || !tpl.data) return false;
+    var _prevBulkCarTplId = bulkCarTplId;
+    var _hadVaultSnapshot = !!vaultSnapshotMeta();
     var _snapViewBulk = JSON.parse(JSON.stringify(viewData));
     var _snapTplBulk = templateData ? JSON.parse(JSON.stringify(templateData)) : null;
     var _snapViewNameBulk = currentView;
@@ -813,7 +862,13 @@ document.addEventListener("keydown", e => {
     try{ await lsSet("platBulkCarTplId", bulkCarTplId); }catch(e){}
     try{ setActiveTipe(brandFromTemplate(tpl.data) || tpl.name || ""); }catch(e){}
     updateTemplateUI();
-    try{ if(typeof _snapViewBulk !== "undefined"){ viewData = _snapViewBulk; templateData = _snapTplBulk; currentView = _snapViewNameBulk; loadViewState(); } }catch(e){}
+    try{ if(typeof _snapViewBulk !== "undefined"){ viewData = _snapViewBulk; templateData = _snapTplBulk; if(templateData) delete templateData._vaultSnapshot; currentView = _snapViewNameBulk; loadViewState(); } }catch(e){}
+    if(_hadVaultSnapshot || (_prevBulkCarTplId && _prevBulkCarTplId !== tpl.id)){
+      activeVaultIndex = -1;
+      try{ await lsSet("platActiveVaultIndex", -1); }catch(e){}
+      if(_hadVaultSnapshot){ try{ await saveTemplate(); }catch(e){} }
+      updateTemplateUI();
+    }
     showToast('Bulk sekarang pakai "' + tpl.name + '" ✓ Antrean tetap ' + bulkItems.length + ' nopol');
     return true;
   }
@@ -854,27 +909,28 @@ document.addEventListener("keydown", e => {
   function renderCarTplSelect(){
     const sel = $("carTemplateSelect");
     if(!sel) return;
+    const _status = bulkCarStatus();
+    const _snapOption = _status && _status.kind === "vault" && !_status.tpl ?
+      '<option value="__vault_snapshot__" disabled>' + esc(_status.name) + ' • Dari Vault</option>' : "";
     if(!carTemplates.length){
-      if(activeCarTplId) { activeCarTplId = ""; persistActiveCarTplId(); }
-      sel.innerHTML = '<option value="">Belum ada mobil dipilih</option>';
-      sel.value = "";
+      if(activeCarTplId && !_status) { activeCarTplId = ""; persistActiveCarTplId(); }
+      sel.innerHTML = _snapOption || '<option value="">Belum ada mobil dipilih</option>';
+      sel.value = _snapOption ? "__vault_snapshot__" : "";
     } else {
       const _bulk = bulkTpl();
-      sel.innerHTML = '<option value="">— Pilih Mobil untuk Bulk —</option>' + carTemplates.map(function(t){
+      sel.innerHTML = '<option value="">— Pilih Mobil untuk Bulk —</option>' + _snapOption + carTemplates.map(function(t){
         return '<option value="' + esc(t.id) + '">' + esc(t.name) + ' • ' + carTplViewsCount(t) + ' sudut</option>';
       }).join("");
-      sel.value = _bulk ? _bulk.id : "";
+      sel.value = _bulk ? _bulk.id : (_snapOption ? "__vault_snapshot__" : "");
     }
     const _pk = $("bulkCarPickerBtn");
     if(_pk){
-      const _a = bulkTpl();
-      const _thumb = _a ? carTplThumb(_a) : "";
-      const _info = _a && typeof catalogInfoFromData === "function" ? catalogInfoFromData(_a.data) : null;
+      const _thumb = _status ? templateThumb(_status.data) : "";
       _pk.innerHTML = (_thumb ? '<img src="' + esc(_thumb) + '" alt="">' : '') +
-        '<span class="bulk-car-meta"><b>' + esc(_a ? _a.name : "Belum ada mobil dipilih") + '</b><span>' + esc(_a ? ((_info && _info.text) || (carTplViewsCount(_a) + " sudut")) : "Tap untuk pilih dari katalog") + '</span></span>' +
-        '<span class="bulk-car-act">' + (_a ? "Ganti" : "Pilih") + '</span>';
+        '<span class="bulk-car-meta"><b>' + esc(_status ? _status.name : "Belum ada mobil dipilih") + '</b><span>' + esc(_status ? _status.sub : "Tap untuk pilih dari katalog") + '</span></span>' +
+        '<span class="bulk-car-act">' + (_status ? "Ganti" : "Pilih") + '</span>';
       try{
-        const _catalogId = _a && _a.catalogMeta && _a.catalogMeta.catalogId ? _a.catalogMeta.catalogId : "";
+        const _catalogId = _status ? _status.catalogId : "";
         if(_catalogId) localStorage.setItem("platBulkCatalogId", _catalogId); else localStorage.removeItem("platBulkCatalogId");
       }catch(e){}
     }
@@ -909,7 +965,7 @@ document.addEventListener("keydown", e => {
         (thumb ? '<img class="car-tpl-thumb" src="' + thumb + '" alt="">' : '<div class="car-tpl-thumb"></div>') +
         '<div class="car-tpl-meta"><b>Mobil #' + (carTemplates.indexOf(t)+1) + ' \u2022 ' + esc(t.name) + (isActive ? ' \u2022 Aktif' : '') + (_isCatalog ? ' \u2022 Katalog' : '') + '</b><span>' + carTplViewsCount(t) + ' sudut \u2022 ' + esc(t.updatedAt ? new Date(t.updatedAt).toLocaleDateString("id-ID", {day:"numeric", month:"short", year:"numeric"}) : "") + (_info ? '<br>' + esc(_info.text) : '') + '</span></div>' +
         '<div class="car-tpl-actions">' +
-          '<button type="button" class="btn btn-accent btn-xs" data-car-act="use" data-id="' + esc(t.id) + '">' + (isActive ? 'Dipakai' : 'Pakai') + '</button>' +
+          '<button type="button" class="btn btn-accent btn-xs" data-car-act="use" data-id="' + esc(t.id) + '">' + (isActive ? (vaultSnapshotMeta() ? 'Pakai Terbaru' : 'Dipakai') : 'Pakai') + '</button>' +
           '<button type="button" class="car-tpl-x" data-car-act="del" data-id="' + esc(t.id) + '" title="Hapus template" aria-label="Hapus ' + esc(t.name) + '">\u00d7</button>' +
         '</div></div>';
     }).join("");
@@ -923,7 +979,7 @@ document.addEventListener("keydown", e => {
       const cat = carTemplates.find(function(t){ return t.id === activeCarTplId; });
       if(cat && cat.catalogMeta && cat.catalogMeta.catalogId){
         VIEWS.forEach(function(v){ if(templateData[v]) templateData[v].brand = cat.name; });
-        cat.data = JSON.parse(JSON.stringify(templateData));
+        cat.data = cloneTemplateData(templateData);
         cat.updatedAt = now;
         if(await saveCarTemplates()){ renderCarTplSelect(); renderCarTplList(); }
         return cat;
@@ -933,7 +989,7 @@ document.addEventListener("keydown", e => {
     if(activeCarTplId){
       const ex = carTemplates.find(function(t){ return t.id === activeCarTplId; });
       if(ex && (!wantedName || String(ex.name||"").trim().toLowerCase() === wantedName.toLowerCase())){
-        ex.data = JSON.parse(JSON.stringify(templateData));
+        ex.data = cloneTemplateData(templateData);
         if(wantedName) ex.name = wantedName;
         ex.updatedAt = now;
         if(await saveCarTemplates()){ renderCarTplSelect(); renderCarTplList(); }
@@ -944,7 +1000,7 @@ document.addEventListener("keydown", e => {
     if(wantedName && !activeDraftId){
       const same = carTemplates.find(function(t){ return String(t.name||"").trim().toLowerCase() === wantedName.toLowerCase(); });
       if(same){
-        same.data = JSON.parse(JSON.stringify(templateData));
+        same.data = cloneTemplateData(templateData);
         same.updatedAt = now;
         activeCarTplId = same.id;
         await persistActiveCarTplId();
@@ -956,7 +1012,7 @@ document.addEventListener("keydown", e => {
     if(carTemplates.length >= CAR_TPL_LIMIT){
       showToast("Sudah " + carTemplates.length + " template mobil. Hapus yang tidak dipakai biar ringan.");
     }
-    const entry = { id: "car_" + now + "_" + Math.random().toString(36).slice(2,7), name: carTplUniqueName(wantedName || ("Mobil Baru " + (carTemplates.length + 1))), data: JSON.parse(JSON.stringify(templateData)), createdAt: now, updatedAt: now };
+    const entry = { id: "car_" + now + "_" + Math.random().toString(36).slice(2,7), name: carTplUniqueName(wantedName || ("Mobil Baru " + (carTemplates.length + 1))), data: cloneTemplateData(templateData), createdAt: now, updatedAt: now };
     carTemplates.push(entry);
     activeCarTplId = entry.id;
     await persistActiveCarTplId();
@@ -973,7 +1029,7 @@ document.addEventListener("keydown", e => {
       if(!ok){ renderCarTplSelect(); return false; }
     }
     const prevTpl = templateData;
-    templateData = JSON.parse(JSON.stringify(tpl.data));
+    templateData = cloneTemplateData(tpl.data);
     VIEWS.forEach(function(v){ viewData[v] = Object.assign(defaultState(), tpl.data[v] || {}); });
     const first = VIEWS.find(function(v){ return viewData[v].img; });
     if(first) currentView = first;
@@ -995,7 +1051,7 @@ document.addEventListener("keydown", e => {
   function syncCanvasTabsFromTemplates(){
     if(!carTemplates || !carTemplates.length){ multiMode = false; multiCars = []; multiIndex = 0; try{ multiRender(); }catch(e){} return; }
     multiCars = carTemplates.map(function(tpl, idx){
-      return { id: tpl.id, draftId: "", catalogId: (tpl.catalogMeta && tpl.catalogMeta.catalogId) || "", name: tpl.name || ("Mobil #" + (idx+1)), photos: [], data: JSON.parse(JSON.stringify(tpl.data || {})), visited: true };
+      return { id: tpl.id, draftId: "", catalogId: (tpl.catalogMeta && tpl.catalogMeta.catalogId) || "", name: tpl.name || ("Mobil #" + (idx+1)), photos: [], data: cloneTemplateData(tpl.data || {}), visited: true };
     });
     var _prevIdx = multiIndex;
     var _ai = multiCars.findIndex(function(c){ return c.id === activeCarTplId; });
@@ -1006,8 +1062,10 @@ document.addEventListener("keydown", e => {
   async function deleteCarTemplateById(id, opts){
     opts=opts||{};
     var tpl=carTemplates.find(function(x){ return x.id===id; }); if(!tpl) return false;
+    var _vaultSnapDel = vaultSnapshotMeta();
+    var _isVaultSnapLocal = !!(_vaultSnapDel && (_vaultSnapDel.carTplId === id || bulkCarTplId === id || activeCarTplId === id));
     if(!opts.silent){
-      var ok=await askConfirm("Hapus Mobil Lokal?", 'Mobil "'+tpl.name+'" akan dihapus dari Bulk. Mobil di katalog Showroom dan nopol di Vault tidak ikut terhapus.', "Hapus Mobil");
+      var ok=await askConfirm("Hapus Mobil Lokal?", _isVaultSnapLocal ? 'Salinan lokal "'+tpl.name+'" akan dihapus. Antrean Bulk tetap memakai snapshot Vault dan tetap bisa export. Mobil di katalog Showroom dan nopol di Vault tidak ikut terhapus.' : 'Mobil "'+tpl.name+'" akan dihapus dari Bulk. Mobil di katalog Showroom dan nopol di Vault tidak ikut terhapus.', "Hapus Mobil");
       if(!ok) return false;
     }
     var wasActive=(activeCarTplId===id);
@@ -1015,6 +1073,18 @@ document.addEventListener("keydown", e => {
     var delIdx=carTemplates.findIndex(function(x){ return x.id===id; });
     carTemplates=carTemplates.filter(function(x){ return x.id!==id; });
     if(!(await saveCarTemplates())) return false;
+    if(_isVaultSnapLocal){
+      bulkCarTplId=""; activeCarTplId="";
+      try{ await lsSet("platBulkCarTplId",""); }catch(e){}
+      await persistActiveCarTplId();
+      _vaultSnapDel.carTplId=""; _vaultSnapDel.local=false; _vaultSnapDel.connected=false;
+      try{ await saveTemplate(); }catch(e){}
+      try{ localStorage.removeItem("platBulkCatalogId"); }catch(e){}
+      renderCarTplSelect(); renderCarTplList(); multiRender();
+      updateTemplateUI(); renderBulk();
+      showToast("Mobil lokal dihapus ✓ Bulk tetap pakai snapshot Vault");
+      return true;
+    }
     if(!carTemplates.length){
       bulkCarTplId=""; try{ await lsSet("platBulkCarTplId",""); }catch(e){}
       templateData=null; bulkItems=[]; activeCarTplId=""; await persistActiveCarTplId();
@@ -1048,9 +1118,10 @@ document.addEventListener("keydown", e => {
       const storedBulk = await lsGet("platBulkCarTplId", "");
       bulkCarTplId = typeof storedBulk === "string" && carTemplates.some(function(t){ return t.id === storedBulk; }) ? storedBulk : activeCarTplId;
       // Migrasi: library kosong tapi sudah ada template aktif lama -> jadikan 1 template, jangan hapus yang lama.
-      if(!carTemplates.length && templateData && VIEWS.some(function(v){ return templateData[v] && templateData[v].img; })){
+      // Snapshot Vault tidak dimigrasi jadi mobil lokal.
+      if(!carTemplates.length && templateData && !vaultSnapshotMeta() && VIEWS.some(function(v){ return templateData[v] && templateData[v].img; })){
         const nm = carTplNameForCurrent() || "Mobil Baru 1";
-        const entry = { id: "car_" + Date.now() + "_" + Math.random().toString(36).slice(2,7), name: nm, data: JSON.parse(JSON.stringify(templateData)), createdAt: Date.now(), updatedAt: Date.now() };
+        const entry = { id: "car_" + Date.now() + "_" + Math.random().toString(36).slice(2,7), name: nm, data: cloneTemplateData(templateData), createdAt: Date.now(), updatedAt: Date.now() };
         carTemplates.push(entry);
         activeCarTplId = entry.id;
         bulkCarTplId = entry.id;
@@ -1065,7 +1136,7 @@ document.addEventListener("keydown", e => {
       if(carTemplates.length && !templateData && (activeCarTplId || bulkCarTplId)){
         var _t = carTemplates.find(function(x){ return x.id===bulkCarTplId; }) || carTemplates.find(function(x){ return x.id===activeCarTplId; });
         if(_t && _t.data){
-          templateData=JSON.parse(JSON.stringify(_t.data));
+          templateData=cloneTemplateData(_t.data);
           VIEWS.forEach(function(v){ viewData[v]=Object.assign(defaultState(), _t.data[v]||{}); });
           activeCarTplId=_t.id; await persistActiveCarTplId();
           try{ await saveTemplate(); }catch(e){}
@@ -1287,16 +1358,17 @@ document.addEventListener("keydown", e => {
     const cars = catalogState.cars.filter(function(c){ return !q || catalogNorm(c.name).indexOf(q) !== -1; });
     if(!cars.length) return '<p class="sheet-text">Tidak ada mobil yang cocok.</p>';
     const bulk = bulkTpl();
-    const bulkCatalogId = bulk && bulk.catalogMeta && bulk.catalogMeta.catalogId ? bulk.catalogMeta.catalogId : "";
+    const bulkStatus = bulkCarStatus();
+    const bulkCatalogId = bulkStatus ? bulkStatus.catalogId : "";
     return cars.map(function(car){
       const info = catalogInfoFromMeta(car);
       const local = catalogLocalById(car.id);
       const isBulk = !!bulkCatalogId && bulkCatalogId === car.id;
       const sameName = !local && carTemplates.some(function(t){ return catalogNorm(t.name) === catalogNorm(car.name); });
-      const action = !info.canTake ? "Belum Bisa" : isBulk ? "Perbarui" : bulk ? "Ganti" : "Pilih";
+      const action = !info.canTake ? "Belum Bisa" : isBulk ? "Perbarui" : bulkStatus ? "Ganti" : "Pilih";
       return '<button type="button" class="car-tpl-item catalog-item' + (isBulk ? ' on' : '') + (info.canTake ? '' : ' disabled') + '" data-catalog-pick-id="' + esc(car.id) + '"' + (info.canTake ? '' : ' disabled') + '>' +
         (car.thumbnail ? '<img class="car-tpl-thumb" src="' + esc(car.thumbnail) + '" alt="">' : '<div class="car-tpl-thumb"></div>') +
-        '<div class="car-tpl-meta"><b>' + esc(car.name || "Tanpa nama") + (car._localPending ? ' • Menunggu sinkron' : isBulk ? ' • Sedang di Bulk' : sameName ? ' • Nama sama dengan mobil lokal' : '') + '</b><span>' + esc((car._localPending ? 'Dari antrean offline Showroom • ' : '') + info.text) + '</span></div>' +
+        '<div class="car-tpl-meta"><b>' + esc(car.name || "Tanpa nama") + (car._localPending ? ' • Menunggu sinkron' : isBulk ? (bulkStatus && bulkStatus.kind === "vault" ? ' • Snapshot Vault di Bulk' : ' • Sedang di Bulk') : sameName ? ' • Nama sama dengan mobil lokal' : '') + '</b><span>' + esc((car._localPending ? 'Dari antrean offline Showroom • ' : '') + info.text) + '</span></div>' +
         '<span class="catalog-pick-act">' + action + '</span>' +
       '</button>';
     }).join("");
@@ -1325,7 +1397,7 @@ document.addEventListener("keydown", e => {
       const candidates = carTemplates.filter(function(t){ return catalogDataImagesMatch(t.data, ref); });
       entry = candidates.find(function(t){ return t.id === activeCarTplId; }) || candidates[0] || (editorOpen ? carTemplates.find(function(t){ return t.id === activeCarTplId; }) : null) || null;
     }
-    return { data: JSON.parse(JSON.stringify(data)), entry: entry, meta: catalogMetaOf(entry) };
+    return { data: cloneTemplateData(data), entry: entry, meta: catalogMetaOf(entry) };
   }
   function catalogSaveHtml(){
     const src = catalogCurrentSource();
@@ -1783,7 +1855,7 @@ document.addEventListener("keydown", e => {
 
   function templateBrand(){ for(const v of VIEWS){ const b=(templateData&&templateData[v]&&templateData[v].brand)||(viewData[v]&&viewData[v].brand); if(b&&String(b).trim().toLowerCase()!=="tidak diketahui") return titleCaseTipe(b); } return ""; }
   function normTipeKey(s){ return String(s||"").trim().toLowerCase().replace(/\s+/g, " "); }
-  function getAITipe(){ const _bt = bulkTpl(); if(_bt && _bt.catalogMeta && _bt.catalogMeta.catalogId) return _bt.name || ""; if(_bt && _bt.data){ const _bb = brandFromTemplate(_bt.data); if(_bb) return _bb; } const tb=templateBrand(); if(tb) return tb; if(activeTipeMobil && String(activeTipeMobil).trim() && String(activeTipeMobil).trim().toLowerCase()!=="tidak diketahui") return titleCaseTipe(activeTipeMobil); return ""; }
+  function getAITipe(){ const _snap = vaultSnapshotMeta(); if(_snap) return _snap.name || brandFromTemplate(templateData) || ""; const _bt = bulkTpl(); if(_bt && _bt.catalogMeta && _bt.catalogMeta.catalogId) return _bt.name || ""; if(_bt && _bt.data){ const _bb = brandFromTemplate(_bt.data); if(_bb) return _bb; } const tb=templateBrand(); if(tb) return tb; if(activeTipeMobil && String(activeTipeMobil).trim() && String(activeTipeMobil).trim().toLowerCase()!=="tidak diketahui") return titleCaseTipe(activeTipeMobil); return ""; }
   function brandFromTemplate(tpl){ if(!tpl) return ""; for(const v of VIEWS){ const b=tpl[v] && tpl[v].brand; if(b && String(b).trim() && String(b).trim().toLowerCase()!=="tidak diketahui") return titleCaseTipe(b); } return ""; }
   function vaultNameForPlates(plates){ try { return mostFrequentTipe(plates || []) || ""; } catch (e) { return ""; } }
   function aiVaultNameForPlates(plates){ const ai=getAITipe(); if(ai) return ai; return vaultNameForPlates(plates); }
@@ -2609,7 +2681,13 @@ document.addEventListener("keydown", e => {
     editIndex = -1;
     cancelEditUI();
     activeCarTplId = "";
+    bulkCarTplId = "";
+    activeVaultIndex = -1;
+    bulkStartNumber = 1;
     try { await persistActiveCarTplId(); } catch (e) {}
+    try { await lsSet("platBulkCarTplId", ""); } catch (e) {}
+    try { await lsSet("platActiveVaultIndex", -1); } catch (e) {}
+    try { await lsSet("platBulkStartNum", 1); } catch (e) {}
     try { await lsRemove(TEMPLATE_STORAGE_KEY); } catch (e) {}
     try { await lsRemove(BULK_STORAGE_KEY); } catch (e) {}
     VIEWS.forEach(v => viewData[v] = defaultState(v));
@@ -2791,18 +2869,16 @@ document.addEventListener("keydown", e => {
       `<figure><img src="${esc(_bt[v].img)}" alt="Template ${VIEW_LABEL[v]}"><figcaption>${VIEW_LABEL[v]}</figcaption></figure>`
     ).join("");
   }
-  function renderPlatCarStatus(bulkCar) {
+  function renderPlatCarStatus() {
     const box = $("platCarStatus"); if (!box) return;
+    const status = bulkCarStatus();
     const name = $("platCarName"), sub = $("platCarSub"), btn = $("btnPlatPickCar"), thumb = $("platCarThumb");
-    box.classList.toggle("on", !!bulkCar);
-    if (name) name.textContent = bulkCar ? bulkCar.name : "Belum ada mobil dipilih";
-    if (sub) {
-      const info = bulkCar && typeof catalogInfoFromData === "function" ? catalogInfoFromData(bulkCar.data) : null;
-      sub.textContent = bulkCar ? ((info && info.text) || "Mobil ini yang dipakai untuk antrean Bulk") : "Pilih mobil dari katalog dulu, baru nopol bisa masuk Bulk";
-    }
-    if (btn) btn.textContent = bulkCar ? "Ganti" : "Pilih Mobil";
+    box.classList.toggle("on", !!status);
+    if (name) name.textContent = status ? status.name : "Belum ada mobil dipilih";
+    if (sub) sub.textContent = status ? status.sub : "Pilih mobil dari katalog dulu, baru nopol bisa masuk Bulk";
+    if (btn) btn.textContent = status ? "Ganti" : "Pilih Mobil";
     if (thumb) {
-      const src = bulkCar ? carTplThumb(bulkCar) : "";
+      const src = status ? templateThumb(status.data) : "";
       thumb.hidden = !src;
       if (src && thumb.getAttribute("src") !== src) thumb.src = src;
     }
@@ -2810,13 +2886,13 @@ document.addEventListener("keydown", e => {
   function updateTemplateUI() { updateTemplateUICore(); }
   function updateTemplateUICore() {
     const locked = !!templateData;
-    const bulkCar = bulkTpl();
-    const hasBulkCar = !!bulkCar;
+    const bulkStatus = bulkCarStatus();
+    const hasBulkCar = !!bulkStatus;
     const hasItems = bulkItems.length > 0;
-    setChip($("templateChip"), locked || hasBulkCar, bulkCar ? bulkCar.name : "");
+    setChip($("templateChip"), locked || hasBulkCar, bulkStatus ? bulkStatus.name : "");
     $("lockCanvasBtn").hidden = locked || !VIEWS.some(v => viewData[v].img);
     $("bulkActions").hidden = false;
-    renderPlatCarStatus(bulkCar);
+    renderPlatCarStatus();
     $("pasteBtn").hidden = !(locked || hasBulkCar);
     $("btnSortBulk").hidden = bulkItems.length < 2;
     $("btnCopyList").hidden = !bulkItems.length;
@@ -2863,9 +2939,41 @@ document.addEventListener("keydown", e => {
   });
   $("lockCanvasBtn").addEventListener("click", () => { const _b = $("lockTemplateBtn"); if (_b) _b.click(); });
   $("unlockTemplateBtn").addEventListener("click", async () => {
-    const _selCar = carTemplates.find(function(x){ return x.id === (bulkCarTplId || activeCarTplId); });
-    const _selName = _selCar ? _selCar.name : "";
-    const ok = await askConfirm("Kosongkan Bulk & Lepas Mobil Ini?", _selName ? ("Antrean Bulk akan dikosongkan dan \"" + _selName + "\" akan dilepas dari Bulk. Mobil di katalog Showroom tetap aman.") : "Antrean Bulk akan dikosongkan. Tidak ada mobil yang dipilih.", "Kosongkan & Lepas");
+    const _vaultSnap = vaultSnapshotMeta();
+    const _selCar = _vaultSnap ? null : carTemplates.find(function(x){ return x.id === (bulkCarTplId || activeCarTplId); });
+    const _selName = _vaultSnap ? _vaultSnap.name : (_selCar ? _selCar.name : "");
+    const ok = await askConfirm("Kosongkan Bulk & Lepas Mobil Ini?", _vaultSnap ? ("Antrean Bulk akan dikosongkan dan mobil snapshot Vault \"" + _selName + "\" akan dilepas dari Bulk. Vault asal dan mobil di Showroom tetap aman.") : _selName ? ("Antrean Bulk akan dikosongkan dan \"" + _selName + "\" akan dilepas dari Bulk. Mobil di katalog Showroom tetap aman.") : "Antrean Bulk akan dikosongkan. Tidak ada mobil yang dipilih.", "Kosongkan & Lepas");
+    if (ok && _vaultSnap) {
+      bulkItems = [];
+      templateData = null;
+      bulkCarTplId = "";
+      activeCarTplId = "";
+      activeVaultIndex = -1;
+      editIndex = -1;
+      bulkPreviewIndex = -1;
+      bulkStartNumber = 1;
+      editorOpen = false;
+      activeTipeMobil = "";
+      refreshBulkTipeLine();
+      await persistActiveCarTplId();
+      try{ await lsSet("platBulkCarTplId", ""); }catch(e){}
+      await lsSet("platActiveVaultIndex", -1);
+      await lsSet("platBulkStartNum", 1);
+      await lsRemove(TEMPLATE_STORAGE_KEY);
+      await lsRemove(BULK_STORAGE_KEY);
+      VIEWS.forEach(v => viewData[v] = defaultState());
+      currentView = "depan";
+      cancelEditUI();
+      nomorEl.value = "";
+      bulanEl.value = "";
+      tahunEl.value = "";
+      setPlateColor("#ffffff", "Putih", true);
+      updateTemplateUI();
+      loadViewState();
+      setTab("bulk");
+      showToast("Bulk dikosongkan & mobil Vault dilepas ✓");
+      return;
+    }
     if (ok && !_selCar && carTemplates.length) {
       bulkItems = [];
       activeVaultIndex = -1;
@@ -2935,17 +3043,22 @@ document.addEventListener("keydown", e => {
   async function editorLoadCar(id, persistCurrent) {
     const tpl = carTemplates.find(function (t) { return t.id === id; });
     if (!tpl || !tpl.data) return false;
-    if (persistCurrent && activeCarTplId && VIEWS.some(function (v) { return viewData[v].img; })) {
+    if (persistCurrent && activeCarTplId && !vaultSnapshotMeta() && VIEWS.some(function (v) { return viewData[v].img; })) {
       const ex = carTemplates.find(function (t) { return t.id === activeCarTplId; });
       if (ex) { const snap = JSON.parse(JSON.stringify(viewData)); snap._formDefaults = currentFormItem(); ex.data = snap; ex.updatedAt = Date.now(); try { await saveCarTemplates(); } catch (e) {} }
     }
-    templateData = JSON.parse(JSON.stringify(tpl.data));
+    const _hadVaultSnapshot = !!vaultSnapshotMeta();
+    templateData = cloneTemplateData(tpl.data);
     VIEWS.forEach(function (v) { viewData[v] = Object.assign(defaultState(), tpl.data[v] || {}); });
     const first = VIEWS.find(function (v) { return viewData[v].img; });
     if (first) currentView = first;
     activeCarTplId = id; bulkCarTplId = id;
     try { await persistActiveCarTplId(); } catch (e) {}
     try { await lsSet("platBulkCarTplId", bulkCarTplId); } catch (e) {}
+    if (_hadVaultSnapshot) {
+      activeVaultIndex = -1;
+      try { await lsSet("platActiveVaultIndex", -1); } catch (e) {}
+    }
     try { await saveTemplate(); } catch (e) {}
     try { setActiveTipe(tpl.name || ""); } catch (e) {}
     try { loadViewState(); } catch (e) {}
@@ -2962,7 +3075,7 @@ document.addEventListener("keydown", e => {
     updateTemplateUI();
     if (editorOpen) {
       loadViewState();
-      if (carTemplates.length > 1) editorLoadCar(bulkCarTplId || activeCarTplId || carTemplates[0].id, false);
+      if (carTemplates.length > 1 && !vaultSnapshotMeta()) editorLoadCar(bulkCarTplId || activeCarTplId || carTemplates[0].id, false);
     }
   });
   $("updateTemplateBtn").addEventListener("click", async () => {
@@ -3660,24 +3773,48 @@ document.addEventListener("keydown", e => {
       renderHistory();
       showToast("Arsip Vault dihapus");
     } else if (act === "load_batch") {
-      // Muat Vault langsung tanpa konfirmasi.
+      const _vaultName = batch.name || `Antrean #${historyBatches.length - idx}`;
+      const _vaultCount = Array.isArray(batch.plates) ? batch.plates.length : 0;
+      if (bulkItems.length) {
+        const okLoad = await askConfirm("Timpa Bulk Saat Ini?", "Bulk sekarang berisi " + bulkItems.length + " nopol. Muat Vault \"" + _vaultName + "\" (" + _vaultCount + " nopol) akan mengganti seluruh isi Bulk. Vault asal tetap aman.", "Ya, Timpa Bulk");
+        if (!okLoad) return;
+      }
       const prevBulk = JSON.parse(JSON.stringify(bulkItems));
       const prevTpl = templateData ? JSON.parse(JSON.stringify(templateData)) : null;
       const prevView = JSON.parse(JSON.stringify(viewData));
       const prevStartNum = bulkStartNumber;
+      const prevBulkCarTplId = bulkCarTplId;
+      const prevActiveCarTplId = activeCarTplId;
+      const prevActiveVaultIndex = activeVaultIndex;
+      const prevActiveTipeMobil = activeTipeMobil;
+      const prevBulkPreviewIndex = bulkPreviewIndex;
       bulkItems = Array.isArray(batch.plates) ? JSON.parse(JSON.stringify(batch.plates)) : [];
-      { const _vb = brandFromTemplate(batch.template); if(_vb) setActiveTipe(_vb); else { activeTipeMobil = templateBrand() || activeTipeMobil || ""; refreshBulkTipeLine(); } }
+      { const _vb = batch.carName || brandFromTemplate(batch.template); if(_vb) setActiveTipe(_vb); else { activeTipeMobil = ""; refreshBulkTipeLine(); } }
       editIndex = -1;
+      bulkPreviewIndex = -1;
       cancelEditUI();
       if (batch.startNumber !== undefined) {
         bulkStartNumber = Number.isFinite(Number(batch.startNumber)) ? Number(batch.startNumber) : 1;
         await lsSet("platBulkStartNum", bulkStartNumber);
       }
-      if (batch.template) {
-        templateData = JSON.parse(JSON.stringify(batch.template));
-        bulkCarTplId = (batch.carTplId && carTemplates.some(function(t){ return t.id === batch.carTplId; })) ? batch.carTplId : "";
+      if (batch.template && VIEWS.some(function(v){ return batch.template[v] && batch.template[v].img; })) {
+        const _localTpl = (batch.carTplId && carTemplates.find(function(t){ return t.id === batch.carTplId; })) ||
+          (batch.catalogId && typeof catalogLocalById === "function" ? catalogLocalById(batch.catalogId) : null) || null;
+        const _catalogId = batch.catalogId || (_localTpl && _localTpl.catalogMeta && _localTpl.catalogMeta.catalogId) ||
+          (batch.template._vaultSnapshot && batch.template._vaultSnapshot.catalogId) || "";
+        const _carName = batch.carName || brandFromTemplate(batch.template) || (_localTpl && _localTpl.name) || batch.name || "Mobil dari Vault";
+        templateData = cloneTemplateData(batch.template);
+        templateData._vaultSnapshot = {
+          name: _carName,
+          carTplId: _localTpl ? _localTpl.id : (batch.carTplId || ""),
+          catalogId: _catalogId,
+          local: !!_localTpl,
+          connected: !!(_localTpl && _catalogId)
+        };
+        bulkCarTplId = _localTpl ? _localTpl.id : "";
         try{ await lsSet("platBulkCarTplId", bulkCarTplId); }catch(e){}
-        if (bulkCarTplId) { activeCarTplId = bulkCarTplId; try{ await persistActiveCarTplId(); }catch(e){} } else { activeCarTplId = ""; try{ await persistActiveCarTplId(); }catch(e){} }
+        activeCarTplId = bulkCarTplId;
+        try{ await persistActiveCarTplId(); }catch(e){}
         VIEWS.forEach(v => { viewData[v] = Object.assign(defaultState(), templateData[v] || {}); });
         const first = VIEWS.find(v => viewData[v].img);
         if (first) currentView = first;
@@ -3691,6 +3828,10 @@ document.addEventListener("keydown", e => {
         }
       } else {
         templateData = null;
+        bulkCarTplId = "";
+        activeCarTplId = "";
+        try{ await lsSet("platBulkCarTplId", ""); }catch(e){}
+        try{ await persistActiveCarTplId(); }catch(e){}
         VIEWS.forEach(v => { viewData[v] = defaultState(); });
         currentView = "depan";
       }
@@ -3701,19 +3842,29 @@ document.addEventListener("keydown", e => {
         loadViewState();
         if (templateData) {
           setTab("bulk");
-          showToast("Template & Antrean dimuat ✓");
+          showToast(vaultSnapshotMeta() && !vaultSnapshotMeta().local ? "Antrean Vault dimuat • Mobil dari Vault, tetap bisa export ✓" : "Template & Antrean dimuat ✓");
         } else {
           setTab("studio");
-          showToast("Data dimuat. Kunci template dulu untuk export!");
+          showToast("Data dimuat. Pilih mobil dulu untuk export!");
         }
       } else {
         bulkItems = prevBulk;
         templateData = prevTpl;
         viewData = prevView;
         bulkStartNumber = prevStartNum;
+        bulkCarTplId = prevBulkCarTplId;
+        activeCarTplId = prevActiveCarTplId;
+        activeVaultIndex = prevActiveVaultIndex;
+        activeTipeMobil = prevActiveTipeMobil;
+        bulkPreviewIndex = prevBulkPreviewIndex;
+        refreshBulkTipeLine();
         await lsSet("platBulkStartNum", bulkStartNumber);
+        try{ await lsSet("platBulkCarTplId", bulkCarTplId); }catch(e){}
+        try{ await persistActiveCarTplId(); }catch(e){}
+        await lsSet("platActiveVaultIndex", activeVaultIndex);
         await saveBulkData();
         await saveTemplate();
+        updateTemplateUI();
         loadViewState();
         showToast("Gagal memuat antrean.", true);
       }
@@ -4636,13 +4787,16 @@ document.addEventListener("keydown", e => {
       if (saveToVault && exportGroups.length > 0) {
         const prevBatches = JSON.parse(JSON.stringify(historyBatches));
         const prevIndex = activeVaultIndex;
+        const _vaultMeta = bulkVaultMetaForSave();
         const newBatch = {
           id: Date.now().toString(),
           name: getDefaultBatchName() || undefined,
           date: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
           plates: JSON.parse(JSON.stringify(exportGroups[0].plates)),
-          template: (bulkTemplateData() || templateData) ? JSON.parse(JSON.stringify(bulkTemplateData() || templateData)) : null,
-          carTplId: bulkCarTplId || activeCarTplId || "",
+          template: cloneTemplateData(bulkTemplateData() || templateData),
+          carTplId: _vaultMeta.carTplId,
+          catalogId: _vaultMeta.catalogId,
+          carName: _vaultMeta.carName,
           startNumber: bulkStartNumber
         };
         historyBatches.unshift(newBatch);
@@ -5349,7 +5503,7 @@ document.addEventListener("keydown", e => {
     // Kunci: templateData = data mobil yang sedang dibuka, editor ditutup. multiMode & multiCars TIDAK dihapus.
     var _curTpl = carTemplates.find(function(x){ return x.id===_curSavedId; });
     if(_curTpl && _curTpl.data){
-      templateData = JSON.parse(JSON.stringify(_curTpl.data));
+      templateData = cloneTemplateData(_curTpl.data);
       templateData._formDefaults = currentFormItem();
       await saveTemplate();
       VIEWS.forEach(function(v){ viewData[v] = Object.assign(defaultState(), _curTpl.data[v] || {}); });
@@ -5370,8 +5524,8 @@ document.addEventListener("keydown", e => {
     const sel = $("carTemplateSelect");
     if(sel) sel.addEventListener("change", async () => {
       const id = sel.value;
-      if(!id) { renderCarTplSelect(); return; }
-      if(id === bulkCarTplId) return;
+      if(!id || id === "__vault_snapshot__") { renderCarTplSelect(); return; }
+      if(id === bulkCarTplId && !vaultSnapshotMeta()) return;
       if(carTplBusy) { renderCarTplSelect(); return; }
       carTplBusy = true;
       try{ await applyBulkCarTpl(id); }catch(e){ renderCarTplSelect(); }
@@ -5603,9 +5757,12 @@ document.addEventListener("keydown", e => {
       if (update) {
         const prevBatches = JSON.parse(JSON.stringify(historyBatches));
         const prevIndex = activeVaultIndex;
+        const _vaultMeta = bulkVaultMetaForSave();
         historyBatches[activeVaultIndex].plates = JSON.parse(JSON.stringify(bulkItems));
-        historyBatches[activeVaultIndex].template = (bulkTemplateData() || templateData) ? JSON.parse(JSON.stringify(bulkTemplateData() || templateData)) : null;
-        historyBatches[activeVaultIndex].carTplId = bulkCarTplId || activeCarTplId || "";
+        historyBatches[activeVaultIndex].template = cloneTemplateData(bulkTemplateData() || templateData);
+        historyBatches[activeVaultIndex].carTplId = _vaultMeta.carTplId;
+        historyBatches[activeVaultIndex].catalogId = _vaultMeta.catalogId;
+        historyBatches[activeVaultIndex].carName = _vaultMeta.carName;
         historyBatches[activeVaultIndex].date = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
         historyBatches[activeVaultIndex].startNumber = bulkStartNumber;
         if (!historyBatches[activeVaultIndex].nameCustom) historyBatches[activeVaultIndex].name = aiVaultNameForPlates(bulkItems) || "";
@@ -5614,13 +5771,16 @@ document.addEventListener("keydown", e => {
         return;
       }
     }
+    const _vaultMeta = bulkVaultMetaForSave();
     const newBatch = {
       id: Date.now().toString(),
       name: getDefaultBatchName() || undefined,
       date: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }),
       plates: JSON.parse(JSON.stringify(bulkItems)),
-      template: (bulkTemplateData() || templateData) ? JSON.parse(JSON.stringify(bulkTemplateData() || templateData)) : null,
-      carTplId: bulkCarTplId || activeCarTplId || "",
+      template: cloneTemplateData(bulkTemplateData() || templateData),
+      carTplId: _vaultMeta.carTplId,
+      catalogId: _vaultMeta.catalogId,
+      carName: _vaultMeta.carName,
       startNumber: bulkStartNumber
     };
     historyBatches.unshift(newBatch);
