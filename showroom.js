@@ -320,11 +320,22 @@ function carStatus(car){
  return{key:"ready",label:"Rapi",cls:"ok",rank:4};
 }
 function carColor(car){
- const kata=String(car&&car.name||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean);
+ const nama=String(car&&car.name||"");
+ const pisah=nama.split(/\s+-\s+/);
+ const sumber=pisah.length>1?pisah[pisah.length-1]:nama;
+ const kata=sumber.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean);
  while(kata.length>1&&["metalik","metallic","mutiara","pearl","mica","doff","matte","glossy","solid","tua","muda"].includes(kata[kata.length-1]))kata.pop();
- if(kata.length>=2&&kata[kata.length-2]==="abu"&&kata[kata.length-1]==="abu")return"Abu-abu";
  const map={hitam:"Hitam",black:"Hitam",putih:"Putih",white:"Putih",silver:"Silver",perak:"Silver",abu:"Abu-abu",grey:"Abu-abu",gray:"Abu-abu",merah:"Merah",red:"Merah",maroon:"Maroon",biru:"Biru",blue:"Biru",hijau:"Hijau",green:"Hijau",kuning:"Kuning",yellow:"Kuning",oranye:"Oranye",orange:"Oranye",coklat:"Coklat",cokelat:"Coklat",brown:"Coklat",gold:"Gold",emas:"Gold",krem:"Krem",cream:"Krem",pink:"Pink",ungu:"Ungu",purple:"Ungu",tosca:"Tosca",toska:"Tosca",bronze:"Bronze",beige:"Beige"};
- return map[kata[kata.length-1]]||"";
+ const warna=[];
+ let i=kata.length;
+ while(i>0&&warna.length<3){
+  if(i>=2&&kata[i-2]==="abu"&&kata[i-1]==="abu"){if(warna[0]!=="Abu-abu")warna.unshift("Abu-abu");i-=2;continue}
+  const w=map[kata[i-1]];
+  if(!w)break;
+  if(warna[0]!==w)warna.unshift(w);
+  i--;
+ }
+ return warna.join(" ");
 }
 function renderColorChips(){
  const host=$("colorChips");if(!host)return;
