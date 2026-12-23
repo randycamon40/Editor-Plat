@@ -1388,8 +1388,11 @@ document.addEventListener("keydown", e => {
       const isBulk = !!bulkCatalogId && bulkCatalogId === car.id;
       const sameName = !local && carTemplates.some(function(t){ return catalogNorm(t.name) === catalogNorm(car.name); });
       const action = !info.canTake ? "Belum Bisa" : isBulk ? "Perbarui" : bulkStatus ? "Ganti" : "Pilih";
+      const metas = Array.isArray(car.photosMeta) ? car.photosMeta : [];
+      const frontMeta = metas.find(function(p){ return p && p.side === "depan" && p.thumb; }) || metas.find(function(p){ return p && p.thumb; });
+      const thumb = car.thumbnail || (frontMeta ? frontMeta.thumb : "");
       return '<button type="button" class="car-tpl-item catalog-item' + (isBulk ? ' on' : '') + (info.canTake ? '' : ' disabled') + '" data-catalog-pick-id="' + esc(car.id) + '"' + (info.canTake ? '' : ' disabled') + '>' +
-        (car.thumbnail ? '<img class="car-tpl-thumb" src="' + esc(car.thumbnail) + '" alt="">' : '<div class="car-tpl-thumb"></div>') +
+        (thumb ? '<img class="car-tpl-thumb" src="' + esc(thumb) + '" alt="" loading="lazy">' : '<div class="car-tpl-thumb" style="display:grid;place-items:center;background:var(--surface-3);color:var(--text-3)">▦</div>') +
         '<div class="car-tpl-meta"><b>' + esc(car.name || "Tanpa nama") + (car._localPending ? ' • Menunggu sinkron' : isBulk ? (bulkStatus && bulkStatus.kind === "vault" ? ' • Snapshot Vault di Bulk' : ' • Sedang di Bulk') : sameName ? ' • Nama sama dengan mobil lokal' : '') + '</b><span>' + esc((car._localPending ? 'Dari antrean offline Showroom • ' : '') + info.text) + '</span></div>' +
         '<span class="catalog-pick-act">' + action + '</span>' +
       '</button>';
