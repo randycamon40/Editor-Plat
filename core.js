@@ -1376,8 +1376,8 @@ document.addEventListener("keydown", e => {
       '<div class="btn-pair"><button type="button" class="btn btn-accent" data-catalog-act="login">Login</button><button type="button" class="btn btn-muted" data-catalog-act="register">Daftar</button></div>';
   }
   function catalogListHtml(){
-    const q = catalogNorm(catalogState.query);
-    const cars = catalogState.cars.filter(function(c){ return !q || catalogNorm(c.name).indexOf(q) !== -1; });
+    const kata = catalogNorm(catalogState.query).replace(/[^a-z0-9]+/g, " ").split(" ").filter(Boolean);
+    const cars = catalogState.cars.filter(function(c){ const nama = catalogNorm(c.name).replace(/[^a-z0-9]+/g, " "); return kata.every(function(k){ return nama.indexOf(k) !== -1; }); });
     if(!cars.length) return '<p class="sheet-text">Tidak ada mobil yang cocok.</p>';
     const bulk = bulkTpl();
     const bulkStatus = bulkCarStatus();
