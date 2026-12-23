@@ -161,7 +161,7 @@ document.getElementById('bottomNav').insertAdjacentHTML('afterend', overlaysHtml
         const i = (y * w + x) * 4;
         const a = data[i + 3];
         if (a <= 10) return true;
-        return data[i] >= 242 && data[i + 1] >= 242 && data[i + 2] >= 242;
+        return data[i] >= 170 && data[i + 1] >= 170 && data[i + 2] >= 170;
       };
       const rowWhite = (y, x0, x1) => {
         let white = 0, total = 0;
@@ -200,13 +200,13 @@ document.getElementById('bottomNav').insertAdjacentHTML('afterend', overlaysHtml
         const img = await loadPlatePng(url);
         if (!img) continue;
         const trimmed = trimPlatePng(img) || trimTransparent(img, 0, 0);
-        if (trimmed) trimmedUrlCache[url] = trimmed.toDataURL("image/png");
+        if (trimmed) { trimmedUrlCache[url] = trimmed.toDataURL("image/png"); try { applyPlate(); queueMini(); } catch (e) {} try { if (typeof queuePresetPreview === "function") queuePresetPreview(); else if (typeof renderPresetPreview === "function") renderPresetPreview(); } catch (e) {} }
       } catch (e) {}
     }
     try {
       const fImg = await loadPlatePng(FRAME_PLAT_URL);
       if (fImg) {
-        const fTrim = trimTransparent(fImg, 0, 0);
+        const fTrim = trimPlatePng(fImg) || trimTransparent(fImg, 0, 0);
         if (fTrim) trimmedUrlCache[FRAME_PLAT_URL] = fTrim.toDataURL("image/png");
       }
     } catch (e) {}
@@ -1889,16 +1889,47 @@ document.addEventListener("keydown", e => {
   function displayTipeForItem(it){ return csvTipeForItem(it); }
   function csvTipeRaw(s){ return String(s || "").trim().replace(/\s+/g, " "); }
   function warnaMobilOf(it){ return String((it && it.warnaMobil) || "").trim(); }
-  function warnaMobilHex(name){
-    const map = { "putih":"#ffffff", "hitam":"#111318", "silver":"#c7ccd4", "abu-abu":"#8a93a3", "abu abu":"#8a93a3", "grey":"#8a93a3", "gray":"#8a93a3", "merah":"#dc2626", "maroon":"#7f1d1d", "biru":"#2563eb", "biru tua":"#1e3a8a", "biru muda":"#38bdf8", "hijau":"#16a34a", "kuning":"#eab308", "oranye":"#f97316", "orange":"#f97316", "coklat":"#92400e", "cokelat":"#92400e", "gold":"#d4af37", "emas":"#d4af37", "krem":"#e7dcc3", "cream":"#e7dcc3", "pink":"#ec4899", "ungu":"#9333ea", "tosca":"#14b8a6", "bronze":"#b08d57", "champagne":"#e6d3a3", "beige":"#d6c7a8" };
-    return map[String(name || "").trim().toLowerCase()] || "#9aa3b2";
+  const WARNA_MOBIL_MAP = { "putih":"#ffffff", "hitam":"#111318", "silver":"#c7ccd4", "abu-abu":"#8a93a3", "abu abu":"#8a93a3", "abuabu":"#8a93a3", "grey":"#8a93a3", "gray":"#8a93a3", "merah":"#dc2626", "maroon":"#7f1d1d", "marun":"#7f1d1d", "biru":"#2563eb", "biru tua":"#1e3a8a", "biru muda":"#38bdf8", "hijau":"#16a34a", "kuning":"#eab308", "oranye":"#f97316", "orange":"#f97316", "coklat":"#92400e", "cokelat":"#92400e", "gold":"#d4af37", "emas":"#d4af37", "krem":"#e7dcc3", "cream":"#e7dcc3", "pink":"#ec4899", "ungu":"#9333ea", "tosca":"#14b8a6", "bronze":"#b08d57", "champagne":"#e6d3a3", "beige":"#d6c7a8" };
+  function warnaMobilHex(name){ return WARNA_MOBIL_MAP[String(name || "").trim().toLowerCase()] || "#9aa3b2"; }
+  function warnaMobilParts(name){
+    const s = String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if(!s || s === "-") return [];
+    if(WARNA_MOBIL_MAP[s]) return [WARNA_MOBIL_MAP[s]];
+    const words = s.split(/[\s\/-]+/).filter(Boolean);
+    const parts = [];
+    for(let i = 0; i < words.length;){
+      const two = words.slice(i, i + 2).join(" ");
+      if(WARNA_MOBIL_MAP[two]){ parts.push(WARNA_MOBIL_MAP[two]); i += 2; continue; }
+      if(WARNA_MOBIL_MAP[words[i]]) parts.push(WARNA_MOBIL_MAP[words[i]]);
+      i++;
+    }
+    return parts;
+  }
+  function warnaMobilBg(name){
+    const parts = warnaMobilParts(name);
+    if(!parts.length) return "#9aa3b2";
+    if(parts.length === 1) return parts[0];
+    const step = 100 / parts.length;
+    return "linear-gradient(90deg," + parts.map((hex, i) => hex + " " + (i * step) + "% " + ((i + 1) * step) + "%").join(",") + ")";
+  }
+  function warnaPlatBadgeHtml(it){
+    const name = String((it && (it.warnaName || nameFor(it.warna))) || "").trim() || "-";
+    const bg = (it && it.warna) || "#ffffff";
+    const fg = (it && it.warnaTeks) || (isDark(bg) ? "#ffffff" : "#111318");
+    return `<span title="Plat ${esc(name)}" style="display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:54px;min-height:0;box-sizing:border-box;padding:0 8px;border-radius:99px;background:${esc(bg)};color:${esc(fg)};border:1px solid rgba(0,0,0,.2);font-size:9px;font-weight:800;letter-spacing:.06em;line-height:1">PLAT</span>`;
   }
   function warnaMobilBadgeHtml(it){
-    const w = warnaMobilOf(it); if(!w) return "";
-    return `<div style="display:flex;justify-content:center;margin-top:3px"><span style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;background:var(--surface-2,#f3f5f8);color:var(--text-2,#4a5468);font-size:11px;font-weight:750;line-height:1.45"><i style="width:9px;height:9px;border-radius:50%;background:${warnaMobilHex(w)};border:1px solid rgba(0,0,0,.2);flex-shrink:0"></i>${esc(w)}</span></div>`;
+    const w = warnaMobilOf(it);
+    if(!w) return `<span title="Mobil -" style="display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:54px;min-height:0;box-sizing:border-box;padding:0 8px;border-radius:99px;background:transparent;color:var(--text-3,#8a93a3);border:1px dashed rgba(0,0,0,.25);font-size:9px;font-weight:800;letter-spacing:.06em;line-height:1">MOBIL</span>`;
+    const parts = warnaMobilParts(w);
+    const bg = warnaMobilBg(w);
+    const fg = parts.length && parts.every(hex => isDark(hex)) ? "#ffffff" : "#111318";
+    const shadow = parts.some(hex => isDark(hex)) && parts.some(hex => !isDark(hex)) ? ";text-shadow:0 0 4px rgba(255,255,255,.95),0 0 4px rgba(255,255,255,.95)" : "";
+    return `<span title="Mobil ${esc(w)}" style="display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;min-width:54px;min-height:0;box-sizing:border-box;padding:0 8px;border-radius:99px;background:${esc(bg)};color:${fg}${shadow};border:1px solid rgba(0,0,0,.2);font-size:9px;font-weight:800;letter-spacing:.06em;line-height:1">MOBIL</span>`;
   }
-  function tipeAboveHtml(it){ const label=displayTipeForItem(it) || "-"; return `<div class="plate-mini-tipe-above" title="${esc(label)}">${esc(label)}</div>` + warnaMobilBadgeHtml(it); }
-  function wrapMiniWithTipe(it, aiTipe){ return `<div class="plate-mini-col">${chipHtml(it, true)}</div>`; }
+  function warnaBadgesHtml(it){ return `<div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;align-self:stretch">` + warnaPlatBadgeHtml(it) + warnaMobilBadgeHtml(it) + `</div>`; }
+  function tipeAboveHtml(it){ const label=displayTipeForItem(it) || "-"; return `<div class="plate-mini-tipe-above" title="${esc(label)}">${esc(label)}</div>`; }
+  function wrapMiniWithTipe(it, aiTipe){ return `<div class="plate-mini-col" style="display:flex;flex-direction:row !important;align-items:stretch;gap:8px;width:auto;min-width:0">${chipHtml(it, true)}${warnaBadgesHtml(it)}</div>`; }
   function refreshBulkTipeLine(){ return; }
   function setActiveTipe(v){ const s=String(v||"").trim(); if(s && s.toLowerCase()!=="tidak diketahui") activeTipeMobil = titleCaseTipe(s); else if(!s) activeTipeMobil=""; refreshBulkTipeLine(); }
   function clearActiveTipeOnEmpty(){ if(bulkItems.length) return; activeTipeMobil=templateBrand()||""; refreshBulkTipeLine(); }
@@ -4584,7 +4615,7 @@ document.addEventListener("keydown", e => {
         }
         const _fRaw = await loadPlatePng(FRAME_PLAT_URL);
         if (_fRaw) {
-          if (!trimmedPlateCache[FRAME_PLAT_URL]) trimmedPlateCache[FRAME_PLAT_URL] = trimTransparent(_fRaw, 0, 0) || _fRaw;
+          if (!trimmedPlateCache[FRAME_PLAT_URL]) trimmedPlateCache[FRAME_PLAT_URL] = trimPlatePng(_fRaw) || trimTransparent(_fRaw, 0, 0) || _fRaw;
           const _fTrim = trimmedPlateCache[FRAME_PLAT_URL];
           const _frameW = Number.isFinite(Number(st.frameW)) ? Number(st.frameW) : 105;
           const _frameH = Number.isFinite(Number(st.frameH)) ? Number(st.frameH) : 125;
@@ -5973,9 +6004,9 @@ document.addEventListener("keydown", e => {
     renderBulkCore();
     try {
       const host = $("bulkChips"); if (!host) return;
-      const c = {};
-      bulkItems.forEach(it => { const n = it.warnaName || nameFor(it.warna); (c[n] = c[n] || { n: 0, hex: it.warna }).n++; });
-      host.innerHTML = Object.keys(c).map(k => '<span class="cchip"><i style="background:' + esc(c[k].hex) + '"></i>' + esc(k) + ' ' + c[k].n + '</span>').join("");
+      const c = {}, cMobil = {};
+      bulkItems.forEach(it => { const n = it.warnaName || nameFor(it.warna); (c[n] = c[n] || { n: 0, hex: it.warna }).n++; const wm = warnaMobilOf(it) || "-"; (cMobil[wm] = cMobil[wm] || { n: 0, hex: warnaMobilBg(wm) }).n++; });
+      host.innerHTML = Object.keys(c).sort((a,b) => c[b].n - c[a].n).map(k => '<span class="cchip"><i style="background:' + esc(c[k].hex) + '"></i><span style="font-size:9px;font-weight:800;letter-spacing:.06em;opacity:.65">PLAT</span> ' + esc(k) + ' ' + c[k].n + '</span>').join("") + Object.keys(cMobil).sort((a,b) => cMobil[b].n - cMobil[a].n).map(k => '<span class="cchip"><i style="background:' + esc(cMobil[k].hex) + '"></i><span style="font-size:9px;font-weight:800;letter-spacing:.06em;opacity:.65">MOBIL</span> ' + esc(k) + ' ' + cMobil[k].n + '</span>').join("");
     } catch (e) {}
     try {
       const body = $("bulkInfoBody"); if (!body) return;
@@ -5992,7 +6023,7 @@ document.addEventListener("keydown", e => {
       html += Object.keys(colors).map(k => '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><i style="width:14px;height:14px;border-radius:50%;background:' + esc(colors[k].hex) + ';border:1px solid rgba(0,0,0,.2);flex-shrink:0"></i><span>' + esc(k) + ' <b>' + colors[k].n + '</b></span></div>').join("");
       html += "<b style='display:block;margin:14px 0 6px'>Warna Mobil</b>";
       const wmKeys = Object.keys(warnaMobils).sort((a,b) => warnaMobils[b] - warnaMobils[a]);
-      html += wmKeys.map(k => '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><i style="width:14px;height:14px;border-radius:50%;background:' + warnaMobilHex(k) + ';border:1px solid rgba(0,0,0,.2);flex-shrink:0"></i><span>' + esc(k) + ' <b>' + warnaMobils[k] + '</b></span></div>').join("");
+      html += wmKeys.map(k => '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><i style="width:14px;height:14px;border-radius:50%;background:' + warnaMobilBg(k) + ';border:1px solid rgba(0,0,0,.2);flex-shrink:0"></i><span>' + esc(k) + ' <b>' + warnaMobils[k] + '</b></span></div>').join("");
       html += "<b style='display:block;margin:14px 0 6px'>Tipe Mobil (dari CSV)</b>";
       const tipeKeys = Object.keys(tipes).sort((a,b) => tipes[b] - tipes[a]);
       html += tipeKeys.map(k => '<div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:3px"><span>' + esc(k) + '</span><b>' + tipes[k] + '</b></div>').join("") || "<div style='color:var(--text-3)'>Tidak ada data tipe</div>";
