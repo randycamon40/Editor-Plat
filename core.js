@@ -1150,7 +1150,7 @@ document.addEventListener("keydown", e => {
      - Mobil dari katalog menyimpan catalogId; nama dikunci dan tidak ditimpa AI.
      - Simpan ke katalog: foto hanya di-upload ulang kalau berubah.
      - Offline: simpan ke katalog diberi warning dan tidak diproses. */
-  let catalogState = { mode: "picker", ready: false, user: null, cars: [], selected: new Set(), query: "", pendingIds: [], busy: false, loading: "", returnTab: "bulk", saveName: "" };
+  let catalogState = { mode: "picker", ready: false, firebasePromise: null, user: null, cars: [], selected: new Set(), query: "", pendingIds: [], busy: false, loading: "", returnTab: "bulk", saveName: "" };
   function catalogNorm(s){ return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
   function catalogMetaOf(t){ return (t && t.catalogMeta && t.catalogMeta.catalogId) ? t.catalogMeta : null; }
   function catalogLocalById(catalogId){ return carTemplates.find(function(t){ const m = catalogMetaOf(t); return m && m.catalogId === catalogId; }) || null; }
@@ -1232,14 +1232,35 @@ document.addEventListener("keydown", e => {
   }
   function catalogLoadScript(src){
     return new Promise(function(resolve, reject){
+      const ready = src.indexOf("firebase-app") !== -1 ? !!window.firebase
+        : src.indexOf("firebase-auth") !== -1 ? !!(window.firebase && window.firebase.auth)
+        : src.indexOf("firebase-firestore") !== -1 ? !!(window.firebase && window.firebase.firestore)
+        : false;
       const old = document.querySelector('script[src="' + src + '"]');
-      if(old){ resolve(); return; }
+      if(old && (ready || old.dataset.catalogLoaded === "1")){ old.dataset.catalogLoaded = "1"; resolve(); return; }
+      if(old && old.dataset.catalogFailed !== "1"){
+        old.addEventListener("load", function(){ old.dataset.catalogLoaded = "1"; resolve(); }, { once: true });
+        old.addEventListener("error", function(){ old.dataset.catalogFailed = "1"; reject(new Error("Gagal memuat Firebase. Cek koneksi internet.")); }, { once: true });
+        return;
+      }
+      if(old) old.remove();
       const s = document.createElement("script");
-      s.src = src; s.onload = resolve; s.onerror = function(){ reject(new Error("Gagal memuat Firebase. Cek koneksi internet.")); };
+      s.src = src;
+      s.onload = function(){ s.dataset.catalogLoaded = "1"; resolve(); };
+      s.onerror = function(){ s.dataset.catalogFailed = "1"; reject(new Error("Gagal memuat Firebase. Cek koneksi internet.")); };
       document.head.appendChild(s);
     });
   }
   async function catalogEnsureFirebase(){
+    if(catalogState.ready) return true;
+    if(catalogState.firebasePromise) return catalogState.firebasePromise;
+    catalogState.firebasePromise = catalogEnsureFirebaseOnce().catch(function(e){
+      catalogState.firebasePromise = null;
+      throw e;
+    });
+    return catalogState.firebasePromise;
+  }
+  async function catalogEnsureFirebaseOnce(){
     if(catalogState.ready) return true;
     if(catalogOfflineWarn("Katalog")) throw new Error("Offline");
     const res = await fetch("./firebase.json", { cache: "no-store" });
@@ -1251,6 +1272,7 @@ document.addEventListener("keydown", e => {
       await catalogLoadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js");
       await catalogLoadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
     }
+    if(!(window.firebase && window.firebase.auth && window.firebase.firestore)) throw new Error("Firebase gagal dimuat. Cek koneksi internet, lalu coba lagi.");
     if(!firebase.apps.length) firebase.initializeApp(cfg);
     try{ await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); }catch(e){}
     await new Promise(function(resolve){
