@@ -1885,16 +1885,26 @@ document.addEventListener("keydown", e => {
   function vaultNameForPlates(plates){ try { return mostFrequentTipe(plates || []) || ""; } catch (e) { return ""; } }
   function aiVaultNameForPlates(plates){ const ai=getAITipe(); if(ai) return ai; return vaultNameForPlates(plates); }
   function vaultAITipe(batch){ if(!batch) return getAITipe(); const b=brandFromTemplate(batch.template); if(b) return b; if(batch.name && !/\(\d+\s*tipe\)/i.test(String(batch.name))) return String(batch.name).trim(); return getAITipe(); }
-  function csvTipeForItem(it){ if(!it) return ""; if(it.tipeSource==="csv") return itemTipe(it); if(it.tipeSource===undefined) return itemTipe(it); return ""; }
+  function csvTipeForItem(it){ if(!it) return ""; if(it.tipeSource==="csv") return itemTipe(it).toUpperCase(); if(it.tipeSource===undefined) return itemTipe(it).toUpperCase(); return ""; }
   function displayTipeForItem(it){ return csvTipeForItem(it); }
-  function tipeAboveHtml(it){ const label=displayTipeForItem(it) || "-"; return `<div class="plate-mini-tipe-above" title="${esc(label)}">${esc(label)}</div>`; }
+  function csvTipeRaw(s){ return String(s || "").trim().replace(/\s+/g, " "); }
+  function warnaMobilOf(it){ return String((it && it.warnaMobil) || "").trim(); }
+  function warnaMobilHex(name){
+    const map = { "putih":"#ffffff", "hitam":"#111318", "silver":"#c7ccd4", "abu-abu":"#8a93a3", "abu abu":"#8a93a3", "grey":"#8a93a3", "gray":"#8a93a3", "merah":"#dc2626", "maroon":"#7f1d1d", "biru":"#2563eb", "biru tua":"#1e3a8a", "biru muda":"#38bdf8", "hijau":"#16a34a", "kuning":"#eab308", "oranye":"#f97316", "orange":"#f97316", "coklat":"#92400e", "cokelat":"#92400e", "gold":"#d4af37", "emas":"#d4af37", "krem":"#e7dcc3", "cream":"#e7dcc3", "pink":"#ec4899", "ungu":"#9333ea", "tosca":"#14b8a6", "bronze":"#b08d57", "champagne":"#e6d3a3", "beige":"#d6c7a8" };
+    return map[String(name || "").trim().toLowerCase()] || "#9aa3b2";
+  }
+  function warnaMobilBadgeHtml(it){
+    const w = warnaMobilOf(it); if(!w) return "";
+    return `<div style="display:flex;justify-content:center;margin-top:3px"><span style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;background:var(--surface-2,#f3f5f8);color:var(--text-2,#4a5468);font-size:11px;font-weight:750;line-height:1.45"><i style="width:9px;height:9px;border-radius:50%;background:${warnaMobilHex(w)};border:1px solid rgba(0,0,0,.2);flex-shrink:0"></i>${esc(w)}</span></div>`;
+  }
+  function tipeAboveHtml(it){ const label=displayTipeForItem(it) || "-"; return `<div class="plate-mini-tipe-above" title="${esc(label)}">${esc(label)}</div>` + warnaMobilBadgeHtml(it); }
   function wrapMiniWithTipe(it, aiTipe){ return `<div class="plate-mini-col">${chipHtml(it, true)}</div>`; }
   function refreshBulkTipeLine(){ return; }
   function setActiveTipe(v){ const s=String(v||"").trim(); if(s && s.toLowerCase()!=="tidak diketahui") activeTipeMobil = titleCaseTipe(s); else if(!s) activeTipeMobil=""; refreshBulkTipeLine(); }
   function clearActiveTipeOnEmpty(){ if(bulkItems.length) return; activeTipeMobil=templateBrand()||""; refreshBulkTipeLine(); }
   function restoreActiveTipeFromBulk(){ activeTipeMobil = templateBrand() || activeTipeMobil || ""; refreshBulkTipeLine(); }
   const normQ = s => String(s).toUpperCase().replace(/\s+/g, "");
-  const bulkMatch = it => !bulkQ || normQ([it.nomor, it.bulan, it.tahun, it.warnaName, it.warna, itemTipe(it)].join(" ")).includes(bulkQ);
+  const bulkMatch = it => !bulkQ || normQ([it.nomor, it.bulan, it.tahun, it.warnaName, it.warna, itemTipe(it), warnaMobilOf(it)].join(" ")).includes(bulkQ);
   async function loadHistoryBatches() {
     const d = await lsGet(HISTORY_KEY, []);
     return Array.isArray(d) ? d : [];
@@ -3409,6 +3419,7 @@ document.addEventListener("keydown", e => {
       const prev = bulkItems[editIndex];
       it.tipeMobil = itemTipe(prev);
       it.tipeSource = prev.tipeSource || "manual";
+      it.warnaMobil = warnaMobilOf(prev);
       bulkItems[editIndex] = it;
       if (!await saveBulkData()) { bulkItems[editIndex] = prev; return; }
       cancelEditUI();
@@ -3469,7 +3480,7 @@ document.addEventListener("keydown", e => {
       var t1 = parts[1] || "";
       if(!isTipeLikeToken(t1)){ return line; }
       hasTipe = true;
-      tipes[String(parts[0]||"").toUpperCase().replace(/\s+/g,"")] = titleCaseTipe(t1);
+      tipes[String(parts[0]||"").toUpperCase().replace(/\s+/g,"")] = csvTipeRaw(t1);
       var rest = parts.slice(0, 1).concat(parts.slice(2));
       return rest.join(",");
     });
@@ -3518,8 +3529,8 @@ document.addEventListener("keydown", e => {
         const low1 = t1.toLowerCase();
         const looksDate = /^(\d{1,2})[\s.\-\/](\d{2,4})$/.test(t1) || /^(\d{4})[\s.\-\/](\d{1,2})$/.test(t1) || !!BULAN_MAP[low1] || /^\d{1,2}$/.test(t1) || /^\d{4}$/.test(t1);
         const looksColor = !!parseColorToken(t1);
-        if (!looksDate && !looksColor) { explicitTipe = titleCaseTipe(t1); restParts = parts.slice(2); }
-        if (!explicitTipe && parts.length >= 4) { const _last = String(parts[parts.length - 1] || "").trim(); if (_last && isTipeLikeToken(_last) && !parseColorToken(_last)) { explicitTipe = titleCaseTipe(_last); restParts = restParts.slice(0, -1); } }
+        if (!looksDate && !looksColor) { explicitTipe = csvTipeRaw(t1); restParts = parts.slice(2); }
+        if (!explicitTipe && parts.length >= 4) { const _last = String(parts[parts.length - 1] || "").trim(); if (_last && isTipeLikeToken(_last) && !parseColorToken(_last)) { explicitTipe = csvTipeRaw(_last); restParts = restParts.slice(0, -1); } }
       }
       const it = Object.assign({}, base, { nomor: rawNomor });
       it.tipeMobil = explicitTipe || "";
@@ -3725,6 +3736,12 @@ document.addEventListener("keydown", e => {
     if (!templateData) { var _bc2 = bulkTpl(); if (!_bc2 || !(await applyCarTpl(_bc2.id, { silent: true }))) { showToast('Pilih mobil dari katalog dulu', true); return false; } }
     var parsed = parsePaste(text);
     var list = (parsed && parsed.items) || [];
+    var _wm = (payload && (payload.warnaMobil || payload.warnaMobilByNomor)) || {};
+    list.forEach(function(it){
+      if(typeof _wm === "string"){ if(_wm.trim()) it.warnaMobil = _wm.trim(); return; }
+      var _k = String(it.nomor || "").toUpperCase().replace(/\s+/g, "");
+      if(_wm[_k]) it.warnaMobil = String(_wm[_k]).trim();
+    });
     if (!list.length) {
       showToast((parsed && parsed.warnings && parsed.warnings.length) ? 'Semua baris bermasalah. Perbaiki dulu.' : 'Belum ada nopol untuk ditambahkan', true);
       return false;
@@ -3998,7 +4015,7 @@ document.addEventListener("keydown", e => {
     p.warnaShadow = defaultShadowForPlate(hex, nameFor(hex));
     p.warnaName = nameFor(hex);
     const _vt = String($("editVTipe").value || "").trim();
-    p.tipeMobil = _vt ? titleCaseTipe(_vt) : "";
+    p.tipeMobil = _vt ? csvTipeRaw(_vt) : "";
     p.tipeSource = "csv";
     // Nama vault dibiarkan, tidak auto-rename dari tipe CSV. Hanya isi jika kosong.
     if(!batch.nameCustom && !batch.name) batch.name = aiVaultNameForPlates(batch.plates) || "";
@@ -5941,15 +5958,20 @@ document.addEventListener("keydown", e => {
     } catch (e) {}
     try {
       const body = $("bulkInfoBody"); if (!body) return;
-      const colors = {}, tipes = {};
+      const colors = {}, tipes = {}, warnaMobils = {};
       bulkItems.forEach(it => {
         const n = it.warnaName || nameFor(it.warna);
         (colors[n] = colors[n] || { n: 0, hex: it.warna }).n++;
         const t = (typeof csvTipeForItem === "function" ? csvTipeForItem(it) : "") || "-";
         tipes[t] = (tipes[t] || 0) + 1;
+        const wm = warnaMobilOf(it) || "-";
+        warnaMobils[wm] = (warnaMobils[wm] || 0) + 1;
       });
       let html = "<b style='display:block;margin-bottom:6px'>Warna Plat</b>";
       html += Object.keys(colors).map(k => '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><i style="width:14px;height:14px;border-radius:50%;background:' + esc(colors[k].hex) + ';border:1px solid rgba(0,0,0,.2);flex-shrink:0"></i><span>' + esc(k) + ' <b>' + colors[k].n + '</b></span></div>').join("");
+      html += "<b style='display:block;margin:14px 0 6px'>Warna Mobil</b>";
+      const wmKeys = Object.keys(warnaMobils).sort((a,b) => warnaMobils[b] - warnaMobils[a]);
+      html += wmKeys.map(k => '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><i style="width:14px;height:14px;border-radius:50%;background:' + warnaMobilHex(k) + ';border:1px solid rgba(0,0,0,.2);flex-shrink:0"></i><span>' + esc(k) + ' <b>' + warnaMobils[k] + '</b></span></div>').join("");
       html += "<b style='display:block;margin:14px 0 6px'>Tipe Mobil (dari CSV)</b>";
       const tipeKeys = Object.keys(tipes).sort((a,b) => tipes[b] - tipes[a]);
       html += tipeKeys.map(k => '<div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:3px"><span>' + esc(k) + '</span><b>' + tipes[k] + '</b></div>').join("") || "<div style='color:var(--text-3)'>Tidak ada data tipe</div>";
