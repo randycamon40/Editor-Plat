@@ -280,7 +280,7 @@ const AI_MODELS={
 };
 const AI_PLATE_PROMPT='Deteksi plat nomor kendaraan pada gambar ini. Kembalikan HANYA format JSON murni tanpa markdown: {"ymin": 10, "xmin": 20, "ymax": 30, "xmax": 40}. Kotak harus RAPAT ke tepi luar plat, tanpa bumper, tanpa bayangan, tanpa spasi di luar bingkai. \'ymin/xmin/ymax/xmax\' adalah koordinat kotak plat dalam skala 0-1000 relatif ke foto utuh yang dikirim, bukan foto crop. Jika plat tidak ada, isi koordinat dengan -1. Jangan deteksi merk atau tipe mobil.';
 
-const state={cars:[],filter:"all",query:"",sort:"unfinished",view:"catalog",mode:"local",syncing:true,firebaseReady:false,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),savingCars:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null,selectMode:false,selectedSend:new Set(),manualPendingName:"",offlineWarned:false,pendingRender:false,pendingSync:new Set(),pendingTimers:new Map(),syncingPending:false};
+const state={cars:[],filter:"all",query:"",sort:"unfinished",view:"catalog",mode:"local",syncing:true,firebaseReady:false,firebaseLoading:false,firebaseError:"",firebasePromise:null,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),savingCars:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null,selectMode:false,selectedSend:new Set(),manualPendingName:"",offlineWarned:false,pendingRender:false,pendingSync:new Set(),pendingTimers:new Map(),syncingPending:false};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -438,30 +438,64 @@ async function syncPendingCars(){
  finally{state.syncingPending=false;renderAll()}
 }
 /* Firebase */
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("Gagal memuat "+src));document.head.appendChild(s)})}
+function loadScript(src){return new Promise((res,rej)=>{
+ const old=document.querySelector('script[src="'+src+'"]');
+ if(old&&old.dataset.loaded==="1"){res();return}
+ if(old&&old.dataset.failed!=="1"){
+  old.addEventListener("load",()=>{old.dataset.loaded="1";res()},{once:true});
+  old.addEventListener("error",()=>{old.dataset.failed="1";rej(new Error("Gagal memuat "+src))},{once:true});
+  return;
+ }
+ if(old)old.remove();
+ const s=document.createElement("script");let done=false;
+ const timer=setTimeout(()=>{if(done)return;done=true;s.dataset.failed="1";rej(new Error("Timeout memuat "+src))},20000);
+ s.src=src;
+ s.onload=()=>{if(done)return;done=true;clearTimeout(timer);s.dataset.loaded="1";res()};
+ s.onerror=()=>{if(done)return;done=true;clearTimeout(timer);s.dataset.failed="1";rej(new Error("Gagal memuat "+src))};
+ document.head.appendChild(s);
+})}
 async function loadJsZip(){if(window.JSZip)return;try{await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js")}catch(e){await loadScript("./jszip.min.js")}}
 function validFirebaseConfig(c){return !!(c&&c.apiKey&&c.projectId&&c.appId&&!/ISI_|YOUR_|PLACEHOLDER/i.test(String(c.apiKey)+String(c.projectId)+String(c.appId)))}
 async function initFirebase(){
+ if(state.mode==="firebase"&&state.firebaseReady)return true;
+ if(state.firebasePromise)return state.firebasePromise;
+ state.firebasePromise=initFirebaseOnce().finally(()=>{state.firebasePromise=null});
+ return state.firebasePromise;
+}
+async function initFirebaseOnce(){
+ state.firebaseLoading=true;state.firebaseError="";
+ try{renderSettings()}catch(e){}
  try{
   const res=await fetch("./firebase.json",{cache:"no-store"});
   if(!res.ok)throw new Error("firebase.json tidak ditemukan");
   const cfg=await res.json();
   state.firebaseConfig=cfg.firebaseConfig||cfg;
- }catch(e){state.firebaseConfig=null}
- if(!validFirebaseConfig(state.firebaseConfig)){state.mode="local";state.syncing=false;state.cars=(await idbAll()).map(normalizeCar);setSync("Mode lokal");renderAll();return}
+ }catch(e){state.firebaseConfig=null;state.firebaseError=(e&&e.message)||String(e)}
+ if(!validFirebaseConfig(state.firebaseConfig)){
+  state.mode="local";state.firebaseLoading=false;state.syncing=false;
+  if(!state.firebaseError)state.firebaseError="Config server belum lengkap atau belum valid.";
+  state.cars=(await idbAll()).map(normalizeCar);setSync("Mode lokal");renderAll();return false;
+ }
  try{
   const base="https://www.gstatic.com/firebasejs/10.12.2/";
   /* INTEGRASI: jika Firebase sudah dimuat oleh katalog Kanvas, jangan dimuat ulang (akan mengganti namespace-nya) */
-  if(!(window.firebase&&firebase.auth&&firebase.firestore)){
-  await loadScript(base+"firebase-app-compat.js");
-  await loadScript(base+"firebase-auth-compat.js");
-  await loadScript(base+"firebase-firestore-compat.js");
+  if(!(window.firebase&&window.firebase.auth&&window.firebase.firestore)){
+   await loadScript(base+"firebase-app-compat.js");
+   await loadScript(base+"firebase-auth-compat.js");
+   await loadScript(base+"firebase-firestore-compat.js");
   }
+  if(!(window.firebase&&window.firebase.auth&&window.firebase.firestore))throw new Error("SDK Firebase tidak tersedia setelah dimuat.");
   if(!firebase.apps.length)firebase.initializeApp(state.firebaseConfig);
-  await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-  state.mode="firebase";state.firebaseReady=true;
+  try{await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){console.warn("Persistence Firebase gagal, lanjut tanpa persistence lokal",e)}
+  state.mode="firebase";state.firebaseReady=true;state.firebaseLoading=false;state.firebaseError="";
   firebase.auth().onAuthStateChanged(user=>{state.user=user;subscribeCars();renderAll()});
- }catch(e){console.warn(e);state.mode="local";state.syncing=false;state.cars=(await idbAll()).map(normalizeCar);setSync("Firebase gagal, lokal");toast("Firebase gagal dimuat, mode lokal dipakai",true);renderAll()}
+  renderAll();return true;
+ }catch(e){
+  console.warn(e);state.mode="local";state.firebaseReady=false;state.firebaseLoading=false;state.syncing=false;
+  state.firebaseError=(e&&e.message)||String(e);
+  state.cars=(await idbAll()).map(normalizeCar);setSync("Firebase gagal, lokal");
+  toast("Firebase gagal dimuat: "+state.firebaseError,true);renderAll();return false;
+ }
 }
 function carsCollection(){return firebase.firestore().collection("users").doc(state.user.uid).collection("cars")}
 function subscribeCars(){
@@ -598,14 +632,14 @@ function renderTrash(){
 let _srSettingsSig="";
 function renderSettings(){
  const cfg=state.firebaseConfig;
- const _sig=state.mode+"|"+(state.user?state.user.email:"")+"|"+(cfg&&cfg.projectId?cfg.projectId:"");
+ const _sig=state.mode+"|"+(state.firebaseLoading?"loading":"")+"|"+(state.firebaseError||"")+"|"+(state.user?state.user.email:"")+"|"+(cfg&&cfg.projectId?cfg.projectId:"");
  if(_sig===_srSettingsSig&&$("firebaseInfo")&&$("firebaseInfo").childElementCount)return;
  _srSettingsSig=_sig;
  $("firebaseInfo").innerHTML=`
-  <div class="kv"><span>Status</span><b>${state.mode==="firebase"?"aktif":"Mode lokal"}</b></div>
+  <div class="kv"><span>Status</span><b>${state.mode==="firebase"?"aktif":state.firebaseLoading?"Menghubungkan…":"Mode lokal"}</b></div>
   <div class="kv"><span>Project</span><b>${esc(cfg&&cfg.projectId?cfg.projectId:"Belum diisi")}</b></div>
   <div class="kv"><span>Akun</span><b>${esc(state.user?state.user.email:"Belum login")}</b></div>
-  ${state.mode!=="firebase"?`<p class="muted" style="margin-top:10px">Isi <code>server</code> di repo, lalu refresh. Selama belum diisi, data tersimpan lokal di perangkat ini.</p>`:""}`;
+  ${state.mode!=="firebase"&&!state.firebaseLoading?`<p class="muted" style="margin-top:10px">${state.firebaseError?"Gagal menghubungkan ke server: "+esc(state.firebaseError):"Isi <code>server</code> di repo, lalu refresh."} Selama belum terhubung, data tersimpan lokal di perangkat ini.</p><div class="btn-row" style="margin-top:12px"><button class="btn btn-accent" type="button" data-action="retry-firebase">Coba Hubungkan Lagi</button></div>`:""}`;
  if(state.mode!=="firebase"){$("authBox").innerHTML="";return}
  if(state.user){$("authBox").innerHTML=`<div class="btn-row" style="margin-top:12px"><button class="btn btn-muted" type="button" data-action="logout">Logout</button></div>`;return}
  $("authBox").innerHTML=`
@@ -1633,6 +1667,7 @@ async function handleAction(action,el){
  }
  if(action==="stop-ai"){state.aiCancel=true;if(state.aiAbort)state.aiAbort.abort();toast("Menghentikan AI…");return}
  if(action==="go-settings"){closeSheet();gotoSettings();return}
+ if(action==="retry-firebase"){await initFirebase();return}
  if(action==="import-zip"){$("zipInput").click();return}
  if(action==="import-photo"){state.photoPick={type:"import-direct"};$("photoInput").multiple=true;$("photoInput").click();return}
  if(action==="add-car")return openManualAdd();
@@ -1847,7 +1882,7 @@ $("importPhotoBtn").addEventListener("click",()=>{state.photoPick={type:"import-
 $("cancelSendBtn").addEventListener("click",()=>{state.selectMode=false;state.selectedSend.clear();renderCatalog()});
 $("deleteSelectedBtn").addEventListener("click",deleteSelectedCars);
 window.addEventListener("offline",()=>{if(state.mode==="firebase")setSync(state.pendingSync.size?pendingSyncText():"Offline")});
-window.addEventListener("online",()=>{state.offlineWarned=false;syncPendingCars();state.dirtyPhotos.forEach((photos,carId)=>{const car=carById(carId);if(car&&!car._pendingSync)scheduleSave(car)})});
+window.addEventListener("online",()=>{state.offlineWarned=false;if(state.mode!=="firebase")initFirebase();syncPendingCars();state.dirtyPhotos.forEach((photos,carId)=>{const car=carById(carId);if(car&&!car._pendingSync)scheduleSave(car)})});
 /* tombol AI Massal katalog dibuang, tetap ada di Antrean */
 $("queueAiBtn").addEventListener("click",aiMass);
 
