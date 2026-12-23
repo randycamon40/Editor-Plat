@@ -107,6 +107,18 @@ h1,h2,h3{font-family:var(--font-display);letter-spacing:-.015em}
 @media(max-width:430px){.send-bar{flex-wrap:wrap}.send-bar b{flex:1 1 100%}.send-bar .btn{flex:1 1 auto}}
 @media(min-width:980px){.send-bar{bottom:12px;width:min(1640px,calc(100vw - 80px))}:host(.select-mode) #view-catalog{padding-bottom:84px}}
 .empty{border:1.5px dashed var(--border-strong);border-radius:var(--r-lg);padding:34px 18px;text-align:center;color:var(--text-2);background:var(--surface)}
+.skel-note{text-align:center;color:var(--text-2);font-size:12.5px;font-weight:750;margin:2px 0 10px}
+.skel-card{pointer-events:none}
+.skel-thumb{background:var(--surface-3)}
+.skel-line{display:block;border-radius:6px;background:var(--surface-3)}
+.skel-name{width:82%;height:15px}
+.skel-badge{width:46%;height:19px;border-radius:99px;margin-top:8px}
+.skel-dots{display:flex;gap:5px;margin-top:10px}
+.skel-dots i{flex:1;height:19px;border-radius:7px;background:var(--surface-3)}
+.skel-num{display:block;width:34px;height:20px;border-radius:6px;background:var(--surface-3)}
+.skel-thumb,.skel-line,.skel-dots i,.skel-num{background-image:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:220% 100%;animation:skelShimmer 1.25s ease-in-out infinite}
+@keyframes skelShimmer{from{background-position:180% 0}to{background-position:-80% 0}}
+@media(prefers-reduced-motion:reduce){.skel-thumb,.skel-line,.skel-dots i,.skel-num{animation:none}}
 .empty b{display:block;font:800 17px var(--font-display);color:var(--text);margin-bottom:5px}
 .list{display:grid;gap:9px}
 .row-card{display:flex;gap:11px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:10px}
@@ -198,12 +210,13 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;back
 
 /* ===== TAMBAHAN INTEGRASI (sub-tab + posisi di dalam aplikasi) ===== */
 :host{display:block}
-.sr-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;width:100%;max-width:900px;margin:0 auto;padding:12px 14px 0}
-.sr-tabs{display:flex;gap:3px;padding:3px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px}
-.sr-tab{border:0;background:none;color:var(--text-2);font:inherit;font-weight:700;font-size:13px;padding:7px 13px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;position:relative}
+.sr-bar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px 10px;width:100%;max-width:900px;margin:0 auto;padding:12px 14px 0}
+.sr-tabs{display:flex;gap:3px;padding:3px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;min-width:0}
+.sr-tab{border:0;background:none;color:var(--text-2);font:inherit;font-weight:700;font-size:13px;padding:7px 13px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;position:relative;white-space:nowrap;min-width:0}
+.sr-bar .status-pill{flex:0 0 auto;margin-left:auto}
 .sr-tab.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .sr-tab .counter{position:static;top:auto;right:auto}
-@media(max-width:430px){.sr-bar{padding:10px 12px 0}.sr-tab{padding:7px 11px}.sr-bar .status-pill{margin-left:auto;font-size:11px;padding:5px 10px;white-space:nowrap}}
+@media(max-width:430px){.sr-bar{padding:10px 12px 0;gap:8px}.sr-tabs{flex:1 1 auto}.sr-tab{flex:1 1 0;justify-content:center;padding:7px 5px;font-size:12.5px}.sr-bar .status-pill{margin-left:0;font-size:11px;padding:5px 9px;white-space:nowrap;max-width:none}}
 @media(min-width:980px){.sr-bar{max-width:1680px;padding:14px 20px 0;justify-content:flex-start;gap:12px}.workspace{padding-top:12px}}
 `;
 const HTML = `<div class="sr-bar">
@@ -299,7 +312,7 @@ const AI_MODELS={
 };
 const AI_PLATE_PROMPT='Deteksi plat nomor kendaraan pada gambar ini. Kembalikan HANYA format JSON murni tanpa markdown: {"ymin": 10, "xmin": 20, "ymax": 30, "xmax": 40}. Kotak harus RAPAT ke tepi luar plat, tanpa bumper, tanpa bayangan, tanpa spasi di luar bingkai. \'ymin/xmin/ymax/xmax\' adalah koordinat kotak plat dalam skala 0-1000 relatif ke foto utuh yang dikirim, bukan foto crop. Jika plat tidak ada, isi koordinat dengan -1. Jangan deteksi merk atau tipe mobil.';
 
-const state={cars:[],filter:"all",query:"",colors:[],bodies:[],extra:"all",urgent:false,sort:"unfinished",layout:localStorage.getItem("srLayout")==="list"?"list":"grid",view:"catalog",mode:"local",syncing:true,firebaseReady:false,firebaseLoading:false,firebaseError:"",firebasePromise:null,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),savingCars:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null,selectMode:false,selectedSend:new Set(),manualPendingName:"",offlineWarned:false,pendingRender:false,pendingSync:new Set(),pendingTimers:new Map(),syncingPending:false};
+const state={cars:[],filter:"all",query:"",colors:[],bodies:[],extra:"all",urgent:false,sort:"unfinished",layout:localStorage.getItem("srLayout")==="list"?"list":"grid",view:"catalog",mode:"local",syncing:true,firebaseReady:false,firebaseLoading:false,firebaseError:"",firebasePromise:null,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),savingCars:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null,selectMode:false,selectedSend:new Set(),manualPendingName:"",offlineWarned:false,pendingRender:false,pendingSync:new Set(),pendingTimers:new Map(),syncingPending:false,catalogReady:false,skeletonOn:false,slowSync:false,skeletonTimer:0,slowTimer:0};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -627,10 +640,10 @@ async function initFirebaseOnce(){
 function carsCollection(){return firebase.firestore().collection("users").doc(state.user.uid).collection("cars")}
 function subscribeCars(){
  if(state.unsubscribe){state.unsubscribe();state.unsubscribe=null}
- if(state.mode!=="firebase"||!state.user){state.syncing=false;if(state.mode==="firebase"){state.cars=[];loadPendingCars().then(pending=>{state.cars=pending;setSync(pending.length?"Menunggu login, "+pending.length+" mobil belum sinkron":"Belum login");renderAll()})}else{setSync("Mode lokal",true)}return}
- state.syncing=true; setSync("Menyinkronkan…");
+ if(state.mode!=="firebase"||!state.user){state.syncing=false;markCatalogReady();if(state.mode==="firebase"){state.cars=[];loadPendingCars().then(pending=>{state.cars=pending;setSync(pending.length?"Menunggu login, "+pending.length+" mobil belum sinkron":"Belum login");renderAll()})}else{setSync("Mode lokal",true)}return}
+ state.syncing=true;if(!state.cars.length)state.catalogReady=false;armCatalogLoading();setSync("Menyinkronkan…");
  loadPendingCars().then(pending=>{if(!pending.length)return;pending.forEach(c=>{if(!carById(c.id))state.cars.unshift(c)});if(navigator.onLine===false){state.syncing=false;setSync(pendingSyncText())}renderAll();syncPendingCars()});
- let firstSnap=true;const shownWait=showWait("Tunggu sebentar","Mengambil data katalog dari server…");
+ let firstSnap=true;const shownWait=false;
  const waitTimer=setTimeout(()=>{if(firstSnap){firstSnap=false;hideWait(shownWait);toast("Server lama merespons. Cek koneksi, data tetap dicoba dimuat.",true)}},30000);
  state.unsubscribe=carsCollection().onSnapshot(snap=>{
   if(firstSnap){firstSnap=false;clearTimeout(waitTimer);hideWait(shownWait)}
@@ -641,10 +654,10 @@ function subscribeCars(){
   const pending=new Map(state.cars.filter(c=>c._pendingSync||state.saveTimers.has(c.id)||state.savingCars.has(c.id)||(state.dirtyPhotos.get(c.id)&&state.dirtyPhotos.get(c.id).size)).map(c=>[c.id,c]));
   const merged=remote.map(c=>pending.get(c.id)||c);
   pending.forEach((c,id)=>{if(!remote.some(r=>r.id===id))merged.unshift(c)});
-  state.cars=merged;state.syncing=false;setSync(state.pendingSync.size?"Menyinkronkan "+state.pendingSync.size+" mobil…":"Tersinkron",!state.pendingSync.size);
+  state.cars=merged;state.syncing=false;markCatalogReady();setSync(state.pendingSync.size?"Menyinkronkan "+state.pendingSync.size+" mobil…":"Tersinkron",!state.pendingSync.size);
   if(document.getElementById("srSheet")&&document.getElementById("srSheet").classList.contains("open"))state.pendingRender=true;else renderAll();
   syncPendingCars();
- },err=>{if(firstSnap){firstSnap=false;clearTimeout(waitTimer);hideWait(shownWait)}console.warn(err);state.syncing=false;loadPendingCars().then(pending=>{pending.forEach(c=>{if(!carById(c.id))state.cars.unshift(c)});setSync(navigator.onLine===false&&state.pendingSync.size?pendingSyncText():"Sinkron gagal");if(navigator.onLine!==false)toast("Gagal mengambil data katalog: "+err.message,true);renderAll()})});
+ },err=>{if(firstSnap){firstSnap=false;clearTimeout(waitTimer);hideWait(shownWait)}console.warn(err);state.syncing=false;markCatalogReady();loadPendingCars().then(pending=>{pending.forEach(c=>{if(!carById(c.id))state.cars.unshift(c)});setSync(navigator.onLine===false&&state.pendingSync.size?pendingSyncText():"Sinkron gagal");if(navigator.onLine!==false)toast("Gagal mengambil data katalog: "+err.message,true);renderAll()})});
 }
 function saveCar(car){
  const running=state.savingCars.get(car.id);
@@ -706,10 +719,23 @@ async function deleteCarPermanent(car){
 }
 /* Render katalog */
 /* filter status dibuang */
+function catalogLoading(){return state.syncing&&!state.catalogReady&&!activeCars().length}
+function armCatalogLoading(){
+ if(state.catalogReady)return;
+ clearTimeout(state.skeletonTimer);clearTimeout(state.slowTimer);
+ state.skeletonTimer=setTimeout(()=>{if(catalogLoading()){state.skeletonOn=true;renderAll()}},500);
+ state.slowTimer=setTimeout(()=>{if(catalogLoading()){state.skeletonOn=true;state.slowSync=true;renderAll()}},6000);
+}
+function markCatalogReady(){state.catalogReady=true;state.skeletonOn=false;state.slowSync=false;clearTimeout(state.skeletonTimer);clearTimeout(state.slowTimer)}
+function skeletonHtml(){
+ const n=state.layout==="list"?5:6;
+ const card=`<div class="car-card skel-card" aria-hidden="true"><span class="car-thumb skel-thumb"></span><span class="car-meta" style="display:block"><span class="skel-line skel-name"></span><span class="skel-line skel-badge"></span><span class="skel-dots"><i></i><i></i><i></i><i></i></span></span></div>`;
+ return `<div class="skel-note">${state.slowSync?"Koneksi lambat, masih mencoba mengambil katalog…":"Mengambil katalog dari server…"}</div><div class="${state.layout==="list"?"list-view":"grid"}">${card.repeat(n)}</div>`;
+}
 function renderStats(){
  const cars=activeCars();
  const vals=[[cars.length,"Total"],[cars.filter(c=>!sideArranged(c)).length,"Perlu Sisi"],[cars.filter(c=>carStatus(c).key==="calib").length,"Kalibrasi AI"],[cars.filter(c=>carStatus(c).key==="ready").length,"Rapi"]];
- $("stats").innerHTML=vals.map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+ $("stats").innerHTML=vals.map(([n,l])=>`<div class="stat"><b>${catalogLoading()?'<span class="skel-num"></span>':n}</b><span>${l}</span></div>`).join("");
  const q=cars.filter(c=>carStatus(c).rank<4).length;
  $("queueCounter").hidden=!q;$("queueCounter").textContent=q;
 }
@@ -736,7 +762,7 @@ function filteredCars(){
 function renderCatalog(){
  renderStats();renderActiveFilters();updateSendBar();
  const host=$("catalogHost");
- if(state.syncing){host.innerHTML="";return}
+ if(catalogLoading()){host.innerHTML=state.skeletonOn?skeletonHtml():"";return}
  if(state.mode==="firebase"&&!state.user&&!state.cars.length){host.innerHTML=`<div class="empty"><b>Login dulu</b><p>Masuk dengan akun yang sama di PC dan HP supaya katalognya sama.</p><br><button class="btn btn-accent" type="button" data-action="go-settings">Buka Setelan</button></div>`;return}
  const cars=filteredCars();
  if(!cars.length){host.innerHTML=`<div class="empty"><b>${activeCars().length?"Tidak ada yang cocok":"Katalog masih kosong"}</b><p>${activeCars().length?"Coba ubah pencarian atau filter.":"Import Foto langsung dari galeri, atau Import ZIP berisi folder mobil."}</p><br><div class="btn-row" style="justify-content:center"><button class="btn btn-accent" type="button" data-action="import-photo">Import Foto</button><button class="btn btn-muted" type="button" data-action="import-zip">Import ZIP</button>${activeCars().length?`<button class="btn btn-muted" type="button" data-action="open-filter">Filter</button>`:""}<!-- Tambah Mobil dibuang --></div></div>`;return}
@@ -2080,6 +2106,7 @@ $("photoInput").addEventListener("change",async e=>{
 });
 
 trimPlateAsset();
+armCatalogLoading();
 renderAll();
 initFirebase();
 
