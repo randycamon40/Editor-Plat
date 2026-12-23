@@ -3736,9 +3736,15 @@ document.addEventListener("keydown", e => {
     if (!templateData) { var _bc2 = bulkTpl(); if (!_bc2 || !(await applyCarTpl(_bc2.id, { silent: true }))) { showToast('Pilih mobil dari katalog dulu', true); return false; } }
     var parsed = parsePaste(text);
     var list = (parsed && parsed.items) || [];
-    var _wm = (payload && (payload.warnaMobil || payload.warnaMobilByNomor)) || {};
+    var _wmRaw = (payload && payload.warnaMobil) || {};
+    var _wmByNomor = (payload && payload.warnaMobilByNomor) || {};
+    var _wm = {};
+    [_wmRaw, _wmByNomor].forEach(function(src){
+      if(!src || typeof src !== "object") return;
+      Object.keys(src).forEach(function(k){ _wm[String(k).toUpperCase().replace(/\s+/g, "")] = src[k]; });
+    });
     list.forEach(function(it){
-      if(typeof _wm === "string"){ if(_wm.trim()) it.warnaMobil = _wm.trim(); return; }
+      if(typeof _wmRaw === "string" && _wmRaw.trim()){ it.warnaMobil = _wmRaw.trim(); return; }
       var _k = String(it.nomor || "").toUpperCase().replace(/\s+/g, "");
       if(_wm[_k]) it.warnaMobil = String(_wm[_k]).trim();
     });
@@ -3748,7 +3754,21 @@ document.addEventListener("keydown", e => {
     }
     if (bulkItems.length + list.length > 500) { showToast('Maksimal 500 nopol per antrean!', true); return false; }
     var before = bulkItems.length;
-    var seenPaste = new Set(bulkItems.map(function(b) { return ((b.nomor || '') + '|' + (b.bulan || '') + '|' + (b.tahun || '') + '|' + (b.warna || '')).toUpperCase().replace(/\s+/g, ''); }));
+    var _bulkKey = function(b) { return ((b.nomor || '') + '|' + (b.bulan || '') + '|' + (b.tahun || '') + '|' + (b.warna || '')).toUpperCase().replace(/\s+/g, ''); };
+    var _existingByKey = {};
+    bulkItems.forEach(function(b, bi) { var _ek = _bulkKey(b); if (!(_ek in _existingByKey)) _existingByKey[_ek] = bi; });
+    var _wmUpdated = [];
+    list.forEach(function(it) {
+      var _newWm = String(it.warnaMobil || '').trim();
+      if (!_newWm) return;
+      var _ei = _existingByKey[_bulkKey(it)];
+      if (_ei === undefined) return;
+      var _oldWm = (typeof warnaMobilOf === 'function' ? warnaMobilOf(bulkItems[_ei]) : bulkItems[_ei].warnaMobil) || '';
+      if (String(_oldWm).trim() === _newWm) return;
+      _wmUpdated.push({ i: _ei, prev: bulkItems[_ei].warnaMobil });
+      bulkItems[_ei].warnaMobil = _newWm;
+    });
+    var seenPaste = new Set(bulkItems.map(_bulkKey));
     var filteredList = list.filter(function(it) {
       var k = ((it.nomor || '') + '|' + (it.bulan || '') + '|' + (it.tahun || '') + '|' + (it.warna || '')).toUpperCase().replace(/\s+/g, '');
       if (seenPaste.has(k)) return false;
@@ -3756,14 +3776,15 @@ document.addEventListener("keydown", e => {
       return true;
     });
     var skippedDup = list.length - filteredList.length;
-    if (!filteredList.length) { showToast(skippedDup ? 'Semua nopol sudah ada di antrean' : 'Belum ada nopol untuk ditambahkan', true); return false; }
+    if (!filteredList.length && !_wmUpdated.length) { showToast(skippedDup ? 'Semua nopol sudah ada di antrean' : 'Belum ada nopol untuk ditambahkan', true); return false; }
     var _prevTipe = activeTipeMobil;
     bulkItems = bulkItems.concat(filteredList);
     // Tipe AI dipertahankan, tidak ditimpa tipe CSV (sama seperti Tempel Banyak)
-    if (!await saveBulkData()) { bulkItems = bulkItems.slice(0, before); activeTipeMobil = _prevTipe; refreshBulkTipeLine(); return false; }
+    if (!await saveBulkData()) { bulkItems = bulkItems.slice(0, before); _wmUpdated.forEach(function(u) { if (bulkItems[u.i]) bulkItems[u.i].warnaMobil = u.prev; }); activeTipeMobil = _prevTipe; refreshBulkTipeLine(); return false; }
     updateTemplateUI();
-    bulkPreviewIndex = before; renderBulk(); bulkRevealIndex(before);
-    showToast(filteredList.length + ' nopol ditambahkan dari CSV' + (skippedDup ? ' • ' + skippedDup + ' duplikat dilewati' : '') + ' ✓');
+    bulkPreviewIndex = filteredList.length ? before : _wmUpdated[0].i; renderBulk(); bulkRevealIndex(bulkPreviewIndex);
+    var _dupOnly = Math.max(0, skippedDup - _wmUpdated.length);
+    showToast(filteredList.length ? (filteredList.length + ' nopol ditambahkan dari CSV' + (_wmUpdated.length ? ' • ' + _wmUpdated.length + ' warna mobil diperbarui' : '') + (_dupOnly ? ' • ' + _dupOnly + ' duplikat dilewati' : '') + ' ✓') : (_wmUpdated.length + ' warna mobil diperbarui dari CSV ✓'));
     return true;
   }
 
