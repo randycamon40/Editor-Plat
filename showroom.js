@@ -208,6 +208,7 @@ const HTML = `<div class="sr-bar">
     <div class="search-wrap"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="inp" id="searchInput" type="search" placeholder="Cari tipe mobil…"></div>
     <select class="sel" id="sortSelect" aria-label="Urutkan"><option value="unfinished">Belum rapi</option><option value="name">Nama A–Z</option><option value="newest">Terbaru</option><option value="oldest">Terlama</option></select>
    </div>
+   <div class="chips" id="colorChips" hidden></div>
   </div>
   <div id="catalogHost"></div>
   <div class="send-bar" id="sendBar" hidden>
@@ -280,12 +281,14 @@ const AI_MODELS={
 };
 const AI_PLATE_PROMPT='Deteksi plat nomor kendaraan pada gambar ini. Kembalikan HANYA format JSON murni tanpa markdown: {"ymin": 10, "xmin": 20, "ymax": 30, "xmax": 40}. Kotak harus RAPAT ke tepi luar plat, tanpa bumper, tanpa bayangan, tanpa spasi di luar bingkai. \'ymin/xmin/ymax/xmax\' adalah koordinat kotak plat dalam skala 0-1000 relatif ke foto utuh yang dikirim, bukan foto crop. Jika plat tidak ada, isi koordinat dengan -1. Jangan deteksi merk atau tipe mobil.';
 
-const state={cars:[],filter:"all",query:"",sort:"unfinished",view:"catalog",mode:"local",syncing:true,firebaseReady:false,firebaseLoading:false,firebaseError:"",firebasePromise:null,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),savingCars:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null,selectMode:false,selectedSend:new Set(),manualPendingName:"",offlineWarned:false,pendingRender:false,pendingSync:new Set(),pendingTimers:new Map(),syncingPending:false};
+const state={cars:[],filter:"all",query:"",color:"all",sort:"unfinished",view:"catalog",mode:"local",syncing:true,firebaseReady:false,firebaseLoading:false,firebaseError:"",firebasePromise:null,firebaseConfig:null,user:null,unsubscribe:null,selectedId:"",editorTab:"side",calibSide:"depan",dirtyPhotos:new Map(),saveTimers:new Map(),savingCars:new Map(),aiAbort:null,aiCancel:false,importDraft:null,photoPick:null,manualDraft:null,selectMode:false,selectedSend:new Set(),manualPendingName:"",offlineWarned:false,pendingRender:false,pendingSync:new Set(),pendingTimers:new Map(),syncingPending:false};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=> (crypto.randomUUID?crypto.randomUUID():"id-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
 const normName=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
+const normSearch=s=>String(s||"").toLowerCase().replace(/[-_\/.,]+/g," ").replace(/\s+/g," ").trim();
+const matchesSearch=(name,query)=>{const q=normSearch(query);if(!q)return true;const target=normSearch(name),rapat=target.replace(/ /g,"");return q.split(" ").every(kata=>target.includes(kata)||rapat.includes(kata))};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let toastTimer=0;
 function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="toast show"+(err?" err":"");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className="toast",3200)}
@@ -315,6 +318,23 @@ function carStatus(car){
  if(!sideArranged(car))return{key:"side",label:"Perlu Atur Sisi",cls:"warn",rank:0};
  if(!(calibAiDone(car,"depan")&&calibAiDone(car,"belakang")))return{key:"calib",label:"Perlu Kalibrasi AI",cls:"warn",rank:1};
  return{key:"ready",label:"Rapi",cls:"ok",rank:4};
+}
+function carColor(car){
+ const kata=String(car&&car.name||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean);
+ while(kata.length>1&&["metalik","metallic","mutiara","pearl","mica","doff","matte","glossy","solid","tua","muda"].includes(kata[kata.length-1]))kata.pop();
+ if(kata.length>=2&&kata[kata.length-2]==="abu"&&kata[kata.length-1]==="abu")return"Abu-abu";
+ const map={hitam:"Hitam",black:"Hitam",putih:"Putih",white:"Putih",silver:"Silver",perak:"Silver",abu:"Abu-abu",grey:"Abu-abu",gray:"Abu-abu",merah:"Merah",red:"Merah",maroon:"Maroon",biru:"Biru",blue:"Biru",hijau:"Hijau",green:"Hijau",kuning:"Kuning",yellow:"Kuning",oranye:"Oranye",orange:"Oranye",coklat:"Coklat",cokelat:"Coklat",brown:"Coklat",gold:"Gold",emas:"Gold",krem:"Krem",cream:"Krem",pink:"Pink",ungu:"Ungu",purple:"Ungu",tosca:"Tosca",toska:"Tosca",bronze:"Bronze",beige:"Beige"};
+ return map[kata[kata.length-1]]||"";
+}
+function renderColorChips(){
+ const host=$("colorChips");if(!host)return;
+ const counts=new Map();
+ activeCars().forEach(c=>{const w=carColor(c);if(w)counts.set(w,(counts.get(w)||0)+1)});
+ if(state.color!=="all"&&!counts.has(state.color))state.color="all";
+ if(!counts.size){host.hidden=true;host.innerHTML="";return}
+ host.hidden=false;
+ const warna=Array.from(counts.keys()).sort((a,b)=>a.localeCompare(b,"id"));
+ host.innerHTML=`<button type="button" class="chip${state.color==="all"?" on":""}" data-color="all">Semua Warna</button>`+warna.map(w=>`<button type="button" class="chip${state.color===w?" on":""}" data-color="${esc(w)}">${esc(w)} (${counts.get(w)})</button>`).join("");
 }
 function matchesFilter(car){
  if(state.filter==="all")return true;
@@ -591,7 +611,8 @@ function dotsHtml(car){
 }
 function filteredCars(){
  let cars=activeCars().filter(matchesFilter);
- if(state.query)cars=cars.filter(c=>normName(c.name).includes(normName(state.query)));
+ if(state.color!=="all")cars=cars.filter(c=>carColor(c)===state.color);
+ if(state.query)cars=cars.filter(c=>matchesSearch(c.name,state.query));
  cars.sort((a,b)=>{
   if(state.sort==="name")return a.name.localeCompare(b.name,"id");
   if(state.sort==="newest")return (b.createdAt||0)-(a.createdAt||0);
@@ -601,12 +622,12 @@ function filteredCars(){
  return cars;
 }
 function renderCatalog(){
- renderStats();updateSendBar();
+ renderStats();renderColorChips();updateSendBar();
  const host=$("catalogHost");
  if(state.syncing){host.innerHTML="";return}
  if(state.mode==="firebase"&&!state.user&&!state.cars.length){host.innerHTML=`<div class="empty"><b>Login dulu</b><p>Masuk dengan akun yang sama di PC dan HP supaya katalognya sama.</p><br><button class="btn btn-accent" type="button" data-action="go-settings">Buka Setelan</button></div>`;return}
  const cars=filteredCars();
- if(!cars.length){host.innerHTML=`<div class="empty"><b>${activeCars().length?"Tidak ada yang cocok":"Katalog masih kosong"}</b><p>${activeCars().length?"Coba ubah pencarian.":"Import Foto langsung dari galeri, atau Import ZIP berisi folder mobil."}</p><br><div class="btn-row" style="justify-content:center"><button class="btn btn-accent" type="button" data-action="import-photo">Import Foto</button><button class="btn btn-muted" type="button" data-action="import-zip">Import ZIP</button><!-- Tambah Mobil dibuang --></div></div>`;return}
+ if(!cars.length){host.innerHTML=`<div class="empty"><b>${activeCars().length?"Tidak ada yang cocok":"Katalog masih kosong"}</b><p>${activeCars().length?"Coba ubah pencarian atau filter warna.":"Import Foto langsung dari galeri, atau Import ZIP berisi folder mobil."}</p><br><div class="btn-row" style="justify-content:center"><button class="btn btn-accent" type="button" data-action="import-photo">Import Foto</button><button class="btn btn-muted" type="button" data-action="import-zip">Import ZIP</button><!-- Tambah Mobil dibuang --></div></div>`;return}
  host.innerHTML=`<div class="grid">${cars.map(car=>{const st=carStatus(car),thumb=carThumb(car),info=carMissingInfo(car),selected=state.selectedSend.has(car.id);return `<button type="button" class="car-card${selected?" selected":""}" data-action="${state.selectMode?"toggle-send":"detail"}" data-id="${car.id}">
   ${state.selectMode?`<span class="select-check">${selected?"✓":""}</span>`:""}
   <span class="car-thumb">${thumb?`<img src="${thumb}" alt="${esc(car.name)}" loading="lazy">`:"▦"}</span>
@@ -1861,6 +1882,8 @@ onDoc("click",e=>{
  if(Date.now()<catalogLongPressSuppressUntil){e.preventDefault();e.stopPropagation();return}
  const filter=e.target.closest("[data-filter]");
  if(filter){state.filter=filter.dataset.filter;renderCatalog();return}
+ const colorChip=e.target.closest("[data-color]");
+ if(colorChip){state.color=colorChip.dataset.color;renderCatalog();return}
  const nav=e.target.closest(".sr-tab[data-view]");
  if(nav){switchView(nav.dataset.view);return}
  const el=e.target.closest("[data-action]");
