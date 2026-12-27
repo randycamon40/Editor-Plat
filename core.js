@@ -61,6 +61,16 @@ document.getElementById('bottomNav').insertAdjacentHTML('afterend', overlaysHtml
     "Merah":  "./plat_merah.png",
     "Hijau":  "./plat_hijau.png"
   };
+  /* Plat kusam (toggle Plat Kusam di Preset): hanya Putih/Hitam/Kuning
+     yang punya file kusam, Merah/Hijau tetap pakai plat biasa. */
+  const PLATE_KUSAM_ASSETS = {
+    "Putih":  "./plat_putih_kusam.png",
+    "Hitam":  "./plat_hitam_kusam.png",
+    "Kuning": "./plat_kuning_kusam.png"
+  };
+  /* File plat yang gagal dimuat (mis. belum ada di repo): plateAssetFor
+     jatuh balik ke plat biasa, bukan plat kosong. */
+  const plateAssetFailed = {};
   const FRAME_PLAT_URL = "./frame_plat.png";
   const LOGO_ASSETS = {
     "Putih":  "./logo_samsat_putih.png",
@@ -91,9 +101,11 @@ document.getElementById('bottomNav').insertAdjacentHTML('afterend', overlaysHtml
     });
     return best;
   }
-  function plateAssetFor(hex, warnaName, warnaTeks) {
+  function plateAssetFor(hex, warnaName, warnaTeks, kusam) {
     const name = (warnaName && PLATE_ASSETS[warnaName]) ? warnaName : nearestPlateName(hex);
-    const rawPlate = PLATE_ASSETS[name];
+    const _kusamUrl = (kusam && PLATE_KUSAM_ASSETS[name]) ? PLATE_KUSAM_ASSETS[name] : "";
+    const _useKusam = !!(_kusamUrl && !plateAssetFailed[_kusamUrl]);
+    const rawPlate = _useKusam ? _kusamUrl : PLATE_ASSETS[name];
     /* LOGO = WARNA PLAT (seperti sebelum perubahan terakhir).
        Plat putih -> logo putih (samar / emboss), plat hitam -> logo hitam, dst. */
     const logoName = name;
@@ -102,7 +114,7 @@ document.getElementById('bottomNav').insertAdjacentHTML('afterend', overlaysHtml
        kalau dipakai buat preview, kotak hitamnya mengecil dan teks meluber.
        Jadi preview BALIK pakai hasil trim (trimmedUrlCache) biar kotak hitamnya
        ngepas ke kotak 230x75. Kalau trim belum siap, fallback ke file asli. */
-    return { name, logoName, plateUrl: trimmedUrlCache[rawPlate] || rawPlate, logoUrl: rawLogo };
+    return { name, logoName, kusam: _useKusam, plateUrl: trimmedUrlCache[rawPlate] || rawPlate, logoUrl: rawLogo };
   }
   /* PNG transparan: hitam di preview JPEG hanya background viewer, bukan isi file.
      Cache hasil auto-trim (dataURL tanpa padding transparan). Sebelum preload
@@ -194,11 +206,11 @@ document.getElementById('bottomNav').insertAdjacentHTML('afterend', overlaysHtml
     } catch (e) { return null; }
   }
   async function preloadTrimmedAssets() {
-    const urls = [...Object.values(PLATE_ASSETS)];
+    const urls = [...Object.values(PLATE_ASSETS), ...Object.values(PLATE_KUSAM_ASSETS)];
     for (const url of urls) {
       try {
         const img = await loadPlatePng(url);
-        if (!img) continue;
+        if (!img) { plateAssetFailed[url] = true; continue; }
         const trimmed = trimPlatePng(img) || trimTransparent(img, 0, 0);
         if (trimmed) { trimmedUrlCache[url] = trimmed.toDataURL("image/png"); try { applyPlate(); queueMini(); } catch (e) {} try { if (typeof queuePresetPreview === "function") queuePresetPreview(); else if (typeof renderPresetPreview === "function") renderPresetPreview(); } catch (e) {} }
       } catch (e) {}
@@ -249,7 +261,7 @@ document.getElementById('bottomNav').insertAdjacentHTML('afterend', overlaysHtml
     ]}
   ];
   const STYLE_KEYS = ["scale", "rotate", "skewX", "skewY", "noise", "blur", "radius", "borderThickness"];
-  const TEXT_KEYS = ["nopolSize", "tahunSize", "tinggi", "tahunTinggi", "thickness", "autofit", "showLogo", "nopolY", "tahunY", "showDot", "showFrame", "emboss", "lebarNopol", "frameW", "frameH", "logoX", "logoY", "logoW", "logoH"];
+  const TEXT_KEYS = ["nopolSize", "tahunSize", "tinggi", "tahunTinggi", "thickness", "autofit", "showLogo", "nopolY", "tahunY", "showDot", "showFrame", "emboss", "kusam", "lebarNopol", "frameW", "frameH", "logoX", "logoY", "logoW", "logoH"];
   const ALL_SLIDER_KEYS = ["scale", "rotate", "skewX", "skewY", "noise", "blur", "radius", "borderThickness", "nopolSize", "tahunSize", "tinggi", "tahunTinggi", "thickness", "nopolY", "tahunY", "lebarNopol", "frameW", "frameH"];
   const FIT_PAD = 8;
   const FONT_N = "'FE-Schrift','Arial Black',Impact,sans-serif";
@@ -665,7 +677,7 @@ document.addEventListener("keydown", e => {
     return {
       img: null, brand: "", left: "50%", top: "80%", scale: 100, rotate: 0, skewX: 0, skewY: 0,
       noise: 30, blur: 0, radius: 7, borderThickness: 3, nopolSize: 50, tahunSize: 25,
-      tinggi: 100, tahunTinggi: 80, thickness: 0, autofit: true, showLogo: true, nopolY: 4, tahunY: -8.5, showDot: true, showFrame: false, emboss: false, lebarNopol: 85, frameW: 105, frameH: 125, hidden: view === "kiri" || view === "kanan", logoX: -2, logoY: -30, logoW: 104, logoH: 150, calibSource: "", calibChecked: false, calibUpdatedAt: 0, calibAiKey: ""
+      tinggi: 100, tahunTinggi: 80, thickness: 0, autofit: true, showLogo: true, nopolY: 4, tahunY: -8.5, showDot: true, showFrame: false, emboss: false, kusam: true, lebarNopol: 85, frameW: 105, frameH: 125, hidden: view === "kiri" || view === "kanan", logoX: -2, logoY: -30, logoW: 104, logoH: 150, calibSource: "", calibChecked: false, calibUpdatedAt: 0, calibAiKey: ""
     };
   }
   function freshState(old, img, view) {
@@ -2158,7 +2170,7 @@ document.addEventListener("keydown", e => {
     try { const _pn = (p.warnaName && presetStore.list[p.warnaName]) ? p.warnaName : nearestPlateName(p.warna); if (_pn && presetStore.list[_pn]) { const _l = presetStore.list[_pn]; _ps = _l.find(x => x.id === presetStore.active[_pn]) || _l[0]; } } catch (e) {}
     if (_ps && _ps.values) st = Object.assign({}, st, _ps.values);
     const d = isDark(p.warna);
-    const asset = plateAssetFor(p.warna, p.warnaName, p.warnaTeks);
+    const asset = plateAssetFor(p.warna, p.warnaName, p.warnaTeks, st.kusam === true);
     plEl.style.borderRadius = "0px";
     plEl.style.borderWidth = "0px";
     plEl.style.backgroundColor = "transparent";
@@ -2176,6 +2188,10 @@ document.addEventListener("keydown", e => {
       ? "url('" + asset.plateUrl + "')"
       : "url('" + asset.plateUrl + "'), url('./assets/" + asset.plateUrl.replace(/^\.\//, "") + "')";
     plEl.style.setProperty("--plate-img", _plateBg);
+    /* Plat kusam rasionya lebih panjang dari kotak plat 230x75, jadi
+       direntangkan memenuhi kotak biar ukurannya sama dengan plat default.
+       Plat biasa tetap contain seperti sebelumnya. */
+    plEl.style.backgroundSize = asset.kusam ? "100% 100%" : "contain";
     plEl.style.setProperty("--noise-opacity", 0);
     plEl.style.filter = "drop-shadow(0 4px 8px rgba(0,0,0,0.45))" + (st.blur > 0 ? " blur(" + st.blur + "px)" : "");
     setNomorDOM(tEl, p.nomor, st.autofit);
@@ -2374,6 +2390,7 @@ document.addEventListener("keydown", e => {
     if ($("showFrameChk")) $("showFrameChk").checked = st.showFrame === true;
 
     if ($("embossChk")) $("embossChk").checked = st.emboss === true;
+    if ($("kusamChk")) $("kusamChk").checked = st.kusam === true;
   }
   function setTextSetting(key, val) {
     VIEWS.forEach(v => {
@@ -4512,7 +4529,7 @@ document.addEventListener("keydown", e => {
     ctx.scale(k, k);
     if (st.blur > 0 && "filter" in ctx) ctx.filter = "blur(" + (st.blur * k) + "px)";
     /* Latar plat = PNG sesuai warna (bingkai + tekstur sudah di PNG). */
-    const asset = plateAssetFor(plate.warna, plate.warnaName, plate.warnaTeks);
+    const asset = plateAssetFor(plate.warna, plate.warnaName, plate.warnaTeks, st.kusam === true);
     const plateImg = await loadPlatePng(asset.plateUrl);
     if (plateImg) {
       /* Export juga potong kotak putih di luar bingkai, biar hasil JPG
@@ -4522,7 +4539,7 @@ document.addEventListener("keydown", e => {
       const _trimmed = trimmedPlateCache[asset.plateUrl];
       const _tw = _trimmed.width || PLATE_W, _th = _trimmed.height || PLATE_H;
       const _sc = Math.min(PLATE_W / _tw, PLATE_H / _th);
-      const _dw = _tw * _sc, _dh = _th * _sc;
+      const _dw = asset.kusam ? PLATE_W : _tw * _sc, _dh = asset.kusam ? PLATE_H : _th * _sc;
       const _dx = -hw + (PLATE_W - _dw) / 2, _dy = -hh + (PLATE_H - _dh) / 2;
       ctx.save();
       ctx.shadowColor = "rgba(0,0,0,0.6)";
@@ -4965,15 +4982,15 @@ document.addEventListener("keydown", e => {
     { name: "Hijau", bg: "#2ecc71", txt: "#000000", sh: "#808080" }
   ];
   const PRESET_TEXT_KEYS = ["nopolSize", "tahunSize", "tinggi", "tahunTinggi", "thickness", "nopolY", "tahunY", "lebarNopol", "frameW", "frameH"];
-  const PRESET_TOGGLE_KEYS = ["autofit", "showLogo", "showDot", "showFrame", "emboss"];
+  const PRESET_TOGGLE_KEYS = ["autofit", "showLogo", "showDot", "showFrame", "emboss", "kusam"];
   const PRESET_ALL_KEYS = PRESET_TEXT_KEYS.concat(PRESET_TOGGLE_KEYS);
   function defaultPresetValues(color) {
-        if (color === "Hitam") return { nopolSize: 42, tahunSize: 21, tinggi: 100, tahunTinggi: 80, thickness: 0, nopolY: 4.5, tahunY: -5, lebarNopol: 100, frameW: 106, frameH: 120, autofit: true, showLogo: true, showDot: true, showFrame: false, shadow: false, emboss: false };
-        if (color === "Putih") return { nopolSize: 50, tahunSize: 25, tinggi: 100, tahunTinggi: 80, thickness: 0, nopolY: 4, tahunY: -8.5, lebarNopol: 93, frameW: 103, frameH: 112, autofit: true, showLogo: true, showDot: true, showFrame: false, shadow: false, emboss: false };
-        if (color === "Kuning") return { nopolSize: 50, tahunSize: 25, tinggi: 100, tahunTinggi: 80, thickness: 0, nopolY: 4, tahunY: -8.5, lebarNopol: 93, frameW: 106, frameH: 115, autofit: true, showLogo: true, showDot: true, showFrame: false, shadow: false, emboss: false };
-        if (color === "Merah") return { nopolSize: 50, tahunSize: 25, tinggi: 100, tahunTinggi: 80, thickness: 0, nopolY: 4, tahunY: -8.5, lebarNopol: 93, frameW: 106, frameH: 115, autofit: true, showLogo: true, showDot: true, showFrame: false, shadow: false, emboss: false };
-        if (color === "Hijau") return { nopolSize: 50, tahunSize: 25, tinggi: 100, tahunTinggi: 80, thickness: 0, nopolY: 4, tahunY: -8.5, lebarNopol: 93, frameW: 106, frameH: 115, autofit: true, showLogo: true, showDot: true, showFrame: false, shadow: false, emboss: false };
-    return { nopolSize: 50, tahunSize: 25, tinggi: 100, tahunTinggi: 80, thickness: 0, nopolY: 4, tahunY: -8.5, lebarNopol: 85, frameW: 105, frameH: 125, autofit: true, showLogo: true, showDot: true, showFrame: false, shadow: false, emboss: false };
+        if (color === "Hitam") return { nopolSize: 42, tahunSize: 21, tinggi: 100, tahunTinggi: 80, thickness: 0, nopolY: 4.5, tahunY: -5, lebarNopol: 100, frameW: 106, frameH: 120, autofit: true, showLogo: true, showDot: true, showFrame: false, shadow: false, emboss: false, kusam: true };
+        if (color === "Putih") return { nopolSize: 50, tahunSize: 25, tinggi: 100, tahunTinggi: 80, thickness: 0, nopolY: 4, tahunY: -8.5, lebarNopol: 93, frameW: 103, frameH: 112, autofit: true, showLogo: true, showDot: true, showFrame: false, shadow: false, emboss: false, kusam: true };
+        if (color === "Kuning") return { nopolSize: 50, tahunSize: 25, tinggi: 100, tahunTinggi: 80, thickness: 0, nopolY: 4, tahunY: -8.5, lebarNopol: 93, frameW: 106, frameH: 115, autofit: true, showLogo: true, showDot: true, showFrame: false, shadow: false, emboss: false, kusam: true };
+        if (color === "Merah") return { nopolSize: 50, tahunSize: 25, tinggi: 100, tahunTinggi: 80, thickness: 0, nopolY: 4, tahunY: -8.5, lebarNopol: 93, frameW: 106, frameH: 115, autofit: true, showLogo: true, showDot: true, showFrame: false, shadow: false, emboss: false, kusam: false };
+        if (color === "Hijau") return { nopolSize: 50, tahunSize: 25, tinggi: 100, tahunTinggi: 80, thickness: 0, nopolY: 4, tahunY: -8.5, lebarNopol: 93, frameW: 106, frameH: 115, autofit: true, showLogo: true, showDot: true, showFrame: false, shadow: false, emboss: false, kusam: false };
+    return { nopolSize: 50, tahunSize: 25, tinggi: 100, tahunTinggi: 80, thickness: 0, nopolY: 4, tahunY: -8.5, lebarNopol: 85, frameW: 105, frameH: 125, autofit: true, showLogo: true, showDot: true, showFrame: false, shadow: false, emboss: false, kusam: false };
   }
   function freshPresetStore() {
     const list = {}, active = {};
@@ -5005,6 +5022,19 @@ document.addEventListener("keydown", e => {
       presetStore.active[c.name] = presetStore.list[c.name][0].id;
     }
   });
+    /* Default baru: Putih/Hitam/Kuning pakai plat kusam. Migrasi sekali
+       untuk preset Default yang sudah tersimpan, sesudah itu toggle user
+       tetap dihormati dan tidak ditimpa lagi. */
+    try {
+      if (!localStorage.getItem("platKusamDefaultV1")) {
+        ["Putih", "Hitam", "Kuning"].forEach(n => {
+          const _def = (presetStore.list[n] || []).find(pr => pr.id === 1);
+          if (_def && _def.values) _def.values.kusam = true;
+        });
+        localStorage.setItem("platKusamDefaultV1", "1");
+        savePresetStore();
+      }
+    } catch (e) {}
     /* Migrasi Hitam dihapus, default 40 sudah di defaultPresetValues, jangan timpa preset custom user. */
   let presetColor = "Putih";
   let presetReady = false;
@@ -5031,7 +5061,7 @@ document.addEventListener("keydown", e => {
     if (!pr) return;
     const o = opts || {};
     PRESET_TEXT_KEYS.forEach(k => { if (pr.values[k] !== undefined) setTextSetting(k, pr.values[k]); });
-    ["autofit", "showLogo", "showDot", "showFrame", "emboss"].forEach(k => { if (pr.values[k] !== undefined) setTextSetting(k, pr.values[k]); });
+    ["autofit", "showLogo", "showDot", "showFrame", "emboss", "kusam"].forEach(k => { if (pr.values[k] !== undefined) setTextSetting(k, pr.values[k]); });
 
 
     syncSliders(viewData[currentView]);
@@ -5117,6 +5147,7 @@ document.addEventListener("keydown", e => {
     cur.showFrame = !!($("showFrameChk") && $("showFrameChk").checked);
 
     cur.emboss = !!($("embossChk") && $("embossChk").checked);
+    cur.kusam = !!($("kusamChk") && $("kusamChk").checked);
     return cur;
   }
   function addPreset() {
@@ -5280,6 +5311,7 @@ document.addEventListener("keydown", e => {
   onPreset("showFrameChk", "change", () => { setTextSetting("showFrame", $("showFrameChk").checked); syncPresetFromToggles(); applyPlate(); queueMini(); });
 
   onPreset("embossChk", "change", () => { setTextSetting("emboss", $("embossChk").checked); syncPresetFromToggles(); applyPlate(); queueMini(); });
+  onPreset("kusamChk", "change", () => { setTextSetting("kusam", $("kusamChk").checked); syncPresetFromToggles(); applyPlate(); queueMini(); });
 
   onPreset("nomor", "input", () => queuePresetPreview());
   onPreset("bulan", "input", () => queuePresetPreview());
