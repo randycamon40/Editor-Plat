@@ -91,6 +91,11 @@ export const html = `<div class="pz-left">
             <i class="toggle-pill"></i>
           </label>
           <label class="toggle-tile">
+            <span>Plat Kusam</span>
+            <input type="checkbox" id="kusamChk">
+            <i class="toggle-pill"></i>
+          </label>
+          <label class="toggle-tile">
             <span>Titik Pemisah Bulan &bull; Tahun</span>
             <input type="checkbox" id="showDotChk">
             <i class="toggle-pill"></i>
