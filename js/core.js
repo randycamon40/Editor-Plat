@@ -2168,7 +2168,7 @@ document.addEventListener("keydown", e => {
   function stylePlate(plEl, tEl, yEl, st, p) {
     let _ps = null;
     try { const _pn = (p.warnaName && presetStore.list[p.warnaName]) ? p.warnaName : nearestPlateName(p.warna); if (_pn && presetStore.list[_pn]) { const _l = presetStore.list[_pn]; _ps = _l.find(x => x.id === presetStore.active[_pn]) || _l[0]; } } catch (e) {}
-    if (_ps && _ps.values) st = Object.assign({}, st, _ps.values);
+    if (_ps && _ps.values) { const _sl = st.showLogo; st = Object.assign({}, st, _ps.values); if (typeof _sl === "boolean") st.showLogo = _sl; }
     const d = isDark(p.warna);
     const asset = plateAssetFor(p.warna, p.warnaName, p.warnaTeks, st.kusam === true);
     plEl.style.borderRadius = "0px";
@@ -2214,9 +2214,9 @@ document.addEventListener("keydown", e => {
     const logoEl = plEl.querySelector('.plate-logo');
     if (logoEl) {
       logoEl.style.display = st.showLogo === true ? 'block' : 'none';
-      logoEl.style.setProperty("--logo-img", "none");
+      logoEl.style.backgroundImage = "none";
       void logoEl.offsetWidth;
-      logoEl.style.setProperty("--logo-img", "url('" + asset.logoUrl + "'), url('./assets/" + asset.logoUrl.replace(/^\.\//, "") + "')");
+      logoEl.style.backgroundImage = "url('" + asset.logoUrl + "')";
       logoEl.style.backgroundColor = "transparent";
       logoEl.style.filter = "none";
       logoEl.style.opacity = "1";
