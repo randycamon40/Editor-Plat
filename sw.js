@@ -9,7 +9,7 @@
 //   • firebase.json TIDAK boleh di-cache — selalu network-only.
 // ==========================================================================
 
-const CACHE_VERSION = 'plat-app-v8';
+const CACHE_VERSION = 'plat-app-v9';
 
 // Aset same-origin yang di-pre-cache saat install
 const PRECACHE = [
@@ -55,7 +55,6 @@ self.addEventListener('fetch', (e) => {
 
   // 0) Config Firebase + API Firebase → network-only, jangan pernah di-cache
   if ((url.origin === self.location.origin && url.pathname.endsWith('/firebase.json')) ||
-      url.hostname === 'www.gstatic.com' ||
       url.hostname === 'firestore.googleapis.com' ||
       url.hostname === 'identitytoolkit.googleapis.com' ||
       url.hostname === 'securetoken.googleapis.com' ||
@@ -81,6 +80,25 @@ self.addEventListener('fetch', (e) => {
         .catch(() =>
           caches.match(req).then((r) => r || caches.match('./index.html'))
         )
+    );
+    return;
+  }
+
+  // 1b) JS/CSS aplikasi sendiri → network-first, fallback cache
+  //     (update langsung kepakai; offline tetap bisa buka)
+  if (url.origin === self.location.origin &&
+      /\.(js|css)$/.test(url.pathname) &&
+      !url.pathname.includes('/js/vendor/')) {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_VERSION)
+            .then((c) => c.put(req, clone))
+            .catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }
