@@ -14,7 +14,7 @@ try {
   document.querySelector('meta[name="theme-color"]').setAttribute("content", _d ? "#0b0d12" : "#e9ecf1");
 } catch (e) {}
 </script>
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./css/style.css">
 </head>
 <body data-page="showroom" data-active-tab="showroom">
 <!-- INDEX = KERANGKA SAJA. Isi tiap menu ada di file JS-nya (lihat core.js). -->
@@ -56,14 +56,14 @@ try {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 /* Fallback lokal (sinkron, sebelum app.js jalan): kalau CDN gagal, pakai file
-   ./jszip.min.js / ./localforage.min.js / ./xlsx.full.min.js di sebelah index.html.
+   ./js/vendor/jszip.min.js / ./js/vendor/localforage.min.js / ./js/vendor/xlsx.full.min.js.
    Kalau keduanya tidak ada, app tetap jalan; fitur ZIP / Excel akan
    menampilkan toast "Library belum termuat" (sudah ditangani di JS). */
-if (typeof JSZip === "undefined") { document.write('<script src="./jszip.min.js"><\/script>'); }
-if (typeof localforage === "undefined") { document.write('<script src="./localforage.min.js"><\/script>'); }
-if (typeof XLSX === "undefined") { document.write('<script src="./xlsx.full.min.js"><\/script>'); }
+if (typeof JSZip === "undefined") { document.write('<script src="./js/vendor/jszip.min.js"><\/script>'); }
+if (typeof localforage === "undefined") { document.write('<script src="./js/vendor/localforage.min.js"><\/script>'); }
+if (typeof XLSX === "undefined") { document.write('<script src="./js/vendor/xlsx.full.min.js"><\/script>'); }
 </script>
-<script src="./animasi-header.js"></script>
-<script type="module" src="./core.js"></script>
+<script src="./js/animasi-header.js"></script>
+<script type="module" src="./js/core.js"></script>
 </body>
 </html>
