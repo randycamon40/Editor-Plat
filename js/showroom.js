@@ -578,6 +578,7 @@ async function syncPendingCars(){
  finally{state.syncingPending=false;renderAll()}
 }
 /* Firebase */
+async function loadScriptRetry(src){let lastErr;for(let i=0;i<3;i++){try{return await loadScript(src)}catch(e){lastErr=e;await new Promise(r=>setTimeout(r,1500*(i+1)))}}throw lastErr}
 function loadScript(src){return new Promise((res,rej)=>{
  const old=document.querySelector('script[src="'+src+'"]');
  if(old&&old.dataset.loaded==="1"){res();return}
@@ -620,9 +621,9 @@ async function initFirebaseOnce(){
   const base="https://www.gstatic.com/firebasejs/10.12.2/";
   /* INTEGRASI: jika Firebase sudah dimuat oleh katalog Kanvas, jangan dimuat ulang (akan mengganti namespace-nya) */
   if(!(window.firebase&&window.firebase.auth&&window.firebase.firestore)){
-   await loadScript(base+"firebase-app-compat.js");
-   await loadScript(base+"firebase-auth-compat.js");
-   await loadScript(base+"firebase-firestore-compat.js");
+   await loadScriptRetry(base+"firebase-app-compat.js");
+   await loadScriptRetry(base+"firebase-auth-compat.js");
+   await loadScriptRetry(base+"firebase-firestore-compat.js");
   }
   if(!(window.firebase&&window.firebase.auth&&window.firebase.firestore))throw new Error("SDK Firebase tidak tersedia setelah dimuat.");
   if(!firebase.apps.length)firebase.initializeApp(state.firebaseConfig); try{await firebase.firestore().enablePersistence({synchronizeTabs:true})}catch(e){console.warn("Cache lokal Firestore tidak aktif, lanjut tanpa cache",e&&e.code||e)}
