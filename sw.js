@@ -4,26 +4,24 @@
 // Aturan update:
 //   • Bump CACHE_VERSION setiap kali update: FE.ttf, icon-*.png,
 //     manifest.webmanifest, atau library CDN (xlsx, jszip, localforage).
-//   • File HTML (index.html, showroom.html, nopol-csv.html) TIDAK perlu
+//   • File HTML (index.html) TIDAK perlu
 //     bump — pakai strategi network-first, jadi update langsung kelihatan.
 //   • firebase.json TIDAK boleh di-cache — selalu network-only.
 // ==========================================================================
 
-const CACHE_VERSION = 'plat-app-v6';
+const CACHE_VERSION = 'plat-app-v7';
 
 // Aset same-origin yang di-pre-cache saat install
 const PRECACHE = [
   './',
   './index.html',
-  './showroom.html',
-  './nopol-csv.html',
   './manifest.webmanifest',
-  './FE.ttf',
-  './icon-192.png',
-  './icon-512.png',
-  './xlsx.full.min.js',
-  './jszip.min.js',
-  './localforage.min.js'
+  './assets/font/FE.ttf',
+  './assets/icon/icon-192.png',
+  './assets/icon/icon-512.png',
+  './js/vendor/xlsx.full.min.js',
+  './js/vendor/jszip.min.js',
+  './js/vendor/localforage.min.js'
 ];
 
 // ===== Install: pre-cache + langsung aktif =====
