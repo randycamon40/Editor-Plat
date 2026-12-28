@@ -635,7 +635,7 @@ async function initFirebaseOnce(){
   console.warn(e);state.mode="local";state.firebaseReady=false;state.firebaseLoading=false;state.syncing=false;
   state.firebaseError=(e&&e.message)||String(e);
   state.cars=(await idbAll()).map(normalizeCar);setSync("Firebase gagal, lokal");
-  toast("Firebase gagal dimuat: "+state.firebaseError,true);renderAll();return false;
+  toast("Server gagal dimuat: "+state.firebaseError,true);renderAll();return false;
  }
 }
 function carsCollection(){return firebase.firestore().collection("users").doc(state.user.uid).collection("cars")}
