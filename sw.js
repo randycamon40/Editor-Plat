@@ -9,7 +9,7 @@
 //   • firebase.json TIDAK boleh di-cache — selalu network-only.
 // ==========================================================================
 
-const CACHE_VERSION = 'plat-app-v7';
+const CACHE_VERSION = 'plat-app-v8';
 
 // Aset same-origin yang di-pre-cache saat install
 const PRECACHE = [
@@ -55,6 +55,7 @@ self.addEventListener('fetch', (e) => {
 
   // 0) Config Firebase + API Firebase → network-only, jangan pernah di-cache
   if ((url.origin === self.location.origin && url.pathname.endsWith('/firebase.json')) ||
+      url.hostname === 'www.gstatic.com' ||
       url.hostname === 'firestore.googleapis.com' ||
       url.hostname === 'identitytoolkit.googleapis.com' ||
       url.hostname === 'securetoken.googleapis.com' ||
