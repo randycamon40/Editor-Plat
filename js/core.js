@@ -5988,31 +5988,14 @@ document.addEventListener("keydown", e => {
     closeSheet("feedbackModal");
     showToast("Membuka aplikasi email...");
   });
-  const ACCENT_COLORS = {
-    amber:   { s: "#f5a300", d: "#fbbf24", i: "#1a1300" },
-    emerald: { s: "#10b981", d: "#34d399" },
-    blue:    { s: "#2f5bea", d: "#7c9bff" },
-    orange:  { s: "#e8590c", d: "#fb923c" },
-    pink:    { s: "#d6336c", d: "#f472b6" },
-    purple:  { s: "#7048e8", d: "#a78bfa" },
-    cyan:    { s: "#0e8fb0", d: "#22d3ee" }
-  };
-  const hexRgb = h => { const n = parseInt(h.slice(1), 16); return (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255); };
-  function applyAccentColor(name) {
-    const c = ACCENT_COLORS[name] || ACCENT_COLORS.orange;
-    const L = "--ac:" + c.s + ";--ac-rgb:" + hexRgb(c.s) + ";--ac-ink:" + (c.i || "#ffffff") + ";";
-    const D = "--ac:" + c.d + ";--ac-rgb:" + hexRgb(c.d) + ";--ac-ink:" + (c.i || "#04121a") + ";";
-    let css = ":root{" + L + "}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){" + D + "}}:root[data-theme=dark]{" + D + "}";
-    let styleEl = document.getElementById("accentStyle");
-    if (!styleEl) { styleEl = document.createElement("style"); styleEl.id = "accentStyle"; document.head.appendChild(styleEl); }
-    styleEl.textContent = css;
-    document.querySelectorAll("#accentColors .sw").forEach(b => b.classList.toggle("on", b.dataset.accent === name));
-    try { localStorage.setItem("platAccent", name); } catch (e) {}
+  function applySkin(skin) {
+    const id = /^(p5|naruto|transformers)$/.test(skin) ? skin : "default";
+    if (id === "default") document.documentElement.removeAttribute("data-skin"); else document.documentElement.setAttribute("data-skin", id);
+    try { localStorage.setItem("platSkin", id); localStorage.removeItem("platAccent"); } catch (e) {}
+    document.querySelectorAll("#skinSeg button").forEach(b => b.classList.toggle("on", b.dataset.skinOpt === id));
   }
-  document.querySelectorAll("#accentColors .sw").forEach(b => b.addEventListener("click", () => applyAccentColor(b.dataset.accent)));
-  let savedAccent = "orange";
-  try { savedAccent = localStorage.getItem("platAccent") || "orange"; } catch (e) {}
-  applyAccentColor(savedAccent);
+  document.querySelectorAll("#skinSeg button").forEach(b => b.addEventListener("click", () => applySkin(b.dataset.skinOpt)));
+  applySkin(document.documentElement.getAttribute("data-skin"));
   const darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   let themeMode = "auto";
   function isDarkNow() { return themeMode === "dark" || (themeMode === "auto" && !!(darkMQ && darkMQ.matches)); }
