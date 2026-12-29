@@ -1,0 +1,17 @@
+/* Tema naruto: aktif bila data-skin="naruto" */
+:root[data-skin=naruto],:host([data-skin=naruto]){--bg:#f7ebcf;--surface:#fff8e6;--surface-2:#f1e0b8;--surface-3:#e5cf9d;--border:#c9a86a;--border-strong:#3b2a18;--text:#24170a;--text-2:#5a4326;--text-3:#8d7450;--ac:#ff7a00;--ac-rgb:255,122,0;--ac-ink:#1a0f02;--r-lg:18px;--r-md:999px;--r-sm:10px}
+@media(prefers-color-scheme:dark){:root[data-skin=naruto]:not([data-theme=light]),:host([data-skin=naruto]:not([data-theme=light])){--bg:#0c1326;--surface:#131d38;--surface-2:#1b2748;--surface-3:#263459;--border:#2f3f6b;--border-strong:#ff8c1a;--text:#fdf3dc;--text-2:#cdbf9f;--text-3:#8f8a7d;--ac:#ff8c1a;--ac-rgb:255,140,26;--ac-ink:#1a0f02}}
+:root[data-skin=naruto][data-theme=dark],:host([data-skin=naruto][data-theme=dark]){--bg:#0c1326;--surface:#131d38;--surface-2:#1b2748;--surface-3:#263459;--border:#2f3f6b;--border-strong:#ff8c1a;--text:#fdf3dc;--text-2:#cdbf9f;--text-3:#8f8a7d;--ac:#ff8c1a;--ac-rgb:255,140,26;--ac-ink:#1a0f02}
+:is(:root[data-skin=naruto],:host([data-skin=naruto])) :is(h1,h2,h3){font-weight:900;text-transform:uppercase}
+:root[data-skin=naruto] .dock-btn{color:#cfd3da}
+:root[data-skin=naruto] .dock-btn.on{color:var(--ac-ink);background:var(--ac)}
+:root[data-skin=naruto] .logo-text h1{color:#fff}:root[data-skin=naruto] .logo-text span{color:#ffffffcc}
+:root[data-skin=naruto] :is(.status-pill,.topbar .icon-act){background:var(--surface);color:var(--text);border:2px solid var(--border-strong)}
+:is(:root[data-skin=naruto],:host([data-skin=naruto])) .box{border:2px solid var(--border-strong)}
+:root[data-skin=naruto] .topbar{background:linear-gradient(100deg,#ff7a00 0 68%,#14213d 68%);border-bottom:5px solid #c4161c}
+:root[data-skin=naruto] .logo-badge{background:#c4161c;color:#fff;border-radius:50%;box-shadow:0 0 0 3px #fff8e6}
+:is(:root[data-skin=naruto],:host([data-skin=naruto])) .box{border-top:8px double var(--ac);border-bottom:8px double var(--ac)}
+:is(:root[data-skin=naruto],:host([data-skin=naruto])) .icon-tile{border-radius:50%;background:#c4161c;color:#fff}
+:is(:root[data-skin=naruto],:host([data-skin=naruto])) .btn{border-radius:999px;font-weight:900}
+:root[data-skin=naruto] .dock-nav{background:#14213d;border-top:4px solid #ff7a00}
+:root[data-skin=naruto] .dock-btn.on{border-radius:14px}
