@@ -1,0 +1,24 @@
+/* Tema Persona 5: hanya aktif bila data-skin="p5". Dipakai halaman & Shadow DOM showroom. */
+:root[data-skin=p5],:host([data-skin=p5]){--bg:#f4efe9;--surface:#fff;--surface-2:#f1e9e4;--surface-3:#e5d8d2;--border:#161112;--border-strong:#000;--text:#0d0a0b;--text-2:#453a3c;--text-3:#7c6e71;--ac:#d90a1f;--ac-rgb:217,10,31;--ac-ink:#fff;--r-lg:0px;--r-md:0px;--r-sm:0px;--shadow:#000}
+@media(prefers-color-scheme:dark){:root[data-skin=p5]:not([data-theme=light]),:host([data-skin=p5]:not([data-theme=light])){--bg:#0b0809;--surface:#141011;--surface-2:#1d1718;--surface-3:#2b2123;--border:#4a3b3e;--border-strong:#f4efe9;--text:#fff;--text-2:#d5c8ca;--text-3:#93858a;--ac:#f0142b;--ac-rgb:240,20,43;--shadow:#d90a1f}}
+:root[data-skin=p5][data-theme=dark],:host([data-skin=p5][data-theme=dark]){--bg:#0b0809;--surface:#141011;--surface-2:#1d1718;--surface-3:#2b2123;--border:#4a3b3e;--border-strong:#f4efe9;--text:#fff;--text-2:#d5c8ca;--text-3:#93858a;--ac:#f0142b;--ac-rgb:240,20,43;--shadow:#d90a1f}
+
+:is(:root[data-skin=p5],:host([data-skin=p5])) :is(h1,h2,h3){font-style:italic;font-weight:900;text-transform:uppercase}
+:root[data-skin=p5] .topbar{background-color:var(--ac);background-image:radial-gradient(rgba(0,0,0,.28) 1.5px,transparent 2px);background-size:9px 9px;background-repeat:repeat;border-bottom:4px solid #000}
+:root[data-skin=p5] .logo-text{background:#000;padding:4px 16px 4px 10px;transform:skewX(-10deg);flex:0 1 auto}
+:root[data-skin=p5] .logo-text :is(h1,span){color:#fff}
+:root[data-skin=p5] .logo-wrap .logo-badge{background:#fff;color:#000;border-radius:0;transform:rotate(-8deg)}
+:root[data-skin=p5] .status-pill{background:#fff;color:#000;border:2px solid #000;border-radius:0}
+:root[data-skin=p5] .topbar .icon-act{background:#000;color:#fff;border-radius:0}
+:is(:root[data-skin=p5],:host([data-skin=p5])) .box{border:2px solid var(--border-strong);box-shadow:5px 5px 0 var(--shadow)}
+:is(:root[data-skin=p5],:host([data-skin=p5])) .icon-tile{border-radius:0;transform:rotate(-6deg)}
+:is(:root[data-skin=p5],:host([data-skin=p5])) .btn{border-radius:0;font-style:italic;font-weight:900}
+:is(:root[data-skin=p5],:host([data-skin=p5])) .btn-accent{clip-path:polygon(3% 0,100% 0,97% 100%,0 100%)}
+:is(:root[data-skin=p5],:host([data-skin=p5])) :is(input:not([type=range]):not([type=checkbox]),select,textarea,.tabs-seg,.tabs-seg button){border-radius:0}
+:root[data-skin=p5] .dock-nav{background:#000;border-top:4px solid var(--ac)}
+:root[data-skin=p5] .dock-btn{color:#d5c8ca}
+:root[data-skin=p5] .dock-btn.on{background:var(--ac);color:#fff;font-style:italic;clip-path:polygon(4% 0,100% 5%,96% 100%,0 95%)}
+:root[data-skin=p5] .dock-nav{border-radius:0}
+:is(:root[data-skin=p5],:host([data-skin=p5])) :is(.tabs-seg>*,[role=tablist],[role=tablist]>*){border-radius:0}
+:is(:root[data-skin=p5],:host([data-skin=p5])) .toast{background:#000;color:#fff;border:3px solid #fff;border-radius:0;box-shadow:5px 5px 0 var(--ac)}
+:is(:root[data-skin=p5],:host([data-skin=p5])) .sheet-panel{border-radius:0;border-top:5px solid var(--ac)}
