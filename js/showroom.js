@@ -287,10 +287,11 @@ export function init() {
   if (inited) return; inited = true;
   const hostEl = document.getElementById('srHost');
   const root = hostEl.attachShadow({ mode: 'open' });
-  root.innerHTML = '<style>' + CSS + '</style>' + HTML;
+  root.innerHTML = '<style>' + CSS + '</style><link rel="stylesheet" href="./css/persona-5.css"><link rel="stylesheet" href="./css/naruto.css"><link rel="stylesheet" href="./css/transformers.css">' + HTML;
   /* tema: salin data-theme dari <html> ke host supaya CSS showroom ikut berganti */
   const syncTheme = () => { const t = document.documentElement.getAttribute('data-theme'); if (t) hostEl.setAttribute('data-theme', t); else hostEl.removeAttribute('data-theme'); };
-  syncTheme(); new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const syncSkin = () => { syncTheme(); hostEl.toggleAttribute('data-skin', false); const k = document.documentElement.getAttribute('data-skin'); if (k) hostEl.setAttribute('data-skin', k); };
+  syncSkin(); new MutationObserver(syncSkin).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-skin'] });
   /* listener "dokumen": dipasang di dalam showroom, di kartu Setelan,
      dan di modal Showroom milik core (#srSheet, di luar Shadow DOM) */
   const settingsEl = document.getElementById('panel-settings');
