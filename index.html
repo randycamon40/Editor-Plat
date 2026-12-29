@@ -8,6 +8,8 @@
 <!-- Bootstrap tema: harus inline & jalan SEBELUM CSS supaya tidak kedip terang-gelap. -->
 <script>
 try {
+  var _s = localStorage.getItem("platSkin");
+  if (/^(p5|naruto|transformers)$/.test(_s)) document.documentElement.setAttribute("data-skin", _s);
   var _m = localStorage.getItem("platTheme");
   if (_m === "light" || _m === "dark") document.documentElement.setAttribute("data-theme", _m);
   var _d = _m === "dark" || (_m !== "light" && window.matchMedia("(prefers-color-scheme:dark)").matches);
@@ -15,6 +17,9 @@ try {
 } catch (e) {}
 </script>
 <link rel="stylesheet" href="./css/style.css">
+<link rel="stylesheet" href="./css/persona-5.css">
+<link rel="stylesheet" href="./css/naruto.css">
+<link rel="stylesheet" href="./css/transformers.css">
 </head>
 <body data-page="showroom" data-active-tab="showroom">
 <!-- INDEX = KERANGKA SAJA. Isi tiap menu ada di file JS-nya (lihat core.js). -->
