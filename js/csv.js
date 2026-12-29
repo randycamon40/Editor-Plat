@@ -1392,7 +1392,6 @@ $('vTable').addEventListener('click',function(){setView('table');});
 ['oHead','oTipe','oFil','oDedup','delim'].forEach(function(id){$(id).addEventListener('change',savePrefs);});
 
 document.addEventListener('click',function(e){
-  if(e.target.closest('#accentColors'))return;
   var r=e.target.closest('#panel-csv [data-row]');
   if(r){
     var d=DATA[+r.getAttribute('data-row')];
