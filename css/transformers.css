@@ -1,0 +1,17 @@
+/* Tema transformers: aktif bila data-skin="transformers" */
+:root[data-skin=transformers],:host([data-skin=transformers]){--bg:#dfe4ea;--surface:#f7f9fb;--surface-2:#e8ecf1;--surface-3:#cdd4dd;--border:#aab4c0;--border-strong:#3c4855;--text:#0b1118;--text-2:#3d4a59;--text-3:#6b7887;--ac:#0067c5;--ac-rgb:0,103,197;--ac-ink:#fff;--r-lg:0px;--r-md:0px;--r-sm:0px}
+@media(prefers-color-scheme:dark){:root[data-skin=transformers]:not([data-theme=light]),:host([data-skin=transformers]:not([data-theme=light])){--bg:#07090d;--surface:#11161e;--surface-2:#19202b;--surface-3:#252f3d;--border:#2c3949;--border-strong:#4a6078;--text:#eaf6ff;--text-2:#a9bccd;--text-3:#6f8295;--ac:#19c3ff;--ac-rgb:25,195,255;--ac-ink:#00141f}}
+:root[data-skin=transformers][data-theme=dark],:host([data-skin=transformers][data-theme=dark]){--bg:#07090d;--surface:#11161e;--surface-2:#19202b;--surface-3:#252f3d;--border:#2c3949;--border-strong:#4a6078;--text:#eaf6ff;--text-2:#a9bccd;--text-3:#6f8295;--ac:#19c3ff;--ac-rgb:25,195,255;--ac-ink:#00141f}
+:is(:root[data-skin=transformers],:host([data-skin=transformers])) :is(h1,h2,h3){font-weight:900;text-transform:uppercase}
+:root[data-skin=transformers] .dock-btn{color:#cfd3da}
+:root[data-skin=transformers] .dock-btn.on{color:var(--ac-ink);background:var(--ac)}
+:root[data-skin=transformers] .logo-text h1{color:#fff}:root[data-skin=transformers] .logo-text span{color:#ffffffcc}
+:root[data-skin=transformers] :is(.status-pill,.topbar .icon-act){background:var(--surface);color:var(--text);border:2px solid var(--border-strong)}
+:is(:root[data-skin=transformers],:host([data-skin=transformers])) .box{border:2px solid var(--border-strong)}
+:root[data-skin=transformers] .topbar{background:repeating-linear-gradient(115deg,#ffffff0d 0 2px,transparent 2px 9px),linear-gradient(#313b47,#12171e);border-bottom:3px solid var(--ac);box-shadow:0 2px 14px rgba(var(--ac-rgb),.55)}
+:root[data-skin=transformers] .logo-badge{background:#c4121f;color:#fff;border-radius:0;clip-path:polygon(50% 0,100% 22%,86% 100%,14% 100%,0 22%)}
+:is(:root[data-skin=transformers],:host([data-skin=transformers])) .box{box-shadow:inset 0 3px 0 var(--ac)}
+:is(:root[data-skin=transformers],:host([data-skin=transformers])) :is(.btn,.icon-tile){border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+:is(:root[data-skin=transformers],:host([data-skin=transformers])) .btn{text-transform:uppercase;letter-spacing:.04em}
+:root[data-skin=transformers] .dock-nav{background:linear-gradient(#222a35,#0b0f14);border-top:2px solid var(--ac);border-radius:0}
+:root[data-skin=transformers] .dock-btn.on{clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
