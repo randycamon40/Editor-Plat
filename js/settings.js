@@ -27,7 +27,16 @@ export const html = `      <div class="set-col">
 <section class="box" id="appearanceCard">
         <div class="box-head">
           <span class="icon-tile"><svg class="i"><use href="#n-gear"/></svg></span><div class="grow"><h2>Personalisasi Tampilan</h2>
-            <p>Sesuaikan tema dan warna aksen antarmuka.</p>
+            <p>Pilih tema dan mode tampilan.</p>
+          </div>
+        </div>
+        <div class="fld">
+          <span class="fld-lbl">Tema</span>
+          <div class="tabs-seg" id="skinSeg" style="display:grid;grid-template-columns:1fr 1fr">
+            <button type="button" data-skin-opt="default">Default</button>
+            <button type="button" data-skin-opt="p5">Persona 5</button>
+            <button type="button" data-skin-opt="naruto">Naruto</button>
+            <button type="button" data-skin-opt="transformers">Transformers</button>
           </div>
         </div>
         <div class="fld">
@@ -36,18 +45,6 @@ export const html = `      <div class="set-col">
             <button type="button" data-mode="light"><svg class="i"><use href="#i-sun"/></svg>Terang</button>
             <button type="button" data-mode="dark"><svg class="i"><use href="#i-moon"/></svg>Gelap</button>
             <button type="button" data-mode="auto" class="on"><svg class="i"><use href="#i-monitor"/></svg>Sistem</button>
-          </div>
-        </div>
-        <div class="fld">
-          <span class="fld-lbl">Warna Aksen</span>
-          <div style="display:flex; gap:12px; flex-wrap:wrap;" id="accentColors">
-            <button type="button" class="sw" data-accent="amber" style="--c:#f5a300" aria-label="Amber"></button>
-            <button type="button" class="sw" data-accent="emerald" style="--c:#10b981" aria-label="Emerald"></button>
-            <button type="button" class="sw" data-accent="blue" style="--c:#2f5bea" aria-label="Kobalt"></button>
-            <button type="button" class="sw on" data-accent="orange" style="--c:#e8590c" aria-label="Oranye"></button>
-            <button type="button" class="sw" data-accent="pink" style="--c:#d6336c" aria-label="Merah Muda"></button>
-            <button type="button" class="sw" data-accent="purple" style="--c:#7048e8" aria-label="Ungu"></button>
-            <button type="button" class="sw" data-accent="cyan" style="--c:#0e8fb0" aria-label="Biru Laut"></button>
           </div>
         </div>
         <div class="fld" style="margin-bottom:0">
