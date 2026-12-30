@@ -5989,7 +5989,7 @@ document.addEventListener("keydown", e => {
     showToast("Membuka aplikasi email...");
   });
   function applySkin(skin) {
-    const id = /^(p5|naruto|transformers)$/.test(skin) ? skin : "default";
+    const id = /^(p5|naruto|uchiha)$/.test(skin) ? skin : "default";
     if (id === "default") document.documentElement.removeAttribute("data-skin"); else document.documentElement.setAttribute("data-skin", id);
     try { localStorage.setItem("platSkin", id); localStorage.removeItem("platAccent"); } catch (e) {}
     document.querySelectorAll("#skinSeg button").forEach(b => b.classList.toggle("on", b.dataset.skinOpt === id));
