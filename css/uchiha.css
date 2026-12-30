@@ -1,13 +1,13 @@
 /* Tema Uchiha: aktif bila data-skin="uchiha" */
-:root[data-skin=uchiha],:host([data-skin=uchiha]){--bg:#e6e8ee;--surface:#fbfbfd;--surface-2:#eceef4;--surface-3:#d6d9e4;--border:#b4b8c8;--border-strong:#141a33;--text:#0a0d1c;--text-2:#3a405a;--text-3:#70758c;--ac:#b3121f;--ac-rgb:179,18,31;--ac-ink:#fff;--r-lg:6px;--r-md:4px;--r-sm:3px}
-@media(prefers-color-scheme:dark){:root[data-skin=uchiha]:not([data-theme=light]),:host([data-skin=uchiha]:not([data-theme=light])){--bg:#05060f;--surface:#0d1024;--surface-2:#141832;--surface-3:#1e2344;--border:#2a3160;--border-strong:#4b56a0;--text:#eef0ff;--text-2:#b4b9da;--text-3:#7a80a6;--ac:#d81e2c;--ac-rgb:216,30,44}}
-:root[data-skin=uchiha][data-theme=dark],:host([data-skin=uchiha][data-theme=dark]){--bg:#05060f;--surface:#0d1024;--surface-2:#141832;--surface-3:#1e2344;--border:#2a3160;--border-strong:#4b56a0;--text:#eef0ff;--text-2:#b4b9da;--text-3:#7a80a6;--ac:#d81e2c;--ac-rgb:216,30,44}
-:root[data-skin=uchiha] .topbar{background:linear-gradient(#0b0e22,#05060f);border-bottom:3px solid var(--ac);box-shadow:0 3px 16px rgba(var(--ac-rgb),.45)}
+:root[data-skin=uchiha],:host([data-skin=uchiha]){--bg:#ece7f6;--surface:#fdfbff;--surface-2:#f1ebfb;--surface-3:#ddd2f2;--border:#bba9dd;--border-strong:#3b1d6e;--text:#140a24;--text-2:#453560;--text-3:#7a6a96;--ac:#6d28d9;--ac-rgb:109,40,217;--ac-ink:#fff;--r-lg:6px;--r-md:4px;--r-sm:3px}
+@media(prefers-color-scheme:dark){:root[data-skin=uchiha]:not([data-theme=light]),:host([data-skin=uchiha]:not([data-theme=light])){--bg:#0b0614;--surface:#170d29;--surface-2:#21133a;--surface-3:#2e1b50;--border:#45297a;--border-strong:#8b5cf6;--text:#f5efff;--text-2:#cdbbee;--text-3:#9382b5;--ac:#8b3dff;--ac-rgb:139,61,255}}
+:root[data-skin=uchiha][data-theme=dark],:host([data-skin=uchiha][data-theme=dark]){--bg:#0b0614;--surface:#170d29;--surface-2:#21133a;--surface-3:#2e1b50;--border:#45297a;--border-strong:#8b5cf6;--text:#f5efff;--text-2:#cdbbee;--text-3:#9382b5;--ac:#8b3dff;--ac-rgb:139,61,255}
+:root[data-skin=uchiha] .topbar{background:linear-gradient(#2a1052,#0b0614);border-bottom:3px solid var(--ac);box-shadow:0 3px 16px rgba(var(--ac-rgb),.45)}
 :root[data-skin=uchiha] .logo-text :is(h1,span){color:#fff}
-:root[data-skin=uchiha] .logo-wrap .logo-badge{border-radius:50%;color:#fff;background:repeating-radial-gradient(circle,#b3121f 0 7px,#05060f 7px 9px)}
+:root[data-skin=uchiha] .logo-wrap .logo-badge{border-radius:50%;color:#fff;background:repeating-radial-gradient(circle,#7c3aed 0 7px,#0b0614 7px 9px)}
 :root[data-skin=uchiha] :is(.status-pill,.topbar .icon-act){background:var(--surface);color:var(--text);border:1px solid var(--border-strong)}
 :is(:root[data-skin=uchiha],:host([data-skin=uchiha])) .box{border:1px solid var(--border);border-left:5px solid var(--ac)}
 :is(:root[data-skin=uchiha],:host([data-skin=uchiha])) .btn-accent{box-shadow:0 0 14px rgba(var(--ac-rgb),.55)}
-:root[data-skin=uchiha] .dock-nav{background:#080a18;border-top:2px solid var(--ac)}
-:root[data-skin=uchiha] .dock-btn{color:#b4b9da}
+:root[data-skin=uchiha] .dock-nav{background:#140a26;border-top:2px solid var(--ac)}
+:root[data-skin=uchiha] .dock-btn{color:#cdbbee}
 :root[data-skin=uchiha] .dock-btn.on{background:var(--ac);color:#fff;box-shadow:0 0 14px rgba(var(--ac-rgb),.6)}
