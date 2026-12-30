@@ -1,5 +1,5 @@
 {
-  "version": "tema-plat-kusam-2026-12-30-v1",
+  "version": "tema-plat-kusam-2026-12-30",
   "title": "Update Nopol Studio",
   "note": "Info ini juga bisa dibuka lagi kapan saja dari Setelan > Info Update Terbaru.",
   "sections": [
@@ -36,7 +36,7 @@
       "items": [
         {
           "src": "assets/update/update3.png",
-          "caption": "Biru dongker gelap dengan aksen merah."
+          "caption": "Dominan ungu dengan nuansa gelap."
         }
       ]
     },
