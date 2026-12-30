@@ -287,7 +287,7 @@ export function init() {
   if (inited) return; inited = true;
   const hostEl = document.getElementById('srHost');
   const root = hostEl.attachShadow({ mode: 'open' });
-  root.innerHTML = '<style>' + CSS + '</style><link rel="stylesheet" href="./css/persona-5.css"><link rel="stylesheet" href="./css/naruto.css"><link rel="stylesheet" href="./css/transformers.css">' + HTML;
+  root.innerHTML = '<style>' + CSS + '</style><link rel="stylesheet" href="./css/persona-5.css"><link rel="stylesheet" href="./css/naruto.css"><link rel="stylesheet" href="./css/uchiha.css"><link rel="stylesheet" href="./css/tema-umum.css">' + HTML;
   /* tema: salin data-theme dari <html> ke host supaya CSS showroom ikut berganti */
   const syncTheme = () => { const t = document.documentElement.getAttribute('data-theme'); if (t) hostEl.setAttribute('data-theme', t); else hostEl.removeAttribute('data-theme'); };
   const syncSkin = () => { syncTheme(); hostEl.toggleAttribute('data-skin', false); const k = document.documentElement.getAttribute('data-skin'); if (k) hostEl.setAttribute('data-skin', k); };
