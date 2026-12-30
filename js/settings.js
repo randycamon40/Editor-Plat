@@ -36,7 +36,7 @@ export const html = `      <div class="set-col">
             <button type="button" data-skin-opt="default">Default</button>
             <button type="button" data-skin-opt="p5">Persona 5</button>
             <button type="button" data-skin-opt="naruto">Naruto</button>
-            <button type="button" data-skin-opt="transformers">Transformers</button>
+            <button type="button" data-skin-opt="uchiha">Uchiha</button>
           </div>
         </div>
         <div class="fld">
