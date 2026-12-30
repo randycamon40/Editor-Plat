@@ -5947,6 +5947,7 @@ document.addEventListener("keydown", e => {
       const title = sec.title ? `<h3>${esc(sec.title)}</h3>` : "";
       if (sec.type === "code") return title + `<pre>${esc(sec.code || "")}</pre>`;
       const items = sec.items || [];
+      if (sec.type === "images") return title + items.map(x => `<figure style="margin:0 0 14px"><img src="${esc(x.src || "")}" alt="${esc(x.caption || sec.title || "")}" loading="lazy" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto 6px;border:2px solid var(--border-strong)" onerror="this.remove()"><figcaption>${esc(x.caption || "")}</figcaption></figure>`).join("");
       if (sec.type === "paragraphs") return title + items.map(x => `<p>${esc(x)}</p>`).join("");
       const tag = sec.type === "steps" ? "ol" : "ul";
       return title + `<${tag}>` + items.map(x => typeof x === "string"
