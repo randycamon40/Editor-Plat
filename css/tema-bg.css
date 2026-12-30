@@ -18,6 +18,9 @@
 /* kolom nomor awal tetap latar putih dengan angka hitam */
 :root[data-skin] #bulkList .q-item .row-num-input{background:#fff;color:#111;-webkit-text-fill-color:#111;text-shadow:none}
 
-/* modal / popup */
-:root[data-bg-modal] .sheet-panel{background-image:linear-gradient(rgba(0,0,0,var(--gelap)) 0 100%),var(--bg-modal);--text:#fff;--text-2:#f1eced;--text-3:#d8d0d2;--surface:#1c1618;--surface-2:#2a2224;--surface-3:#3a3033;--bg:#141011;--border:#5a4c50;--border-strong:#cfc4c7;--sf:#1c1618;--sf2:#2a2224;--sf3:#3a3033;--tx:#fff;--mu:#f1eced;--mu2:#d8d0d2;--bd:#5a4c50;--ok:#05603a;--ok-bg:#d6fbe7;--warn:#7a4a00;--warn-bg:#ffe9b8;--bad:#9b0f1c;--bad-bg:#ffdede;color:#fff;background-color:#141011;background-size:cover;background-position:center;background-repeat:no-repeat}
-:host-context(html[data-bg-modal]) .sheet-panel{background-image:linear-gradient(rgba(0,0,0,var(--gelap)) 0 100%),var(--bg-modal);--text:#fff;--text-2:#f1eced;--text-3:#d8d0d2;--surface:#1c1618;--surface-2:#2a2224;--surface-3:#3a3033;--bg:#141011;--border:#5a4c50;--border-strong:#cfc4c7;--sf:#1c1618;--sf2:#2a2224;--sf3:#3a3033;--tx:#fff;--mu:#f1eced;--mu2:#d8d0d2;--bd:#5a4c50;--ok:#05603a;--ok-bg:#d6fbe7;--warn:#7a4a00;--warn-bg:#ffe9b8;--bad:#9b0f1c;--bad-bg:#ffdede;color:#fff;background-color:#141011;background-size:cover;background-position:center;background-repeat:no-repeat}
+/* modal / popup: tanpa lapisan gelap. --op-modal = seberapa jelas gambarnya. */
+:root { --op-modal: 30%; }
+:is(:root[data-skin], :host([data-skin])) .sheet-panel {
+  background-image: linear-gradient(color-mix(in srgb, var(--surface) calc(100% - var(--op-modal)), transparent) 0 100%), var(--bg-modal);
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+}
