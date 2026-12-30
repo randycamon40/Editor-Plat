@@ -9,7 +9,7 @@
 //   • firebase.json TIDAK boleh di-cache — selalu network-only.
 // ==========================================================================
 
-const CACHE_VERSION = 'plat-app-v22';
+const CACHE_VERSION = 'plat-app-v23';
 
 // Aset same-origin yang di-pre-cache saat install
 const PRECACHE = [
