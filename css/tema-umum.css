@@ -1,0 +1,27 @@
+/* Penyesuaian bersama semua tema: tab CSV, logo dan chibi. PNG taruh di assets/tema/ */
+:root[data-skin] #panel-csv{--bg:inherit;--sf:var(--surface);--sf2:var(--surface-2);--sf3:var(--surface-3);--tx:var(--text);--mu:var(--text-2);--mu2:var(--text-3);--bd:var(--border);--hd:#000;--r:var(--r-lg);--r-sm:var(--r-sm,0px)}
+:root[data-skin] #panel-csv :is(.card,.csv-tools){border:2px solid var(--border-strong)}
+:root[data-skin] #panel-csv .btn{border:2px solid var(--border-strong);font-weight:800}
+:root[data-skin=p5] #panel-csv :is(.card,.csv-tools){box-shadow:5px 5px 0 var(--shadow);border-radius:0}
+:root[data-skin=p5] #panel-csv :is(.btn,.chip){border-radius:0;font-style:italic}
+:root[data-skin=naruto] #panel-csv :is(.btn,.chip){border-radius:999px}
+:root[data-skin=naruto] #panel-csv .card{border-top:8px double var(--ac)}
+:root[data-skin=uchiha] #panel-csv .card{border-left:5px solid var(--ac)}
+:is(:root[data-skin=p5],:host([data-skin=p5])) :is(#importPhotoBtn,#btnExportZip,#btnExportAllVault,#pickBtn){position:relative;overflow:visible;clip-path:none}
+:is(:root[data-skin=p5],:host([data-skin=p5])) :is(#importPhotoBtn,#btnExportZip,#btnExportAllVault,#pickBtn)::after{content:"";position:absolute;left:calc(50% + var(--chibi-geser-x,0px));transform:translateX(-50%);bottom:calc(100% - var(--chibi-turun,2px));width:var(--chibi-lebar,110px);height:var(--chibi-tinggi,90px);background:var(--chibi-tombol,url("../assets/tema/persona5-tombol.png")) bottom/contain no-repeat;pointer-events:none;z-index:3}
+:root[data-skin=p5] .dock-btn.on{position:relative;clip-path:none;overflow:visible}
+:root[data-skin=p5] .dock-nav{overflow:visible}
+:root[data-skin=p5] .dock-btn.on::after{content:"";position:absolute;inset:2px;opacity:.5;z-index:2;background:url("../assets/tema/persona5-nav.png") center/contain no-repeat;pointer-events:none}
+:is(:root[data-skin=naruto],:host([data-skin=naruto])) :is(#importPhotoBtn,#btnExportZip,#btnExportAllVault,#pickBtn){position:relative;overflow:visible;clip-path:none}
+:is(:root[data-skin=naruto],:host([data-skin=naruto])) :is(#importPhotoBtn,#btnExportZip,#btnExportAllVault,#pickBtn)::after{content:"";position:absolute;left:calc(50% + var(--chibi-geser-x,0px));transform:translateX(-50%);bottom:calc(100% - var(--chibi-turun,2px));width:var(--chibi-lebar,110px);height:var(--chibi-tinggi,90px);background:var(--chibi-tombol,url("../assets/tema/naruto-tombol.png")) bottom/contain no-repeat;pointer-events:none;z-index:3}
+:root[data-skin=naruto] .dock-btn.on{position:relative;clip-path:none;overflow:visible}
+:root[data-skin=naruto] .dock-nav{overflow:visible}
+:root[data-skin=naruto] .dock-btn.on::after{content:"";position:absolute;inset:2px;opacity:.5;z-index:2;background:url("../assets/tema/naruto-nav.png") center/contain no-repeat;pointer-events:none}
+:is(:root[data-skin=uchiha],:host([data-skin=uchiha])) :is(#importPhotoBtn,#btnExportZip,#btnExportAllVault,#pickBtn){position:relative;overflow:visible;clip-path:none}
+:is(:root[data-skin=uchiha],:host([data-skin=uchiha])) :is(#importPhotoBtn,#btnExportZip,#btnExportAllVault,#pickBtn)::after{content:"";position:absolute;left:calc(50% + var(--chibi-geser-x,0px));transform:translateX(-50%);bottom:calc(100% - var(--chibi-turun,2px));width:var(--chibi-lebar,110px);height:var(--chibi-tinggi,90px);background:var(--chibi-tombol,url("../assets/tema/uchiha-tombol.png")) bottom/contain no-repeat;pointer-events:none;z-index:3}
+:root[data-skin=uchiha] .dock-btn.on{position:relative;clip-path:none;overflow:visible}
+:root[data-skin=uchiha] .dock-nav{overflow:visible}
+:root[data-skin=uchiha] .dock-btn.on::after{content:"";position:absolute;inset:2px;opacity:.5;z-index:2;background:url("../assets/tema/uchiha-nav.png") center/contain no-repeat;pointer-events:none}
+:root[data-logo] .logo-wrap .logo-badge{background:var(--logo) center/contain no-repeat!important;box-shadow:none;clip-path:none;border-radius:0}
+:root[data-logo] .logo-wrap .logo-badge>*{visibility:hidden}
+:root[data-skin] .dock-btn.on{isolation:isolate}
