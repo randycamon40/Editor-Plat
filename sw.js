@@ -9,7 +9,7 @@
 //   • firebase.json TIDAK boleh di-cache — selalu network-only.
 // ==========================================================================
 
-const CACHE_VERSION = 'plat-app-v11';
+const CACHE_VERSION = 'plat-app-v15';
 
 // Aset same-origin yang di-pre-cache saat install
 const PRECACHE = [
@@ -18,7 +18,10 @@ const PRECACHE = [
   './css/style.css',
   './css/persona-5.css',
   './css/naruto.css',
-  './css/transformers.css',
+  './css/uchiha.css',
+  './css/tema-umum.css',
+  './css/chibi-atur.css',
+  './js/tema-logo.js',
   './manifest.webmanifest',
   './assets/font/FE.ttf',
   './assets/icon/icon-192.png',
