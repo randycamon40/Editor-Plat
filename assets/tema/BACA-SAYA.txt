@@ -1,0 +1,3 @@
+PNG transparan +-256x256, di bawah 100 KB, huruf kecil semua.
+{tema}-tombol.png (tombol utama), {tema}-nav.png (menu aktif), {tema}-logo.png (pojok kiri atas)
+tema: persona5, naruto, uchiha, transformers
