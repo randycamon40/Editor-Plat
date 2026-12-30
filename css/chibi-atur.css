@@ -3,5 +3,5 @@
   --chibi-lebar: 90px;   /* besar gambar: naikkan lebar DAN tinggi */
   --chibi-tinggi: 70px;
   --chibi-geser-x: 0px;   /* 0 = tengah; 40px = ke kanan; -40px = ke kiri */
-  --chibi-turun: 10px;     /* makin besar = makin turun menimpa tombol */
+  --chibi-turun: 15px;     /* makin besar = makin turun menimpa tombol */
 }
