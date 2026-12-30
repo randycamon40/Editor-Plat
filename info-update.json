@@ -1,82 +1,15 @@
 {
-  "version": "showroom-beranda-bulk-2026-12-23",
+  "version": "tema-baru-2026-12-30",
   "title": "Update Nopol Studio",
   "note": "Info ini juga bisa dibuka lagi kapan saja dari Setelan > Info Update Terbaru.",
   "sections": [
-    {
-      "title": "Major Update: Showroom Jadi Beranda Utama",
-      "type": "paragraphs",
-      "items": [
-        "Sekarang alur Nopol Studio dimulai dari Showroom. Showroom menjadi tempat menyiapkan katalog mobil, daftar/login ke akun yang sama agar katalog bisa sinkron di semua device atau pc, sedangkan Bulk menjadi tempat produksi untuk satu mobil yang sedang aktif. Jadi foto mobil cukup dirapikan sekali di katalog, lalu tinggal dipilih saat akan membuat nopol."
-      ]
-    },
-    {
-      "title": "Inti Perubahan",
-      "type": "bullets",
-      "items": [
-        {
-          "label": "Satu mobil aktif di Bulk",
-          "text": "Bulk sekarang fokus pada satu mobil. Mobil bisa dipilih dari Showroom dengan tombol Kirim ke Bulk, atau dari tombol Pilih Mobil di tab Plat dan Bulk."
-        },
-        {
-          "label": "Ganti mobil, antrean tetap aman",
-          "text": "Memilih mobil lain akan mengganti mobil aktif di Bulk, tetapi antrean nopol yang sudah dibuat tidak ikut terhapus. Jika mobil yang sama di katalog baru saja diperbarui, gunakan Perbarui di Bulk untuk mengambil versi terbarunya."
-        },
-        {
-          "label": "Import tetap bisa saat offline",
-          "text": "Import Foto dan Import ZIP tetap bisa dilakukan tanpa internet. Mobil tersimpan dulu di perangkat dengan status Menunggu sinkron, bisa langsung dipakai di Bulk, lalu otomatis dikirim ke server saat internet kembali dan akun terhubung."
-        },
-        {
-          "label": "AI Vision empat sisi",
-          "text": "AI sekarang membantu mengenali sisi depan, belakang, kiri, dan kanan sekaligus mencari posisi plat. Bisa dijalankan massal untuk antrean mobil, atau per mobil melalui tombol Deteksi Sisi dan Plat. Hasil kalibrasi di Showroom dibuat sama dengan yang dipakai saat produksi."
-        },
-        {
-          "label": "Preset per warna plat",
-          "text": "Preset tipografi sekarang terpisah untuk plat Putih, Hitam, Kuning, Merah, dan Hijau. Setiap warna bisa punya pengaturan sendiri, bisa disalin ke semua warna, dan bisa direset per warna tanpa mengganggu warna lain."
-        },
-        {
-          "label": "Tampilan plat lebih melebar",
-          "text": "Susunan kode wilayah, angka, dan huruf belakang sekarang tersebar rata mengikuti lebar plat, tidak lagi mengumpul di tengah."
-        },
-        {
-          "label": "Warna Mobil di CSV",
-          "text": "Di menu CSV sekarang ada kolom Warna Mobil. Kolomnya bisa dipilih di Pengaturan Kolom, tampil di tabel dan kartu data, dan bisa dipakai sebagai filter."
-        }
-      ]
-    },
-    {
-      "title": "Cara Pakai Baru",
-      "type": "steps",
-      "items": [
-        "Buka Showroom, lalu import mobil dari foto atau ZIP.",
-        "Rapikan nama mobil, urutan sisi, dan kalibrasi plat. Bisa manual, dibantu AI Massal, atau tombol Deteksi Sisi dan Plat per mobil.",
-        "Tekan Kirim ke Bulk pada mobil yang akan diproduksi, atau pilih mobil dari tombol Pilih Mobil di tab Plat atau Bulk.",
-        "Isi nopol di tab Plat, lalu tambahkan ke Bulk.",
-        "Jika ingin ganti mobil, pilih mobil lain dari katalog. Antrean nopol tetap tersimpan.",
-        "Setelah antrean selesai, export hasilnya dari Bulk."
-      ]
-    },
-    {
-      "title": "Format ZIP Import",
-      "type": "paragraphs",
-      "items": [
-        "Satu file ZIP bisa berisi banyak folder mobil sekaligus. Nama folder otomatis menjadi nama atau tipe mobil, sedangkan isi setiap folder adalah empat foto mobil tersebut. Nama foto di dalamnya bebas, tidak harus memakai nama depan, kiri, kanan, atau belakang. Nama file ZIP juga bebas, contoh di bawah memakai nama import.zip."
-      ]
-    },
-    {
-      "title": "Contoh Format ZIP",
-      "type": "code",
-      "code": "import.zip\n├─ Avanza Veloz\n│  ├─ nama_bebas.jpg\n│  ├─ nama_bebas.jpg\n│  ├─ nama_bebas.jpg\n│  └─ nama_bebas.jpg\n├─ Innova Reborn\n│  ├─ nama_bebas.jpg\n│  ├─ nama_bebas.jpg\n│  ├─ nama_bebas.jpg\n│  └─ nama_bebas.jpg\n└─ Fortuner\n   ├─ nama_bebas.jpg\n   ├─ nama_bebas.jpg\n   ├─ nama_bebas.jpg\n   └─ nama_bebas.jpg"
-    },
-    {
-      "title": "Catatan Penting",
-      "type": "bullets",
-      "items": [
-        "Bulk hanya memakai satu mobil aktif dalam satu waktu. Memilih mobil lain berarti mengganti mobil aktif sebelumnya.",
-        "Mobil berstatus Menunggu sinkron sudah bisa dipakai, tetapi baru tersimpan di server setelah proses sinkron selesai.",
-        "AI di Showroom membantu sisi dan posisi plat, tetapi tidak menamai tipe mobil. Nama mobil tetap berasal dari folder ZIP atau diisi manual.",
-        "API key AI Vision tersimpan per perangkat, jadi setiap PC atau HP perlu mengisi API key sendiri."
-      ]
-    }
+    { "title": "Tema Baru untuk Nopol Studio", "type": "paragraphs", "items": ["Pilih tampilan di Setelan > Personalisasi Tampilan. Semua tema mendukung mode terang dan gelap."] },
+    { "title": "Persona 5", "type": "images", "items": [{ "src": "assets/update/update1.png", "caption": "Merah dan hitam dengan bentuk miring yang tegas." }] },
+    { "title": "Naruto", "type": "images", "items": [{ "src": "assets/update/update2.png", "caption": "Oranye dan biru tua dengan tombol membulat." }] },
+    { "title": "Uchiha", "type": "images", "items": [{ "src": "assets/update/update3.png", "caption": "Biru dongker gelap dengan aksen merah." }] },
+    { "title": "Yang Juga Berubah", "type": "bullets", "items": [
+      { "label": "Warna aksen", "text": "Pilihan warna aksen diganti dengan pilihan tema. Tema Default tetap oranye." },
+      { "label": "Tab CSV", "text": "Sekarang mengikuti tema yang dipilih." }
+    ] }
   ]
 }
