@@ -1,15 +1,72 @@
 {
-  "version": "tema-baru-2026-12-30",
+  "version": "tema-plat-kusam-2026-12-30-v1",
   "title": "Update Nopol Studio",
   "note": "Info ini juga bisa dibuka lagi kapan saja dari Setelan > Info Update Terbaru.",
   "sections": [
-    { "title": "Tema Baru untuk Nopol Studio", "type": "paragraphs", "items": ["Pilih tampilan di Setelan > Personalisasi Tampilan. Semua tema mendukung mode terang dan gelap."] },
-    { "title": "Persona 5", "type": "images", "items": [{ "src": "assets/update/update1.png", "caption": "Merah dan hitam dengan bentuk miring yang tegas." }] },
-    { "title": "Naruto", "type": "images", "items": [{ "src": "assets/update/update2.png", "caption": "Oranye dan biru tua dengan tombol membulat." }] },
-    { "title": "Uchiha", "type": "images", "items": [{ "src": "assets/update/update3.png", "caption": "Biru dongker gelap dengan aksen merah." }] },
-    { "title": "Yang Juga Berubah", "type": "bullets", "items": [
-      { "label": "Warna aksen", "text": "Pilihan warna aksen diganti dengan pilihan tema. Tema Default tetap oranye." },
-      { "label": "Tab CSV", "text": "Sekarang mengikuti tema yang dipilih." }
-    ] }
+    {
+      "title": "Tema Baru untuk Nopol Studio",
+      "type": "paragraphs",
+      "items": [
+        "Pilih tampilan di Setelan > Personalisasi Tampilan. Semua tema mendukung mode terang dan gelap."
+      ]
+    },
+    {
+      "title": "Persona 5",
+      "type": "images",
+      "items": [
+        {
+          "src": "assets/update/update1.png",
+          "caption": "Merah dan hitam dengan bentuk miring yang tegas."
+        }
+      ]
+    },
+    {
+      "title": "Naruto",
+      "type": "images",
+      "items": [
+        {
+          "src": "assets/update/update2.png",
+          "caption": "Oranye dan biru tua dengan tombol membulat."
+        }
+      ]
+    },
+    {
+      "title": "Uchiha",
+      "type": "images",
+      "items": [
+        {
+          "src": "assets/update/update3.png",
+          "caption": "Biru dongker gelap dengan aksen merah."
+        }
+      ]
+    },
+    {
+      "title": "Plat Kusam",
+      "type": "bullets",
+      "items": [
+        {
+          "label": "Putih, hitam, dan kuning",
+          "text": "Sekarang tersedia versi plat kusam. Nyalakan atau matikan lewat tombol Plat Kusam di tab Preset."
+        },
+        {
+          "label": "Merah dan hijau",
+          "text": "Belum punya versi kusam, jadi tetap memakai plat biasa."
+        }
+      ]
+    },
+    {
+      "title": "Yang Juga Berubah",
+      "type": "bullets",
+      "items": [
+        {
+          "label": "Warna aksen",
+          "text": "Pilihan warna aksen diganti dengan pilihan tema. Tema Default tetap oranye."
+        },
+        {
+          "label": "Tab CSV",
+          "text": "Sekarang mengikuti tema yang dipilih."
+        }
+      ]
+    }
   ]
 }
